@@ -80,7 +80,7 @@ For one repository under the existing GitHub account, set `repo: 'repository-nam
 
 ### Add a research manuscript
 
-Append an approved entry to `papers` in `src/data/portfolio.js`. Give it a unique two-digit `n`, the public `title`, the framework `code`, bilingual `desc` and `focus` values via `T(german, english)`, and a `publication` using the fields above. The existing card and overview currently describe independent, non-peer-reviewed literature reviews. Update the research section summary and home manuscript count in `src/views/sections.js` for the new total, and update the research inventory expectations in `tests/portfolio.test.mjs`.
+Append an approved entry to `papers` in `src/data/portfolio.js`. Give it a unique two-digit `n`, the public `title`, the framework `code`, bilingual `desc` and `focus` values via `T(german, english)`, and a `publication` using the fields above. The existing card and overview currently describe independent, non-peer-reviewed literature reviews. Update the home manuscript count in `src/views/sections.js` for the new total, and update the research inventory expectations in `tests/portfolio.test.mjs`.
 
 ### Update CPTS training progress or replace the report
 

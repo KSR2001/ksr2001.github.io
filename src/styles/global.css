@@ -296,6 +296,10 @@ html[data-theme=light] .btn.primary {
   color: var(--cyan);
 }
 
+.visualbottom {
+  justify-content: flex-end;
+}
+
 .hero-visual svg {
   display: block;
   width: 100%;
