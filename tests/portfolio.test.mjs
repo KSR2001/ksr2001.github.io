@@ -498,7 +498,7 @@ test('content inventory, desktop navigation, project filters and detail dialogs'
   assert.deepEqual(await page.locator('.job-employment').allTextContents(), ['Thesis | Full-Time', 'Part-Time', 'Internship | Full-Time', 'Part-Time', 'Internship | Full-Time', 'Internship & Freelancing | Part-Time']);
   assert.match(await page.locator('#experience .time').first().textContent(), /Master’s Thesis Researcher – ICS\/OT Cybersecurity & ML/);
   assert.equal(await page.locator('.stat').count(), 4);
-  assert.match(await page.locator('.statbar').textContent(), /120 ECTS.*≈\s*1,7.*1,5.*12Technical projects.*03Research manuscripts/s);
+  assert.match(await page.locator('.statbar').textContent(), /120 ECTS.*1,7.*1,5.*12Technical projects.*03Research manuscripts/s);
   assert.equal(await page.locator('#education .edu h3').count(), 2);
   assert.match(await page.locator('#education').textContent(), /8\.97\/10.*1,6/s);
   assert.deepEqual(await page.locator('.langrow').allTextContents(), ['GermanB1', 'EnglishC1', 'HindiNative']);
@@ -575,6 +575,106 @@ test('content inventory, desktop navigation, project filters and detail dialogs'
   assert.equal(await page.locator('video, iframe, form, a[href^="mailto:"], a[href^="tel:"]').count(), 0);
   assert.deepEqual(await page.locator('.project [data-watch]').evaluateAll((buttons) => buttons.map((button) => button.dataset.watch)),
     portfolioProjects.filter(({ cat, media }) => cat.includes('gis') && approvedVideo(media)).map(({ id }) => id));
+  assert.deepEqual(outsideRequests, []);
+  assert.deepEqual(errors, []);
+});
+
+test('experience overviews show bilingual contributions and open related projects in the shared dialog', async (t) => {
+  const { page, outsideRequests, errors } = await openPage(t, { reducedMotion: 'reduce' });
+  const roles = [
+    {
+      id: 'bsi-thesis', contributions: 5, skills: 15, related: ['bhs'], grades: ['1,5', '1,7'],
+      title: ['Master’s Thesis Researcher — ICS/OT Cybersecurity & Machine Learning', 'Masterand — ICS/OT-Cybersicherheit und maschinelles Lernen'],
+      period: ['January 2026 – July 2026', 'Januar 2026 – Juli 2026'],
+      overview: [/Completed my master’s thesis in collaboration/, /Meine Masterarbeit wurde in Zusammenarbeit/],
+    },
+    {
+      id: 'student-research', contributions: 4, skills: 18, related: ['dashboard', 'iot', 'sensebox-interpolation'], grades: [],
+      title: ['Student Research Assistant — IoT, Geospatial Data Science, Digital Twins & Deep Learning',
+        'Studentische Hilfskraft — IoT, Geodatenwissenschaft, digitale Zwillinge und Deep Learning'],
+      period: ['October 2025 – September 2026', 'Oktober 2025 – September 2026'],
+      overview: [/Worked as a Student Research Assistant/, /Tätigkeit als studentische Hilfskraft/],
+    },
+    {
+      id: 'geospatial-internship', contributions: 3, skills: 25, related: ['iot', 'sensebox-interpolation', 'dashboard', 'spockly'], grades: ['1,0'],
+      title: ['Geospatial Data Analyst', 'Geodatenanalyst — Vollzeitpraktikum'],
+      period: ['April 2025 – September 2025', 'April 2025 – September 2025'],
+      overview: [/Completed a six-month full-time geospatial data analysis internship/, /Absolvierung eines sechsmonatigen Vollzeitpraktikums/],
+    },
+  ];
+  await page.goto(preview.href + '#experience');
+  const dialog = page.getByRole('dialog');
+  const close = page.locator('#close');
+  const experience = page.locator('#experience');
+  for (const [locale, language] of ['en', 'de'].entries()) {
+    if (language === 'de') {
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.locator('#language').click();
+    }
+    const overviewLabel = language === 'en' ? 'Experience Overview →' : 'Tätigkeitsübersicht →';
+    assert.equal(await experience.locator('.time').count(), 6);
+    assert.equal(await experience.getByRole('button', { name: overviewLabel, exact: true }).count(), 3);
+    assert.equal(await experience.locator('[data-project="bhs"]').count(), 1);
+    assert.equal(await page.locator('#main > .statbar .stat strong').nth(1).textContent(), '1,7');
+    assert.match(await page.locator('#education .edu').first().textContent(), language === 'en' ? /Overall grade 1,7/ : /Gesamtnote 1,7/);
+    for (const role of roles) {
+      const trigger = experience.locator(`[data-experience="${role.id}"]`);
+      await trigger.scrollIntoViewIfNeeded();
+      await trigger.focus();
+      const pagePosition = await page.evaluate(() => window.scrollY);
+      await trigger.press('Enter');
+      assert.equal(await dialog.count(), 1);
+      assert.equal(await dialog.getByRole('heading', { name: role.title[locale], exact: true }).count(), 1);
+      assert.equal(await close.evaluate((button) => button === document.activeElement), true);
+      assert.equal(await page.evaluate(() => window.scrollY), pagePosition);
+      assert.ok((await dialog.locator('.experience-facts').textContent()).includes(role.period[locale]));
+      assert.match(await dialog.textContent(), role.overview[locale]);
+      assert.equal(await dialog.locator('.experience-contribution').count(), role.contributions);
+      const skills = await dialog.locator('.experience-detail > .tags .tag').allTextContents();
+      assert.equal(skills.length, role.skills);
+      assert.equal(new Set(skills).size, role.skills);
+      assert.deepEqual(await dialog.locator('.experience-grades strong').allTextContents(), role.grades);
+      assert.deepEqual(await dialog.locator('.experience-project [data-project]').evaluateAll((buttons) =>
+        buttons.map((button) => button.dataset.project)), role.related);
+      assert.equal(await dialog.locator('iframe, video').count(), 0);
+
+      const title = 'Digital Twin and Machine Learning Based ICS/OT Cybersecurity and Anomaly Detection in Airport Baggage Handling Systems';
+      if (role.id === 'bsi-thesis') {
+        assert.equal(await dialog.locator('p[lang="en"] strong').textContent(), title);
+        assert.match(await dialog.textContent(), language === 'en'
+          ? /Research conducted exclusively using synthetic data\./
+          : /Forschung ausschließlich mit synthetischen Daten durchgeführt\./);
+        assert.deepEqual(await dialog.locator('.experience-project a').evaluateAll((links) =>
+          links.map(({ href, target, rel }) => [href, target, rel])), bsiRepositories.map((url) => [url, '_blank', 'noopener noreferrer']));
+        assert.equal(await dialog.locator('.experience-project [data-watch="bhs"]').count(), 1);
+      } else if (role.id === 'geospatial-internship') {
+        const label = language === 'en' ? 'Team size' : 'Teamgröße';
+        assert.deepEqual(await dialog.locator('.experience-team').allTextContents(), [2, 2, 3].map((size) => label + ': ' + size));
+      }
+
+      assert.equal(await dialog.evaluate((modal) => {
+        modal.scrollTop = modal.scrollHeight;
+        return modal.scrollTop > 0 && modal.scrollWidth <= modal.clientWidth;
+      }), true);
+      if (language === 'de') {
+        assert.equal(await close.evaluate((button) => {
+          const box = button.getBoundingClientRect();
+          return document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2) === button;
+        }), true);
+      }
+      const projectId = role.related.at(-1);
+      const project = portfolioProjects.find(({ id }) => id === projectId);
+      const next = dialog.locator(`[data-project="${projectId}"]`).first();
+      await next.click();
+      assert.equal(await dialog.count(), 1);
+      assert.equal(await dialog.locator('h2').textContent(), project.title[language]);
+      assert.equal(await dialog.evaluate((modal) => modal.scrollTop), 0);
+      await page.keyboard.press('Escape');
+      await dialog.waitFor({ state: 'hidden' });
+      await page.waitForFunction((id) => document.activeElement?.dataset.experience === id, role.id);
+      assert.equal(await page.evaluate(() => window.scrollY), pagePosition);
+    }
+  }
   assert.deepEqual(outsideRequests, []);
   assert.deepEqual(errors, []);
 });
@@ -771,6 +871,17 @@ test('Watch Video immediately loads the indicated Drive player and tears it down
   await dialog.getByRole('button', { name: 'Schließen', exact: true }).click();
   await page.context().setOffline(false);
   assert.deepEqual(driveRequests, [...previewUrls, mobilePreview]);
+  await page.locator('[data-experience="bsi-thesis"]').click();
+  assert.equal(await frame.count(), 0);
+  assert.deepEqual(driveRequests, [...previewUrls, mobilePreview]);
+  const bsiPreview = previewUrls[videos.findIndex(({ id }) => id === 'bhs')];
+  await Promise.all([page.waitForResponse(bsiPreview), dialog.locator('[data-watch="bhs"]').click()]);
+  assert.equal(await page.locator('dialog[open]').count(), 1);
+  assert.equal(await frame.getAttribute('referrerpolicy'), 'no-referrer');
+  await page.keyboard.press('Escape');
+  await frame.waitFor({ state: 'detached' });
+  await page.waitForFunction(() => document.activeElement?.dataset.experience === 'bsi-thesis');
+  assert.deepEqual(driveRequests, [...previewUrls, mobilePreview, bsiPreview]);
   assert.deepEqual(outsideRequests, []);
   assert.deepEqual(errors, []);
 });
@@ -806,12 +917,14 @@ test('isolated builds validate configuration and use alternate defaults at rende
     street: { src: '/assets/projects/fixture.png', alt: { en: 'Test streets', de: 'Teststraßen' }, kind: 'illustration' },
     zebra: { src: '/assets/projects/fixture.jpg', alt: { en: 'Test tracks', de: 'Testspuren' }, kind: 'generated' },
   };
+  const plainText = '<em data-untrusted>Plain & escaped</em>';
   await Promise.all([
     sample().webp().toFile(resolve(projectAssets, 'fixture.webp')),
     sample().png().toFile(resolve(projectAssets, 'fixture.png')),
     sample().jpeg({ progressive: true }).toFile(resolve(projectAssets, 'fixture.jpg')),
     appendFile(resolve(fixture, 'src/data/portfolio.js'),
-      `\nfor (const project of projects) project.thumbnail = ${JSON.stringify(thumbnails)}[project.id];\n`),
+      `\nfor (const project of projects) project.thumbnail = ${JSON.stringify(thumbnails)}[project.id];\n` +
+      `experienceOverviews.bsiThesis.summary.push(${JSON.stringify({ en: plainText, de: plainText })});\n`),
   ]);
   const build = () => run(process.execPath, [resolve('node_modules/astro/bin/astro.mjs'), 'build', '--root', fixture], {
     env: { ...process.env, ASTRO_TELEMETRY_DISABLED: '1' },
@@ -911,6 +1024,10 @@ test('isolated builds validate configuration and use alternate defaults at rende
   assert.equal(await dialog.locator('img').getAttribute('loading'), null);
   assert.equal(await dialog.locator('.thumblabel').count(), 0);
   await dialog.locator('#close').click();
+  await page.locator('[data-experience="bsi-thesis"]').click();
+  assert.equal(await dialog.getByText(plainText, { exact: true }).count(), 1);
+  assert.equal(await dialog.locator('[data-untrusted]').count(), 0);
+  await dialog.locator('#close').click();
   assert.deepEqual(outsideRequests, []);
   assert.deepEqual(errors, []);
 
@@ -931,6 +1048,11 @@ test('isolated builds validate configuration and use alternate defaults at rende
   await writeJson(galaxyFile, { ...galaxy, shootingStarDelayMax: 1 });
   await rejectsBuild(/galaxy\.json: shootingStarDelayMax/);
   await writeJson(galaxyFile, galaxy);
+  const experiencesFile = resolve(fixture, 'src/data/experience-overviews.ts');
+  const overviews = await readFile(experiencesFile, 'utf8');
+  await writeFile(experiencesFile, overviews.replace("relatedProjectIds: ['dashboard']", "relatedProjectIds: ['missing-project']"));
+  await rejectsBuild(/Unknown related project for experience student-research: missing-project/);
+  await writeFile(experiencesFile, overviews);
   const navigationFile = resolve(fixture, 'src/config/navigation.ts');
   const configuration = (await readFile(navigationFile, 'utf8')).replace('] as const satisfies', "  { id: 'test-section', order: 10, label: { en: 'Test', de: 'Test' }, showInHeader: true },\n] as const satisfies");
   await writeFile(navigationFile, configuration);

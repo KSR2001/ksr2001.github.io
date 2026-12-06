@@ -809,6 +809,57 @@ footer {
   font-size: 13px;
 }
 
+.dialog:has(.experience-detail) {
+  overscroll-behavior: contain;
+}
+
+.dialog:has(.experience-detail) .close {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+.experience-detail h2 {
+  font-size: clamp(24px, 6vw, 32px);
+}
+
+.experience-detail > p > strong {
+  color: var(--text);
+}
+
+.experience-facts,.experience-grades {
+  grid-template-columns: repeat(auto-fit,minmax(min(100%,210px),1fr));
+}
+
+.experience-facts {
+  display: grid;
+  gap: 12px 20px;
+  margin: 0;
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.experience-facts dd,.experience-detail h4 {
+  margin: 0;
+}
+
+.experience-team {
+  margin-top: 5px;
+}
+
+.experience-grades,.experience-detail .stack {
+  margin: 10px 0 0;
+}
+
+.experience-grades .stat {
+  border: 0;
+}
+
+.experience-project .links .btn {
+  margin-top: 0;
+}
+
 .empty {
   padding: 24px;
   border: 1px dashed var(--line);

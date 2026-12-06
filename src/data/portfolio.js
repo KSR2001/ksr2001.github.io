@@ -1,10 +1,12 @@
+import { experienceOverviews, internshipProjectGrade, relatedExperienceProjectIds } from './experience-overviews.ts';
+
 // Owner-approved Version 10 content. Collection IDs and display order are stable.
 export const githubBase = 'https://github.com/KSR2001/'
 export const linkedInUrl = 'https://www.linkedin.com/in/kuldeep-singh-rajput/';
 
 const T = (de, en) => ({ de, en });
 
-export const profile = {grades:{master:'1,7',thesis:'1,5',bachelor:'1,6'},languages:[{name:T('Deutsch','German'),level:'B1'},{name:T('Englisch','English'),level:'C1'},{name:'Hindi',level:T('Muttersprache','Native')}]};
+export const profile = {grades:{master:'1,7',thesis:'1,5',bachelor:'1,6',internshipProject:internshipProjectGrade},languages:[{name:T('Deutsch','German'),level:'B1'},{name:T('Englisch','English'),level:'C1'},{name:'Hindi',level:T('Muttersprache','Native')}]};
 
 export const cats = [
   {id:'cyber',icon:'⌘',title:T('Cybersicherheit','Cybersecurity'),desc:T('ICS/OT, KI-Sicherheit und kritische Infrastrukturen','ICS/OT, AI security and critical infrastructure'),skills:['ICS/OT','AI Red Teaming','ML anomaly detection','Linux','Networking','Web penetration testing','ISO 27001 / GRC']},
@@ -36,7 +38,7 @@ export const cats = [
 /** @type {Project[]} */
 export const projects = [
 // Confirm clearance for the BSI repositories, thumbnail and footage before pushing this record.
-{id:'bhs',title:T('Flughafen-Gepäckfördersystem','Airport Baggage Handling System'),sub:T('Masterarbeit mit dem BSI','Master’s thesis with BSI'),desc:T('Simulationsgestützte ICS/OT-Anomalieerkennung und Unity-Digital-Twin-Visualisierung.','Simulation-driven ICS/OT anomaly detection and Unity digital-twin visualisation.'),detail:T('Entwicklung einer kontrollierten Forschungspipeline: synthetisches Prozessverhalten, raumzeitliche Datenfenster, ML/DL-Anomalieerkennung und Angriffsklassifikation. Laufende Simulationsausgaben wurden mit einer Unity-Umgebung verbunden. Masterarbeitsnote: 1,5.','Developed a controlled research pipeline: synthetic process behaviour, spatiotemporal windows, ML/DL anomaly detection and attack classification. Live simulation output was integrated with a Unity environment. Thesis grade: 1.5.'),cat:['cyber','ai','twin','space'],tags:['Python','Unity','ML/DL','ICS/OT'],art:'network',restricted:true,media:{type:'google-drive',fileId:'1iV6qbu4FeMz8gd3BeDgkF0C8kQvjsYWd'},thumbnail:{
+{id:'bhs',title:T('Flughafen-Gepäckfördersystem','Airport Baggage Handling System'),sub:T('Masterarbeit mit dem BSI','Master’s thesis with BSI'),desc:T('Simulationsgestützte ICS/OT-Anomalieerkennung und Unity-Digital-Twin-Visualisierung.','Simulation-driven ICS/OT anomaly detection and Unity digital-twin visualisation.'),detail:T(`Entwicklung einer kontrollierten Forschungspipeline: synthetisches Prozessverhalten, raumzeitliche Datenfenster, ML/DL-Anomalieerkennung und Angriffsklassifikation. Laufende Simulationsausgaben wurden mit einer Unity-Umgebung verbunden. Masterarbeitsnote: ${profile.grades.thesis}.`,`Developed a controlled research pipeline: synthetic process behaviour, spatiotemporal windows, ML/DL anomaly detection and attack classification. Live simulation output was integrated with a Unity environment. Thesis grade: ${profile.grades.thesis.replace(',', '.')}.`),cat:['cyber','ai','twin','space'],tags:['Python','Unity','ML/DL','ICS/OT'],art:'network',restricted:true,media:{type:'google-drive',fileId:'1iV6qbu4FeMz8gd3BeDgkF0C8kQvjsYWd'},thumbnail:{
   src:'/assets/projects/baggage-handling.webp',
   alt:T('Unity-Simulation einer Flughafengepäckförderanlage mit Personal und Gepäckstücken','Unity simulation of an airport baggage conveyor with workers and bags'),
   kind:'screenshot',
@@ -153,14 +155,33 @@ export const training = [
   },
 ];
 
+/** @type {import('./experience-overviews').Experience[]} */
 export const jobs = [
-  {date:'01/2026 – 07/2026',duration:T('6 Monate','6 Months'),employment:T('Masterarbeit | Vollzeit','Thesis | Full-Time'),title:T('Masterand – ICS/OT-Cybersicherheit & ML','Master’s Thesis Researcher – ICS/OT Cybersecurity & ML'),org:'BSI · Bonn',desc:T('Kontrollierte BHS-Simulation, Anomalieerkennung und digitaler Zwilling. Note: 1,5.','Controlled BHS simulation, anomaly detection and digital twin. Grade: 1.5.'),project:'bhs'},
-  {date:'10/2025 – 09/2026',duration:T('1 Jahr','1 Year'),employment:T('Teilzeit','Part-Time'),title:T('Studentische Hilfskraft – Forschung','Student Research Assistant'),org:T('Spatial Intelligence Lab · Universität Münster','Spatial Intelligence Lab · University of Münster'),desc:T('IoT-Sensorik, CO₂- und Temperaturvorhersage, R-Shiny-Analysen und Unity/3D/VR.','IoT sensing, CO₂ and temperature forecasting, R Shiny analytics and Unity/3D/VR.')},
-  {date:'04/2025 – 09/2025',duration:T('6 Monate','6 Months'),employment:T('Praktikum | Vollzeit','Internship | Full-Time'),title:T('Geospatial Data Analyst','Geospatial Data Analyst'),org:T('Spatial Intelligence Lab · Universität Münster','Spatial Intelligence Lab · University of Münster'),desc:T('Sensorintegration, digitale Zwillinge und Geodatenanalyse. Projektnote: 1,0.','Sensor integration, digital twins and geospatial analytics. Project grade: 1.0.')},
-  {date:'04/2023 – 03/2024',duration:T('1 Jahr','1 Year'),employment:T('Teilzeit','Part-Time'),title:T('Programmier-Tutor','Programming Tutor'),org:'ZugZwang Academy',desc:T('Unterricht von Schulkindern in Programmierkonzepten.','Taught programming concepts to schoolchildren.')},
-  {date:'01/2023 – 07/2023',duration:T('6 Monate','6 Months'),employment:T('Praktikum | Vollzeit','Internship | Full-Time'),title:T('Webentwickler','Web Developer'),org:'Bhawani Bhog Private Limited',desc:T('Python/Flask-Webanwendung. Projektnote: 1,0.','Python/Flask web application. Project grade: 1.0.')},
-  {date:'05/2022 – 01/2024',duration:T('1 Jahr 8 Monate','1 Year 8 Months'),employment:T('Praktikum & Freelancing | Teilzeit','Internship & Freelancing | Part-Time'),title:T('SEO - Digital Marketing Specialist','SEO - Digital Marketing Specialist'),org:'Educart',desc:T('Digitales Buchmarketing über soziale Medien.','Digital book marketing via social media.')},
+  {id:'bsi-thesis',date:'01/2026 – 07/2026',duration:T('6 Monate','6 Months'),employment:T('Masterarbeit | Vollzeit','Thesis | Full-Time'),title:T('Masterand – ICS/OT-Cybersicherheit & ML','Master’s Thesis Researcher – ICS/OT Cybersecurity & ML'),org:'BSI · Bonn',desc:T(`Kontrollierte BHS-Simulation, Anomalieerkennung und digitaler Zwilling. Note: ${profile.grades.thesis}.`,`Controlled BHS simulation, anomaly detection and digital twin. Grade: ${profile.grades.thesis.replace(',', '.')}.`),project:'bhs',overview:experienceOverviews.bsiThesis},
+  {id:'student-research',date:'10/2025 – 09/2026',duration:T('1 Jahr','1 Year'),employment:T('Teilzeit','Part-Time'),title:T('Studentische Hilfskraft – Forschung','Student Research Assistant'),org:T('Spatial Intelligence Lab · Universität Münster','Spatial Intelligence Lab · University of Münster'),desc:T('IoT-Sensorik, CO₂- und Temperaturvorhersage, R-Shiny-Analysen und Unity/3D/VR.','IoT sensing, CO₂ and temperature forecasting, R Shiny analytics and Unity/3D/VR.'),overview:experienceOverviews.studentResearch},
+  {id:'geospatial-internship',date:'04/2025 – 09/2025',duration:T('6 Monate','6 Months'),employment:T('Praktikum | Vollzeit','Internship | Full-Time'),title:T('Geospatial Data Analyst','Geospatial Data Analyst'),org:T('Spatial Intelligence Lab · Universität Münster','Spatial Intelligence Lab · University of Münster'),desc:T(`Sensorintegration, digitale Zwillinge und Geodatenanalyse. Projektnote: ${profile.grades.internshipProject}.`,`Sensor integration, digital twins and geospatial analytics. Project grade: ${profile.grades.internshipProject.replace(',', '.')}.`),overview:experienceOverviews.geospatialInternship},
+  {id:'programming-tutor',date:'04/2023 – 03/2024',duration:T('1 Jahr','1 Year'),employment:T('Teilzeit','Part-Time'),title:T('Programmier-Tutor','Programming Tutor'),org:'ZugZwang Academy',desc:T('Unterricht von Schulkindern in Programmierkonzepten.','Taught programming concepts to schoolchildren.')},
+  {id:'web-developer',date:'01/2023 – 07/2023',duration:T('6 Monate','6 Months'),employment:T('Praktikum | Vollzeit','Internship | Full-Time'),title:T('Webentwickler','Web Developer'),org:'Bhawani Bhog Private Limited',desc:T('Python/Flask-Webanwendung. Projektnote: 1,0.','Python/Flask web application. Project grade: 1.0.')},
+  {id:'seo-marketing',date:'05/2022 – 01/2024',duration:T('1 Jahr 8 Monate','1 Year 8 Months'),employment:T('Praktikum & Freelancing | Teilzeit','Internship & Freelancing | Part-Time'),title:T('SEO - Digital Marketing Specialist','SEO - Digital Marketing Specialist'),org:'Educart',desc:T('Digitales Buchmarketing über soziale Medien.','Digital book marketing via social media.')},
 ];
+
+const jobIds = new Set();
+for (const job of jobs) {
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(job.id) || jobIds.has(job.id)) {
+    throw new Error('Experience IDs must be unique lowercase URL slugs: ' + job.id);
+  }
+  jobIds.add(job.id);
+  for (const id of relatedExperienceProjectIds(job)) {
+    if (!projects.some((project) => project.id === id)) {
+      throw new Error('Unknown related project for experience ' + job.id + ': ' + id);
+    }
+  }
+  for (const { teamSize } of job.overview?.contributions ?? []) {
+    if (teamSize !== undefined && (!Number.isSafeInteger(teamSize) || teamSize < 1)) {
+      throw new Error('Experience team size must be a positive integer: ' + job.id);
+    }
+  }
+}
 
 export const events = [
   {name:'CYSAT',city:T('Paris, Frankreich','Paris, France'),date:'05/2026',url:'https://cysat.eu/cysat-paris',attendance:'onsite'},
