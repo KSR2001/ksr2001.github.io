@@ -9,6 +9,7 @@ The local site is runnable. Changes to approved facts, presentation, or media st
 | Palette, mode, language, initial galaxy state and persistence | `src/config/appearance.json` | Fresh-load defaults and preference persistence. The four approved palette IDs and swatches are defined in `src/config/appearance.ts`. |
 | Galaxy tuning | `src/config/galaxy.json` | Star density and caps, shooting-star delay range, and light/dark opacities. |
 | Structured portfolio records | `src/data/portfolio.js` | Approved links, grades, language levels, certifications and training, expertise, the primary experience record, projects, research and events. Keep project IDs and order stable. |
+| Experience overviews | `src/data/experience-overviews.ts` | Bilingual professional overviews, contributions, skills, achievements and project references. Each overview is attached to its timeline entry in `src/data/portfolio.js`. |
 | Navigation labels and order | `src/config/navigation.ts` | Stable IDs, English and German labels, section order and header inclusion. The sidebar, compact menu and Up Next use the same registry. |
 | Bilingual interface and section copy | `src/views/sections.js`, `src/views/portfolio.js`, and the Astro shell components | Shared sections and dialogs, with some experience and education facts in the section renderer. Check both locales and any repeated summary facts after an edit. |
 | Portraits | `public/assets/profile/` | The approved small header and larger introductory images extracted from Version 10. |
@@ -16,6 +17,15 @@ The local site is runnable. Changes to approved facts, presentation, or media st
 | Project videos | `src/data/portfolio.js` | Optional Google Drive, YouTube and local video demonstrations. |
 
 Use the [local commands](README.md#run-locally) to preview and verify changes.
+
+### Maintain Experience Overviews
+
+1. Find the role by its stable `id` in the `jobs` array in `src/data/portfolio.js`. Its `overview` field points to an entry in `experienceOverviews` in `src/data/experience-overviews.ts`. Edit the short timeline copy in `jobs` and the longer dialog copy in `experienceOverviews`. Keep `date` as `MM/YYYY – MM/YYYY` so the dialog can display localized month names. The dialog also reuses `duration`, `employment` and `org` from the timeline. Set an overview `title` or `organisation` only when the dialog needs a more detailed version.
+2. Edit the overview `summary` and contribution `description` as arrays with one `T(german, english)` entry per paragraph. Add or remove objects in `contributions` to change the displayed order and count. Each contribution has a bilingual `title`. Set `teamSize` as a positive whole number when verified, and omit it when unavailable.
+3. Update the overview or contribution `skills` array. Use a string for shared technology names such as `'Unity'` and `T(german, english)` for translated labels. The overview list contains the role’s consolidated skills.
+4. Put existing project IDs from `projects` in a contribution's `relatedProjectIds` to show links beside that contribution and in the dialog's related-project list. Put IDs in the overview's `relatedProjectIds` for role-wide links. The timeline's `project` field also contributes a related project. The dialog reuses repository and video settings from each referenced project. Unknown IDs fail the build.
+5. To add an overview, add an entry to `experienceOverviews` with `location` and a bilingual `summary`, then attach it with `overview: experienceOverviews.entryName` in the matching `jobs` record. Optional details include `department`, `thesisTitle`, `notice` and `achievements`. An achievement has a bilingual `label` and a `grade` key from `profile.grades`. Update `profile.grades.master` or `profile.grades.thesis` in `src/data/portfolio.js` for an approved master’s grade change. The internship grade is stored once as `internshipProjectGrade` in `src/data/experience-overviews.ts`. To remove an overview, delete the role's `overview` field and its unused record. The timeline role still appears.
+6. Run `npm run check` and `npm run build`, then start `npm run preview -- --port 4322`. Open [the Experience section](http://127.0.0.1:4322/#experience) and check the role in English and German at desktop and mobile widths. Open a related project, press Escape, and confirm focus returns to the timeline trigger. Run `PORTFOLIO_SKIP_VISUAL=1 npm test` while the preview is running and update the overview inventory expectations when adding or removing entries.
 
 ### Add a project and its GitHub links
 

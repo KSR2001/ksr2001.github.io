@@ -1,4 +1,5 @@
-import { cats, githubBase, papers, projects } from '../data/portfolio.js';
+import { cats, githubBase, jobs, papers, profile, projects } from '../data/portfolio.js';
+import { relatedExperienceProjectIds } from '../data/experience-overviews';
 import { isCertificationPdfPath, researchPublicationUrls } from '../data/portfolio-documents';
 import { isGitHubRepositoryUrl } from '../data/project-repositories';
 import { isProjectThumbnail } from '../data/project-thumbnails';
@@ -160,6 +161,66 @@ export function createPortfolioView(language) {
       ${links ? `<p>${tx('Das vollständige unabhängige Forschungsmanuskript ist öffentlich über GitHub zugänglich.', 'The complete independent research manuscript is available for public access through GitHub.')}</p><div class="links">${links}</div>` : ''}`;
   }
 
+  function experienceDetail(id) {
+    const job = jobs.find((entry) => entry.id === id);
+    if (!job?.overview) return '';
+    const overview = job.overview;
+    const dateFormat = new Intl.DateTimeFormat(language, { month: 'long', year: 'numeric', timeZone: 'UTC' });
+    const period = job.date.replace(/\b(0[1-9]|1[0-2])\/(\d{4})\b/g, (_date, month, year) => (
+      dateFormat.format(new Date(`${year}-${month}-01T00:00:00Z`))
+    ));
+    const facts = [
+      [tx('Organisation', 'Organisation'), tr(overview.organisation ?? job.org).replace(' · ', ', ')],
+      [tx('Standort', 'Location'), tr(overview.location)],
+      [tx('Zeitraum', 'Employment Period'), period],
+      [tx('Dauer', 'Duration'), tr(job.duration)],
+      [tx('Beschäftigungsart', 'Employment Type'), tr(job.employment)],
+    ];
+    if (overview.department) facts.push([tx('Fachbereich', 'Department'), tr(overview.department)]);
+
+    const related = relatedExperienceProjectIds(job).map((projectId) => projects.find((project) => project.id === projectId));
+    const paragraphs = (items) => items.map((item) => `<p>${esc(tr(item))}</p>`).join('');
+    const skillTags = (skills) => tags(skills.map(tr));
+    const contributions = (overview.contributions ?? []).map((contribution) => {
+      const links = related.filter((project) => contribution.relatedProjectIds?.includes(project.id))
+        .map((project) => `<button type="button" class="textbtn" data-project="${esc(project.id)}">${esc(tr(project.title))} →</button>`)
+        .join('');
+      return `<article class="card pad experience-contribution">
+        <h4>${esc(tr(contribution.title))}</h4>
+        ${contribution.teamSize === undefined ? '' : `<div class="label experience-team">${tx('Teamgröße', 'Team size')}: ${esc(contribution.teamSize)}</div>`}
+        ${paragraphs(contribution.description)}
+        ${contribution.skills?.length ? skillTags(contribution.skills) : ''}
+        ${links ? `<div class="links">${links}</div>` : ''}
+      </article>`;
+    });
+
+    return `<div class="experience-detail">
+      <h2 id="detail-title">${esc(tr(overview.title ?? job.title))}</h2>
+      <dl class="experience-facts">${facts.map(([label, value]) => `<div><dt class="label">${esc(label)}</dt><dd>${esc(value)}</dd></div>`).join('')}</dl>
+      ${overview.thesisTitle ? `<h3>${tx('Titel der Masterarbeit', 'Master’s Thesis Title')}</h3>
+        <p lang="en"><strong>${esc(overview.thesisTitle.en)}</strong></p>
+        ${language === 'de' ? `<p>${esc(overview.thesisTitle.de)}</p>` : ''}` : ''}
+      ${overview.notice ? `<p><strong>${esc(tr(overview.notice))}</strong></p>` : ''}
+      <h3>${tx('Tätigkeitsübersicht', 'Professional Overview')}</h3>
+      ${paragraphs(overview.summary)}
+      ${contributions.length ? `<h3>${tx('Forschungs- und Entwicklungsbeiträge', 'Research & Engineering Contributions')}</h3>
+        <div class="stack">${contributions.join('')}</div>` : ''}
+      ${overview.skills?.length ? `<h3>${tx('Technische Kompetenzen', 'Technical Skills')}</h3>${skillTags(overview.skills)}` : ''}
+      ${overview.achievements?.length ? `<h3>${tx('Akademische Leistungen', 'Academic Achievement')}</h3>
+        <div class="statbar experience-grades">${overview.achievements.map(({ label, grade }) => `<div class="stat">
+          <strong>${esc(profile.grades[grade])}</strong><span>${esc(tr(label))}</span></div>`).join('')}</div>` : ''}
+      ${related.length ? `<h3>${tx('Zugehörige Projekte', 'Related Projects')}</h3>
+        <div class="stack">${related.map((project) => `<article class="card pad experience-project">
+          <h4>${esc(tr(project.title))}</h4>
+          <div class="links">
+            <button type="button" class="textbtn" data-project="${esc(project.id)}">${tx('Projekt ansehen', 'Explore Project')} →</button>
+            ${projectRepositoryLinks(project, true)}
+            ${watchButton(project, 'textbtn video-link')}
+          </div>
+        </article>`).join('')}</div>` : ''}
+    </div>`;
+  }
+
   function categoryDetail(id) {
     const category = cats.find((entry) => entry.id === id);
     if (!category) return '';
@@ -177,6 +238,6 @@ export function createPortfolioView(language) {
     tx, title, description,
     sections: (filter = 'all') => renderSections({ tr, tx, esc, link, head, projectCards, attendanceLabel, paperLinks, trainingDocument }, filter),
     footer: () => renderFooter({ link, tx }),
-    projectCards, projectDetail, projectVideo, videoPrivacy, paperDetail, categoryDetail,
+    projectCards, projectDetail, projectVideo, videoPrivacy, paperDetail, experienceDetail, categoryDetail,
   };
 }

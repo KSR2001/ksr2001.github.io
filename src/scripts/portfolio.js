@@ -64,7 +64,7 @@ export function initializePortfolio(navigation) {
     dialogContent.innerHTML = content;
     if (!dialog.open) dialog.showModal();
     dialog.scrollTop = 0;
-    closeButton.focus();
+    closeButton.focus({ preventScroll: true });
   }
 
   document.addEventListener('click', (event) => {
@@ -81,6 +81,8 @@ export function initializePortfolio(navigation) {
       applyLanguage();
     } else if (action.filter) {
       updateFilter(action.filter);
+    } else if (action.experience) {
+      showDetail(view.experienceDetail(action.experience), button);
     } else if (action.project) {
       showDetail(view.projectDetail(action.project), button);
     } else if (action.paper) {
