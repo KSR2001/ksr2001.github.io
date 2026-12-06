@@ -29,9 +29,9 @@ function tags(items) {
   return `<div class="tags">${items.map((item) => `<span class="tag">${esc(item)}</span>`).join('')}</div>`;
 }
 
-function head(number, title, description) {
+function head(number, title, description = '') {
   return `<div class="sectionhead"><div><div class="eyebrow">${esc(number)}</div>
-    <h2>${esc(title)}</h2><p>${esc(description)}</p></div></div>`;
+    <h2>${esc(title)}</h2>${description ? `<p>${esc(description)}</p>` : ''}</div></div>`;
 }
 
 /** @param {'en' | 'de'} language */
