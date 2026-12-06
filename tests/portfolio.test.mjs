@@ -3,11 +3,16 @@ import { createHash } from 'node:crypto';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { existsSync } from 'node:fs';
-import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { appendFile, cp, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { after, before, test } from 'node:test';
 import { sectionHref, sections, validateSections } from '../src/config/navigation.ts';
+import { projects as portfolioProjects } from '../src/data/portfolio.js';
+import { isCertificationPdfPath, researchPublicationUrls } from '../src/data/portfolio-documents.ts';
+import { isGitHubRepositoryUrl } from '../src/data/project-repositories.ts';
+import { isProjectThumbnail } from '../src/data/project-thumbnails.ts';
 import { activeSectionIndex, scrollProgress } from '../src/scripts/scroll-progress.ts';
+import { approvedVideo } from '../src/scripts/video.ts';
 
 const preview = new URL(process.env.PORTFOLIO_PREVIEW_URL ?? 'http://127.0.0.1:4322/');
 assert.equal(preview.protocol, 'http:', 'Use the local Astro preview.');
@@ -17,7 +22,11 @@ const referenceFile = new URL('../../portfolio_reference/portfolio-v10.html', im
 const artifacts = resolve('test-results/phase-05');
 const viewports = [[1920, 1080], [1440, 900], [1280, 800], [1024, 768], [768, 1024], [390, 844]];
 const anchors = ['home', 'expertise', 'experience', 'education', 'projects', 'research', 'training', 'events', 'blog', 'contact'];
-const projectIds = ['bhs', 'satellite', 'iot', 'tinysat', 'street', 'zebra', 'dashboard', 'school', 'breeze', 'spockly', 'racing'];
+const projectIds = ['bhs', 'satellite', 'iot', 'sensebox-interpolation', 'tinysat', 'street', 'zebra', 'dashboard', 'school', 'breeze', 'spockly', 'racing'];
+const bsiRepositories = [
+  'https://github.com/KSR2001/BSI_BHS_Thesis_Aviation',
+  'https://github.com/KSR2001/BHS_THESIS_UNITY',
+];
 const accents = {
   blue: ['#67dcf8', '#006d99'],
   emerald: ['#70e3b2', '#076b50'],
@@ -109,6 +118,47 @@ test('registry and scroll geometry reject invalid input and handle edge position
   assert.equal(activeSectionIndex([0, 300, 301], scrollProgress(0, 0), 120), 0);
   assert.equal(activeSectionIndex([0, 300, 301], scrollProgress(180, 400), 120), 1);
   assert.equal(activeSectionIndex([0, 300, 301], scrollProgress(181, 400), 120), 2);
+});
+
+test('project thumbnails require a safe local image, a supported kind and bilingual alt text', () => {
+  const thumbnail = { src: '/assets/projects/map.webp', alt: { en: 'Map', de: 'Karte' }, kind: 'screenshot' };
+  assert.equal(isProjectThumbnail(thumbnail), true);
+  for (const src of [
+    'https://example.com/map.webp', '//example.com/map.webp',
+    '/assets/projects/../map.webp', '/assets/projects/%2e%2e/map.webp',
+    '/assets/projects/map.webp?external', '/assets/projects/map.webp\n', '/assets/projects/map.svg',
+  ]) assert.equal(isProjectThumbnail({ ...thumbnail, src }), false, src);
+  assert.equal(isProjectThumbnail({ ...thumbnail, alt: { en: 'Map' } }), false);
+  assert.equal(isProjectThumbnail({ ...thumbnail, kind: 'unknown' }), false);
+});
+
+test('repository links accept only HTTPS GitHub repository URLs', () => {
+  for (const url of bsiRepositories) assert.equal(isGitHubRepositoryUrl(url), true);
+  for (const url of [
+    'https://github.com', 'https://github.com.evil.example/KSR2001/repository',
+    'https://github.com@evil.example/KSR2001/repository', 'https://user@github.com/KSR2001/repository',
+    'https://github.com:443/KSR2001/repository', 'https://github.com/KSR2001/%2e%2e',
+    'https://github.com/KSR2001/..', 'https://github.com/KSR2001/repository/extra',
+    'https://github.com/KSR2001/repository?query=x', 'https://github.com/KSR2001/repository#readme',
+    'https://github.com/KSR2001/repository\n', 'http://github.com/KSR2001/repository', 'javascript:example',
+  ]) assert.equal(isGitHubRepositoryUrl(url), false, url);
+});
+
+test('video validation limits Drive media to file IDs and preserves YouTube and local media', () => {
+  const drive = { type: 'google-drive', fileId: 'Drive_example-id_123' };
+  assert.deepEqual(approvedVideo(drive), drive);
+  for (const fileId of ['short', 'https://drive.google.com/file/d/example/view', 'javascript:example',
+    'Drive_example-id/preview', 'Drive_example-id?query', 'Drive_example-id%2fother', 'Drive_example-id" onload=alert(1)']) {
+    assert.equal(approvedVideo({ ...drive, fileId }), undefined);
+  }
+  assert.equal(approvedVideo({ type: 'google-drive', src: 'https://drive.google.com/' }), undefined);
+  assert.equal(approvedVideo(null), undefined);
+  for (const media of [
+    { type: 'youtube', id: 'aB2cd-E3f_4' },
+    { type: 'local', src: '/assets/videos/demo.mp4' },
+    { type: 'local', src: '/assets/videos/demo.webm' },
+  ]) assert.deepEqual(approvedVideo(media), media);
+  assert.equal(approvedVideo({ type: 'local', src: '/assets/videos/../demo.mp4' }), undefined);
 });
 
 test('desktop native anchors, every Up Next link, progress, and Back and Forward', async (t) => {
@@ -307,7 +357,7 @@ test('keyboard disclosures, viewport transitions, and pinned navigation through 
   assert.equal(await page.locator('html').getAttribute('data-theme'), 'light');
   assert.equal(await page.locator('#galaxy-sky').isVisible(), false);
   assert.equal(new URL(page.url()).hash, hash);
-  assert.equal(await page.locator('.project').count(), 5);
+  assert.equal(await page.locator('.project').count(), 6);
   await expectProgress(page);
   assert.deepEqual(await page.evaluate(() => window.navigationTestState.counts), initialListeners);
   assert.equal(await page.evaluate(() => window.navigationTestState.observed.size), 10);
@@ -352,6 +402,8 @@ test('four palettes, 16 appearances in both languages, keyboard and reset', asyn
       await page.locator(`[data-mode-choice="${mode}"]`).click();
       assert.equal(await page.locator(`[data-mode-choice="${mode}"] [data-mode-tick]`).textContent(), ' ✓');
       assert.equal(await page.locator('.linkedin').first().evaluate((el) => getComputedStyle(el).backgroundColor), 'rgb(10, 102, 194)');
+      assert.equal(await page.locator('.project img[src$="sensebox-3d-interpolation.webp"]').evaluate((image) =>
+        getComputedStyle(image).objectFit === 'contain' && getComputedStyle(image.parentElement).borderBottomStyle === 'solid'), true);
       for (const enabled of [true, false]) {
         await openMenu();
         if ((await galaxy.getAttribute('aria-pressed') === 'true') !== enabled) await galaxy.click();
@@ -446,28 +498,35 @@ test('content inventory, desktop navigation, project filters and detail dialogs'
   assert.deepEqual(await page.locator('.job-employment').allTextContents(), ['Thesis | Full-Time', 'Part-Time', 'Internship | Full-Time', 'Part-Time', 'Internship | Full-Time', 'Internship & Freelancing | Part-Time']);
   assert.match(await page.locator('#experience .time').first().textContent(), /Master’s Thesis Researcher – ICS\/OT Cybersecurity & ML/);
   assert.equal(await page.locator('.stat').count(), 4);
-  assert.match(await page.locator('.statbar').textContent(), /120 ECTS.*≈\s*1,7.*1,5/s);
+  assert.match(await page.locator('.statbar').textContent(), /120 ECTS.*≈\s*1,7.*1,5.*12Technical projects.*03Research manuscripts/s);
   assert.equal(await page.locator('#education .edu h3').count(), 2);
   assert.match(await page.locator('#education').textContent(), /8\.97\/10.*1,6/s);
   assert.deepEqual(await page.locator('.langrow').allTextContents(), ['GermanB1', 'EnglishC1', 'HindiNative']);
   assert.equal(await page.locator('.research [data-paper]').count(), 3);
-  assert.equal(await page.locator('#training article').count(), 2);
+  assert.equal(await page.locator('#training article').count(), 3);
   assert.equal(await page.locator('#training [role=progressbar]').getAttribute('aria-valuenow'), '40');
   assert.deepEqual(await page.locator('.attendance').allTextContents(), Array(5).fill('On-Site'));
   assert.match(await page.locator('#blog .empty').textContent(), /No articles published yet/);
   assert.match(await page.locator('#contact').textContent(), /Münster, Germany/);
   assert.match(await page.locator('#contact .linkedin').getAttribute('href'), /^https:\/\/www\.linkedin\.com\/in\//);
-  assert.equal(await page.locator('.project a[href^="https://github.com/"]').count(), 10);
+  assert.equal(await page.locator('.project a[href^="https://github.com/"]').count(), 13);
   assert.match(await page.locator('#home svg').textContent(), /IT\/OT Cybersecurity.*GEO\/ GIS\/ AEROSPACE/s);
   assert.deepEqual(await page.locator('.project [data-project]').evaluateAll((buttons) => buttons.map((button) => button.dataset.project)), projectIds);
 
-  for (const [id, count] of Object.entries({ cyber: 1, space: 3, ai: 4, gis: 5, twin: 4, dev: 7, all: 11 })) {
+  for (const [id, count] of Object.entries({ cyber: 1, space: 3, ai: 4, gis: 6, twin: 5, dev: 7, all: 12 })) {
     await page.locator(`[data-filter="${id}"]`).click();
     assert.equal(await page.locator('.project').count(), count);
     assert.equal(await page.locator(`[data-filter="${id}"]`).getAttribute('aria-pressed'), 'true');
+    assert.equal(await page.locator('.project [data-project="sensebox-interpolation"]').count(), ['gis', 'twin', 'all'].includes(id) ? 1 : 0);
   }
 
   const detail = page.locator('#detail');
+  const bsiCard = page.locator('.project').filter({ has: page.locator('[data-project="bhs"]') });
+  assert.deepEqual(await bsiCard.locator('.links > *').allTextContents(),
+    ['Explore project →', 'GitHub (Part 1) ↗', 'GitHub (Part 2) ↗', '▶ Watch Video']);
+  const repoAttrs = (node) => node.locator('a[href^="https://github.com/"]').evaluateAll((anchors) =>
+    anchors.map(({ href, target, rel }) => [href, target, rel]));
+  assert.deepEqual(await repoAttrs(bsiCard), bsiRepositories.map((url) => [url, '_blank', 'noopener noreferrer']));
   const trigger = page.locator('.project [data-project="bhs"]');
   await trigger.click();
   assert.equal(await detail.isVisible(), true);
@@ -477,11 +536,25 @@ test('content inventory, desktop navigation, project filters and detail dialogs'
   assert.equal(await page.locator('html').getAttribute('data-palette'), 'violet');
   assert.equal(await detail.isVisible(), true);
   assert.equal(await detail.locator('h2').textContent(), 'Airport Baggage Handling System');
-  assert.equal(await detail.locator('a[href^="https://github.com/"]').count(), 0);
+  assert.deepEqual(await repoAttrs(detail), bsiRepositories.map((url) => [url, '_blank', 'noopener noreferrer']));
   assert.equal(await detail.locator('iframe, video, [data-load-video]').count(), 0);
+  const bhsMedia = portfolioProjects.find(({ id }) => id === 'bhs').media;
+  assert.deepEqual(await detail.locator('[data-watch="bhs"]').allTextContents(), approvedVideo(bhsMedia) ? ['▶ Watch Video'] : []);
   await page.keyboard.press('Escape');
   await detail.waitFor({ state: 'hidden' });
   await page.waitForFunction(() => document.activeElement?.dataset.project === 'bhs');
+  await page.locator('.project [data-project="sensebox-interpolation"]').click();
+  assert.equal(await detail.locator('h2').textContent(), '3D Spatial Interpolation Digital Twin');
+  assert.match(await detail.textContent(), /ESP32 SenseBox.*sensor locations.*IDW.*voxels.*2D heatmaps/s);
+  const interpolationImage = detail.locator('img[src$="sensebox-3d-interpolation.webp"]');
+  assert.deepEqual(await interpolationImage.evaluate(async (image) => {
+    await image.decode();
+    return [image.naturalWidth, image.naturalHeight, image.parentElement.offsetHeight, getComputedStyle(image).objectFit];
+  }), [1048, 479, 190, 'contain']);
+  assert.equal(await detail.getByRole('link', { name: /GitHub/ }).getAttribute('href'),
+    'https://github.com/KSR2001/3DInterpolation_DigitalTwin_SenseBox_Project');
+  await page.keyboard.press('Escape');
+  await detail.waitFor({ state: 'hidden' });
   await page.locator('[data-paper="01"]').click();
   assert.match(await detail.textContent(), /Independent, non-peer-reviewed manuscript/);
   await detail.locator('#close').click();
@@ -495,11 +568,209 @@ test('content inventory, desktop navigation, project filters and detail dialogs'
   await page.locator('[data-cat="gis"]').click();
   await detail.locator('[data-view-category="gis"]').click();
   await detail.waitFor({ state: 'hidden' });
-  assert.equal(await page.locator('.project').count(), 5);
+  assert.equal(await page.locator('.project').count(), 6);
   assert.equal(new URL(page.url()).hash, '#projects');
   await expectSection(page, 'projects');
   assert.equal(await page.locator('#projects').evaluate((target) => document.activeElement === target), true);
-  assert.equal(await page.locator('[data-watch], video, iframe, form, a[href^="mailto:"], a[href^="tel:"]').count(), 0);
+  assert.equal(await page.locator('video, iframe, form, a[href^="mailto:"], a[href^="tel:"]').count(), 0);
+  assert.deepEqual(await page.locator('.project [data-watch]').evaluateAll((buttons) => buttons.map((button) => button.dataset.watch)),
+    portfolioProjects.filter(({ cat, media }) => cat.includes('gis') && approvedVideo(media)).map(({ id }) => id));
+  assert.deepEqual(outsideRequests, []);
+  assert.deepEqual(errors, []);
+});
+
+test('research publications and certification PDFs use approved destinations', () => {
+  const publication = { directory: '01-Space-Cybersecurity', pdfFilename: 'Paper_01_Space_Cybersecurity.pdf' };
+  assert.ok(researchPublicationUrls('01', publication));
+  assert.equal(researchPublicationUrls('02', publication), undefined);
+  for (const directory of ['https://github.com.evil.test/01-Space', '01-../02-Space', '01-%2fOther', '01-Space?ref=dev']) {
+    assert.equal(researchPublicationUrls('01', { ...publication, directory }), undefined);
+  }
+  for (const pdfFilename of ['Paper_02_Other.pdf', 'Paper_01_Fake.pdf.svg', 'Paper_01_Fake.pdf" onclick="alert(1)']) {
+    assert.equal(researchPublicationUrls('01', { ...publication, pdfFilename }), undefined);
+  }
+  assert.equal(isCertificationPdfPath('/assets/certifications/sample_1.pdf'), true);
+  assert.equal(isCertificationPdfPath('/assets/certifications/HTB Academy Student Transcript - Kuldeep.pdf'), true);
+  for (const path of ['https://example.com/report.pdf', '//example.com/report.pdf', '/assets/certifications/../private.pdf',
+    '/assets/certifications/sample.pdf?token=private', '/assets/certifications/sample.pdf" onclick="alert(1)']) {
+    assert.equal(isCertificationPdfPath(path), false);
+  }
+});
+
+test('bilingual research and training show the correct links, content and responsive layout', async (t) => {
+  const { page, outsideRequests, errors } = await openPage(t, { reducedMotion: 'reduce' });
+  const researchBase = 'https://github.com/KSR2001/Aerospace-Cybersecurity-and-Resilience';
+  const papers = [
+    ['01-Space-Cybersecurity', 'Paper_01_Space_Cybersecurity.pdf', 'MSC-ADF'],
+    ['02-Space-Situational-Awareness', 'Paper_02_Space_Situational_Awareness.pdf', 'UP-SAF'],
+    ['03-Space-Network-Resilience', 'Paper_03_Space_Network_Resilience.pdf', 'IRA-LEO'],
+  ];
+  const linkAttributes = (container) => container.locator('a').evaluateAll((anchors) =>
+    anchors.map((anchor) => [anchor.getAttribute('href'), anchor.target, anchor.rel]));
+  const tabs = (urls) => urls.map((url) => [url, '_blank', 'noopener noreferrer']);
+  const reportPath = '/assets/certifications/HTB%20Academy%20Student%20Transcript%20-%20Kuldeep.pdf';
+  await page.goto(preview.href);
+  const cards = page.locator('#training article');
+  const details = page.locator('#detail');
+  assert.equal(new Set(await cards.evaluateAll((items) => items.map((item) => item.offsetTop))).size, 1);
+
+  for (const language of ['en', 'de']) {
+    const german = language === 'de';
+    if (german) {
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.locator('#language').click();
+      assert.equal(new Set(await cards.evaluateAll((items) => items.map((item) => item.offsetTop))).size, 3);
+    }
+    assert.equal(await page.locator('html').getAttribute('lang'), language);
+    const researchCards = page.locator('#research article');
+    assert.equal(await researchCards.count(), papers.length);
+    const pdfLabel = german ? 'Manuskript lesen (PDF) ↗' : 'Read Paper (PDF) ↗';
+    const overviewLabel = german ? 'Forschungsüberblick →' : 'Research Overview →';
+    for (const [index, [directory, file, framework]] of papers.entries()) {
+      const card = researchCards.nth(index);
+      const urls = tabs([`${researchBase}/blob/main/${directory}/${file}`, `${researchBase}/tree/main/${directory}`]);
+      assert.deepEqual(await card.locator('.links > *').allTextContents(), [overviewLabel, pdfLabel, 'GitHub ↗']);
+      assert.deepEqual(await linkAttributes(card), urls);
+      await card.getByRole('button', { name: overviewLabel }).click();
+      assert.match(await details.textContent(), german ? /Unabhängiges, nicht begutachtetes Manuskript/ : /Independent, non-peer-reviewed manuscript/);
+      assert.match(await details.locator('.eyebrow').textContent(), new RegExp(framework));
+      assert.match(await details.textContent(), german ? /öffentlich über GitHub zugänglich/ : /available for public access through GitHub/);
+      assert.doesNotMatch(await details.textContent(), /werden nach Freigabe ergänzt|added after approval/);
+      assert.deepEqual(await details.locator('a').allTextContents(), [pdfLabel, 'GitHub ↗']);
+      assert.deepEqual(await linkAttributes(details), urls);
+      await page.keyboard.press('Escape');
+      await details.waitFor({ state: 'hidden' });
+    }
+    assert.deepEqual(await cards.locator('h3').allTextContents(),
+      ['Hack The Box — CPTS', 'Cisco Networking Academy', 'Goethe-Zertifikat A1: Start Deutsch 1']);
+    assert.deepEqual(await cards.locator('.label').allTextContents(), german
+      ? ['In Bearbeitung', 'Abgeschlossen', 'Zertifiziert'] : ['In progress', 'Completed', 'Certified']);
+    const cpts = cards.nth(0);
+    assert.equal(await cpts.getByRole('progressbar').getAttribute('aria-valuenow'), '40');
+    assert.match(await cpts.textContent(), german ? /Stand 05\.12\.2026.*keine erworbene CPTS-Zertifizierung.*23\.06\.2026/s
+      : /Updated 5 Dec 2026.*not an earned CPTS certification.*23 Jun 2026/s);
+    assert.deepEqual(await linkAttributes(cpts), tabs([reportPath]));
+    assert.deepEqual(await cpts.locator('a').allTextContents(), [german ? 'Lernfortschritt ansehen ↗' : 'View Progress Report ↗']);
+    assert.equal(await cards.nth(1).locator('p').textContent(), 'Introduction to Cyber Security & IoT · 01/2021');
+    const goethe = cards.nth(2);
+    assert.equal(await goethe.locator('p').textContent(), german
+      ? 'Deutsch-Sprachzertifikat auf dem GER-Niveau A1, ausgestellt vom Goethe-Institut.'
+      : 'German language certification at CEFR level A1, issued by the Goethe-Institut.');
+    assert.equal(await goethe.locator('a').count(), 0);
+    assert.equal(await page.locator('.langrow').first().textContent(), german ? 'DeutschB1' : 'GermanB1');
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true);
+  }
+  const report = await page.request.get(new URL(reportPath, preview).href);
+  assert.equal(report.status(), 200);
+  assert.match(report.headers()['content-type'], /^application\/pdf\b/);
+  assert.equal((await report.body()).subarray(0, 5).toString(), '%PDF-');
+  assert.deepEqual(outsideRequests, []);
+  assert.deepEqual(errors, []);
+});
+
+test('Watch Video immediately loads the indicated Drive player and tears it down on close', async (t) => {
+  const mediaProjects = portfolioProjects.filter(({ media }) => approvedVideo(media));
+  const videos = mediaProjects.filter(({ media }) => media.type === 'google-drive');
+  if (!videos.length) {
+    t.skip('No Drive videos are configured.');
+    return;
+  }
+  const { page, outsideRequests, errors } = await openPage(t, { reducedMotion: 'reduce' });
+  const driveRequests = [];
+  await page.route('https://drive.google.com/**', async (route) => {
+    driveRequests.push(route.request().url());
+    await route.fulfill({ contentType: 'text/html', body: '<!doctype html><title>Mock video player</title>' });
+  });
+  await page.goto(preview.href + '#projects');
+  const images = await page.locator('.project .thumb img').all();
+  assert.equal(images.length, 12);
+  for (const image of images) {
+    await image.scrollIntoViewIfNeeded();
+    assert.equal(await image.evaluate(async (element) => {
+      await element.decode();
+      return element.naturalWidth > 0;
+    }), true);
+  }
+  assert.deepEqual(await page.locator('.project [data-watch]').evaluateAll((buttons) => buttons.map((button) => button.dataset.watch)),
+    mediaProjects.map(({ id }) => id));
+  assert.equal(mediaProjects.length, 5);
+  await page.locator('[data-filter="gis"]').click();
+  await page.locator('[data-filter="all"]').click();
+  await page.locator('#theme').click();
+  await page.locator('[data-palette-choice="emerald"]').click();
+  await page.keyboard.press('Escape');
+  await page.locator('#language').click();
+  await page.locator('#language').click();
+  assert.equal(await page.locator('iframe, video, [data-load-video], a[href*="drive.google.com"]').count(), 0);
+  const dialog = page.locator('#detail');
+  const frame = dialog.locator('iframe');
+  await page.locator('[data-video-privacy]').click();
+  assert.match(await dialog.textContent(), /connects to Google.*IP address/);
+  assert.equal(await dialog.getByRole('link', { name: /Google Privacy Policy/ }).getAttribute('href'), 'https://policies.google.com/privacy');
+  await dialog.locator('#close').click();
+  await dialog.waitFor({ state: 'hidden' });
+  assert.deepEqual(driveRequests, []);
+  const previewUrls = [];
+
+  for (const { id, media: { fileId } } of videos) {
+    const watch = page.locator(`.project [data-watch="${id}"]`);
+    const url = `https://drive.google.com/file/d/${fileId}/preview`;
+    assert.equal(await watch.textContent(), '▶ Watch Video');
+    await watch.dispatchEvent('click');
+    assert.equal(await frame.count(), 0);
+    assert.deepEqual(driveRequests, previewUrls);
+    await Promise.all([page.waitForResponse(url), watch.click()]);
+    previewUrls.push(url);
+    assert.equal(await dialog.locator('.eyebrow').textContent(), 'Project Demonstration');
+    assert.equal(await dialog.locator('.label').textContent(), 'Google Drive');
+    assert.equal(await dialog.locator('[data-load-video], a[href*="drive.google.com"], #video-disclosure').count(), 0);
+    assert.equal(await frame.getAttribute('src'), url);
+    assert.equal(await frame.getAttribute('title'), await dialog.locator('h2').textContent());
+    assert.equal(await frame.getAttribute('referrerpolicy'), 'no-referrer');
+    assert.match(await frame.getAttribute('allow'), /autoplay 'none'; fullscreen/);
+    assert.equal(await frame.getAttribute('allowfullscreen'), '');
+    await page.keyboard.press('Escape');
+    await frame.waitFor({ state: 'detached' });
+    await page.waitForFunction((projectId) => document.activeElement?.dataset.watch === projectId, id);
+    assert.equal(await dialog.isVisible(), false);
+  }
+
+  await page.locator('#language').click();
+  await page.setViewportSize({ width: 390, height: 844 });
+  const bsiCard = page.locator('.project').filter({ has: page.locator('[data-project="bhs"]') });
+  assert.deepEqual(await bsiCard.locator('.links > *').allTextContents(),
+    ['Projekt erkunden →', 'GitHub (Teil 1) ↗', 'GitHub (Teil 2) ↗', '▶ Video ansehen']);
+  assert.equal(await bsiCard.locator('.links').evaluate((links) => links.scrollWidth <= links.clientWidth), true);
+  const thumbnail = page.locator('.project img[src$="sensebox-3d-interpolation.webp"]');
+  assert.equal(await thumbnail.evaluate((image) => {
+    const frameBox = image.parentElement.getBoundingClientRect();
+    return frameBox.height === 150 && frameBox.width <= innerWidth && getComputedStyle(image).objectFit === 'contain';
+  }), true);
+  const mobileProject = videos[0];
+  const explore = page.locator(`.project [data-project="${mobileProject.id}"]`);
+  await explore.click();
+  assert.equal(await dialog.locator('a[href*="drive.google.com"], iframe, [data-load-video]').count(), 0);
+  const mobilePreview = previewUrls[0];
+  assert.deepEqual(driveRequests, previewUrls);
+  await Promise.all([page.waitForResponse(mobilePreview), dialog.getByRole('button', { name: '▶ Video ansehen', exact: true }).click()]);
+  assert.equal(await dialog.locator('h2').textContent(), mobileProject.title.de);
+  assert.equal(await dialog.locator('.eyebrow').textContent(), 'Projektdemonstration');
+  assert.equal(await dialog.locator('.label').textContent(), 'Google Drive');
+  assert.equal(await frame.evaluate((element) => {
+    const rect = element.getBoundingClientRect();
+    return rect.width > 0 && rect.right <= innerWidth && Math.abs(rect.width / rect.height - 16 / 9) < 0.02;
+  }), true);
+  await dialog.getByRole('button', { name: 'Schließen', exact: true }).click();
+  await frame.waitFor({ state: 'detached' });
+  await page.waitForFunction((id) => document.activeElement?.dataset.project === id, mobileProject.id);
+  await page.context().setOffline(true);
+  await page.waitForFunction(() => !navigator.onLine);
+  await page.locator(`.project [data-watch="${mobileProject.id}"]`).click();
+  assert.equal(await dialog.getByRole('status').textContent(), 'Das Video konnte nicht geladen werden.');
+  assert.equal(await frame.count(), 0);
+  await dialog.getByRole('button', { name: 'Schließen', exact: true }).click();
+  await page.context().setOffline(false);
+  assert.deepEqual(driveRequests, [...previewUrls, mobilePreview]);
   assert.deepEqual(outsideRequests, []);
   assert.deepEqual(errors, []);
 });
@@ -526,6 +797,22 @@ test('isolated builds validate configuration and use alternate defaults at rende
   const galaxy = { ...await readJson(galaxyFile), starsPerMegapixel: 60, lightOpacity: 0.1 };
   await writeJson(appearanceFile, appearance);
   await writeJson(galaxyFile, galaxy);
+  const { default: sharp } = await import('sharp');
+  // Use solid pixels only in this temporary build fixture.
+  const sample = () => sharp({ create: { width: 8, height: 8, channels: 3, background: '#446688' } });
+  const projectAssets = resolve(fixture, 'public/assets/projects');
+  const thumbnails = {
+    dashboard: { src: '/assets/projects/fixture.webp', alt: { en: 'Test <map>', de: 'Testkarte' }, kind: 'screenshot' },
+    street: { src: '/assets/projects/fixture.png', alt: { en: 'Test streets', de: 'Teststraßen' }, kind: 'illustration' },
+    zebra: { src: '/assets/projects/fixture.jpg', alt: { en: 'Test tracks', de: 'Testspuren' }, kind: 'generated' },
+  };
+  await Promise.all([
+    sample().webp().toFile(resolve(projectAssets, 'fixture.webp')),
+    sample().png().toFile(resolve(projectAssets, 'fixture.png')),
+    sample().jpeg({ progressive: true }).toFile(resolve(projectAssets, 'fixture.jpg')),
+    appendFile(resolve(fixture, 'src/data/portfolio.js'),
+      `\nfor (const project of projects) project.thumbnail = ${JSON.stringify(thumbnails)}[project.id];\n`),
+  ]);
   const build = () => run(process.execPath, [resolve('node_modules/astro/bin/astro.mjs'), 'build', '--root', fixture], {
     env: { ...process.env, ASTRO_TELEMETRY_DISABLED: '1' },
   });
@@ -539,8 +826,10 @@ test('isolated builds validate configuration and use alternate defaults at rende
   await page.route(fixtureUrl + '**', async (route) => {
     const path = new URL(route.request().url()).pathname;
     const name = path === '/' ? '/index.html' : path;
-    const type = name.endsWith('.html') ? 'text/html' : name.endsWith('.js') ? 'text/javascript'
-      : name.endsWith('.css') ? 'text/css' : 'image/webp';
+    const type = {
+      html: 'text/html', js: 'text/javascript', css: 'text/css',
+      webp: 'image/webp', png: 'image/png', jpg: 'image/jpeg',
+    }[name.split('.').at(-1)];
     await route.fulfill({ path: resolve(fixture, 'dist', '.' + name), contentType: type });
   });
   await page.addInitScript(() => {
@@ -565,6 +854,15 @@ test('isolated builds validate configuration and use alternate defaults at rende
   assert.equal(await root.getAttribute('data-palette'), 'emerald');
   assert.equal(await root.getAttribute('data-theme'), 'light');
   assert.equal(await canvas.isVisible(), false);
+  const project = (id) => page.locator('.project').filter({ has: page.locator(`[data-project="${id}"]`) });
+  const dashboard = project('dashboard');
+  const thumbnail = dashboard.locator('img');
+  assert.equal(await thumbnail.getAttribute('alt'), 'Testkarte');
+  assert.equal(await thumbnail.getAttribute('loading'), 'lazy');
+  assert.equal(await dashboard.locator('.thumblabel, .thumb svg').count(), 0);
+  assert.equal(await project('street').locator('.thumblabel').textContent(), 'PROJEKTILLUSTRATION');
+  assert.equal(await project('zebra').locator('.thumblabel').textContent(), 'GENERIERTE ILLUSTRATION');
+  assert.equal(await project('bhs').locator('.thumb svg').count(), 1);
   await page.locator('#theme').click();
   assert.equal(await page.locator('[data-palette-choice="graphite"]').count(), 0);
   await page.locator('#galaxy-toggle').click();
@@ -576,15 +874,57 @@ test('isolated builds validate configuration and use alternate defaults at rende
   await page.locator('#language').click();
   await page.locator('#theme').click();
   await page.locator('#reset-appearance').click();
+  await page.keyboard.press('Escape');
   assert.equal(await root.getAttribute('data-palette'), 'emerald');
   assert.equal(await root.getAttribute('data-theme'), 'light');
   assert.equal(await root.getAttribute('lang'), 'en');
   assert.equal(await canvas.isVisible(), false);
+  assert.equal(await thumbnail.getAttribute('alt'), 'Test <map>');
+  const frame = dashboard.locator('.thumb');
+  const frameHeight = () => frame.evaluate((element) => element.offsetHeight);
+  assert.equal(await frameHeight(), 160);
+  for (const id of ['dashboard', 'street', 'zebra']) {
+    const image = project(id).locator('img');
+    await image.scrollIntoViewIfNeeded();
+    assert.equal(await image.evaluate(async (element) => {
+      await element.decode();
+      return element.naturalWidth;
+    }), 8);
+  }
+  await page.locator('#theme').click();
+  for (const palette of Object.keys(accents)) {
+    await page.locator(`[data-palette-choice="${palette}"]`).click();
+    for (const mode of ['light', 'dark']) {
+      await page.locator(`[data-mode-choice="${mode}"]`).click();
+      assert.equal(await root.getAttribute('data-palette'), palette);
+      assert.equal(await root.getAttribute('data-theme'), mode);
+      assert.equal(await thumbnail.evaluate((element) => element.naturalWidth), 8);
+      assert.equal(await frameHeight(), 160);
+    }
+  }
+  await page.keyboard.press('Escape');
+  await page.setViewportSize({ width: 390, height: 844 });
+  assert.equal(await frameHeight(), 150);
+  await dashboard.locator('[data-project="dashboard"]').click();
+  const dialog = page.locator('#detail');
+  assert.equal(await dialog.locator('img').getAttribute('alt'), 'Test <map>');
+  assert.equal(await dialog.locator('img').getAttribute('loading'), null);
+  assert.equal(await dialog.locator('.thumblabel').count(), 0);
+  await dialog.locator('#close').click();
   assert.deepEqual(outsideRequests, []);
   assert.deepEqual(errors, []);
 
   const rejectsBuild = (pattern) => assert.rejects(build, (error) =>
     error.code !== 0 && pattern.test(error.stdout + error.stderr));
+  const metadataImage = resolve(projectAssets, 'unreferenced.png');
+  await sample().withExif({ IFD0: { Make: 'Test metadata' } }).png().toFile(metadataImage);
+  await rejectsBuild(/unreferenced\.png.*exported without embedded metadata/);
+  await rm(metadataImage);
+  const missingImage = resolve(projectAssets, 'fixture.webp');
+  const webp = await readFile(missingImage);
+  await rm(missingImage);
+  await rejectsBuild(/"dashboard" thumbnail .* is missing/);
+  await writeFile(missingImage, webp);
   await writeJson(appearanceFile, { ...appearance, defaultPalette: 'graphite' });
   await rejectsBuild(/appearance\.json: defaultPalette/);
   await writeJson(appearanceFile, appearance);

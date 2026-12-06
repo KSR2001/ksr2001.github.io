@@ -3,7 +3,7 @@ import { initializeAppearance } from './appearance';
 import { readPreference, savePreference } from './preferences';
 import { projects } from '../data/portfolio.js';
 import { createPortfolioView } from '../views/portfolio.js';
-import { approvedVideo, createPlayer, stopPlayers } from './video';
+import { approvedVideo, mountVideoPlayer } from './video';
 
 /** @param {ReturnType<import('./navigation').initializeNavigation>} navigation */
 export function initializePortfolio(navigation) {
@@ -18,6 +18,7 @@ export function initializePortfolio(navigation) {
   let language = appearanceConfig.defaultLanguage;
   let filter = 'all';
   let lastTrigger;
+  let stopVideo;
 
   if (appearanceConfig.rememberLanguage) {
     const stored = readPreference('ks-lang');
@@ -58,7 +59,8 @@ export function initializePortfolio(navigation) {
   function showDetail(content, trigger) {
     if (!content) return;
     if (!dialog.open) lastTrigger = trigger;
-    stopPlayers(dialogContent);
+    stopVideo?.();
+    stopVideo = undefined;
     dialogContent.innerHTML = content;
     if (!dialog.open) dialog.showModal();
     dialog.scrollTop = 0;
@@ -90,15 +92,14 @@ export function initializePortfolio(navigation) {
       dialog.close();
       lastTrigger = null;
       navigation.goTo('projects');
-    } else if (action.watch) {
-      showDetail(view.projectDetail(action.watch, true), button);
-    } else if (action.loadVideo && dialogContent.contains(button) && event.isTrusted) {
-      const media = approvedVideo(projects.find((project) => project.id === action.loadVideo)?.media);
+    } else if (action.watch && event.isTrusted) {
+      const project = projects.find(({ id }) => id === action.watch);
+      const media = approvedVideo(project?.media);
       if (!media) return;
-      const player = createPlayer(media, dialogContent.querySelector('h2').textContent);
-      dialogContent.querySelector('.video-player').replaceChildren(player);
-      player.focus();
-      button.remove();
+      showDetail(view.projectVideo(project, media), button);
+      stopVideo = mountVideoPlayer(dialogContent.querySelector('.video-player'), media, dialogContent.querySelector('h2').textContent);
+    } else if ('videoPrivacy' in action) {
+      showDetail(view.videoPrivacy(), button);
     } else if (button === closeButton) {
       dialog.close();
     }
@@ -118,7 +119,8 @@ export function initializePortfolio(navigation) {
   });
   dialog.addEventListener('close', () => {
     if (dialog.open) return;
-    stopPlayers(dialogContent);
+    stopVideo?.();
+    stopVideo = undefined;
     dialogContent.replaceChildren();
     if (lastTrigger?.isConnected) lastTrigger.focus({ preventScroll: true });
     lastTrigger = null;

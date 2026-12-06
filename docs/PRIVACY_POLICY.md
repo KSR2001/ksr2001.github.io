@@ -21,7 +21,9 @@ Use the approved portraits and reviewed local assets. Inspect metadata and visib
 
 Review all outbound links for HTTPS, expected destination, public availability and absence of embedded credentials. External tabs use appropriate opener and referrer isolation. Keep third-party scripts, analytics and remote resources off the page by default. Local video may have approved captions or transcripts and should load on demand.
 
-YouTube is an optional third-party connection initiated by a visitor. Disclose it before loading and request the player only on explicit action. Use the privacy-enhanced embed where appropriate. Playback can disclose IP address, browser/device details and referrer information to the provider and may involve storage or tracking by the provider. Unlisted videos can be shared by anyone who learns the link, and an embedded identifier is published in the site. Review provider permissions, disclosures and any applicable consent obligations before enablement. Remove remote frames or stop and release local media on close.
+Selecting **Watch Video** opens the modal and requests its player immediately. Regular browsing, including opening a project detail dialog, makes no request to a video provider. The modal identifies the provider and the footer's **Video privacy** notice explains the connection in both languages. YouTube uses its privacy-enhanced embed and Google Drive requests its preview without a referrer. Google may process IP addresses and technical browser or device details and may use cookies or similar storage. A click initiates the connection. Review the applicable legal basis, disclosures and consent requirements separately. Remove remote frames or stop and release local media on close. [Google Privacy Policy](https://policies.google.com/privacy)
+
+Identifiers and media placed in the public repository or built site can be copied and shared. Confirm clearance for the BSI repositories, thesis thumbnail and video footage before pushing the update. Repository visibility alone does not establish clearance.
 
 ## Git, verification and legal gate
 
