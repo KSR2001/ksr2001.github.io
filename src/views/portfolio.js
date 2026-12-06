@@ -1,4 +1,7 @@
 import { cats, githubBase, papers, projects } from '../data/portfolio.js';
+import { isCertificationPdfPath, researchPublicationUrls } from '../data/portfolio-documents';
+import { isGitHubRepositoryUrl } from '../data/project-repositories';
+import { isProjectThumbnail } from '../data/project-thumbnails';
 import { graphic } from './graphics.js';
 import { renderSections } from './sections.js';
 import { renderFooter } from './footer.js';
@@ -10,12 +13,16 @@ export const esc = (value) => String(value).replace(/[&<>"']/g, (character) => e
 function link(destination, text, className = '') {
   const url = URL.parse(destination);
   if (!url || url.protocol !== 'https:' || url.username || url.password) return '';
-  return `<a class="${esc(className)}" href="${esc(url.href)}" target="_blank" rel="noopener noreferrer">${esc(text)} ↗</a>`;
+  return newTabLink(url.href, text, className);
+}
+
+function newTabLink(href, text, className = '') {
+  return `<a class="${esc(className)}" href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(text)} ↗</a>`;
 }
 
 function repositoryLink(slug, text = 'GitHub', className = '') {
-  if (!slug || !/^[a-zA-Z0-9][a-zA-Z0-9._-]*$/.test(slug)) return '';
-  return link(githubBase + slug, text, className);
+  const destination = githubBase + slug;
+  return slug && isGitHubRepositoryUrl(destination) ? link(destination, text, className) : '';
 }
 
 function tags(items) {
@@ -40,68 +47,117 @@ export function createPortfolioView(language) {
     return { onsite: tx('Vor Ort', 'On-Site'), online: 'Online', hybrid: 'Hybrid' }[mode] ?? '';
   }
 
+  function projectGraphic(project, id, lazy = false) {
+    const thumbnail = project.thumbnail;
+    if (!isProjectThumbnail(thumbnail)) return graphic(project.art, id, tx);
+
+    const label = {
+      screenshot: '',
+      illustration: tx('PROJEKTILLUSTRATION', 'PROJECT ILLUSTRATION'),
+      generated: tx('GENERIERTE ILLUSTRATION', 'GENERATED ILLUSTRATION'),
+    }[thumbnail.kind];
+    return `<div class="thumb thumb--image">
+      <img src="${esc(thumbnail.src)}" alt="${esc(thumbnail.alt[language])}" decoding="async"${lazy ? ' loading="lazy"' : ''}>
+      ${label ? `<span class="thumblabel">${label}</span>` : ''}
+    </div>`;
+  }
+
   function projectCards(filter) {
     const matches = filter === 'all' ? projects : projects.filter((project) => project.cat.includes(filter));
     return matches.map((project) => `<article class="card project reveal">
-      ${graphic(project.art, project.id, tx)}
+      ${projectGraphic(project, project.id, true)}
       <div class="pad">
         <div class="label">${esc(tr(project.sub))}</div>
         <h3>${esc(tr(project.title))}</h3>
         <p>${esc(tr(project.desc))}</p>
         ${tags(project.tags)}
         <div class="links">
-          <button type="button" class="textbtn" data-project="${esc(project.id)}">${tx('Projekt ansehen', 'Explore project')} →</button>
-          ${project.restricted ? '' : repositoryLink(project.repo)}
-          ${approvedVideo(project.media) ? `<button type="button" class="textbtn video-link" data-watch="${esc(project.id)}">▶ ${tx('Video ansehen', 'Watch video')}</button>` : ''}
+          <button type="button" class="textbtn" data-project="${esc(project.id)}">${tx(project.id === 'bhs' ? 'Projekt erkunden' : 'Projekt ansehen', 'Explore project')} →</button>
+          ${projectRepositoryLinks(project)}
+          ${watchButton(project, 'textbtn video-link')}
         </div>
       </div>
     </article>`).join('');
   }
 
-  function videoOffer(project) {
-    const media = approvedVideo(project.media);
-    if (!media) return '';
-    const disclosure = media.type === 'youtube'
-      ? `<p>${tx('Beim Laden wird eine Verbindung zu YouTube hergestellt.', 'Loading connects to YouTube.')}</p>`
-      : '';
-    return `
-      <h3>${tx('Videodemonstration', 'Video demonstration')}</h3>
-      ${disclosure}
-      <button type="button" class="btn" data-load-video="${esc(project.id)}">▶ ${tx('Video laden', 'Load video')}</button>
-      <div class="video-player"></div>`;
+  function watchButton(project, className) {
+    if (!approvedVideo(project.media)) return '';
+    return `<button type="button" class="${esc(className)}" data-watch="${esc(project.id)}">▶ ${tx('Video ansehen', 'Watch Video')}</button>`;
   }
 
-  function projectDetail(id, videoOnly = false) {
-    const project = projects.find((entry) => entry.id === id);
-    if (!project || (videoOnly && !approvedVideo(project.media))) return '';
-    const title = esc(tr(project.title));
-    if (videoOnly) {
-      return `<div class="eyebrow">${tx('PROJEKTVIDEO', 'PROJECT VIDEO')}</div>
-        <h2 id="detail-title">${title}</h2>${videoOffer(project)}`;
-    }
+  function projectRepositoryLinks(project, detail = false) {
+    const className = detail ? 'btn' : '';
+    const labelled = (project.repositories ?? []).map(({ url, label }) =>
+      isGitHubRepositoryUrl(url) ? link(url, tr(label), className) : '').join('');
+    if (project.restricted) return labelled;
+    const secondary = detail
+      ? repositoryLink(project.repo2, tx('Digital-Twin-Repository', 'Digital twin repository'), className) : '';
+    return labelled + repositoryLink(project.repo, 'GitHub', className) + secondary;
+  }
 
+  function projectVideo(project, media) {
+    const provider = { 'google-drive': 'Google Drive', youtube: 'YouTube' }[media.type];
+    return `<div class="eyebrow">${tx('Projektdemonstration', 'Project Demonstration')}</div>
+      <h2 id="detail-title">${esc(tr(project.title))}</h2>
+      ${provider ? `<div class="label">${provider}</div>` : ''}
+      <div class="video-player" role="group" aria-label="${tx('Videoplayer', 'Video player')}">
+        <p data-video-error role="status" hidden>${tx('Das Video konnte nicht geladen werden.', 'The video could not be loaded.')}</p>
+      </div>`;
+  }
+
+  function videoPrivacy() {
+    return `<h2 id="detail-title">${tx('Datenschutz bei Videos', 'Video privacy')}</h2>
+      <p>${tx(
+        'Wenn Sie „Video ansehen“ wählen, lädt diese Website den angegebenen Videoplayer. Bei Google Drive und YouTube wird dabei eine Verbindung zu Google hergestellt. Google kann Ihre IP-Adresse und technische Browser- und Gerätedaten verarbeiten sowie Cookies oder ähnliche Speichertechniken verwenden.',
+        'Selecting Watch Video loads the indicated player. For Google Drive and YouTube, this connects to Google. Google may process your IP address and technical browser and device data, and may use cookies or similar storage.',
+      )}</p>
+      ${link('https://policies.google.com/privacy', tx('Google-Datenschutzerklärung', 'Google Privacy Policy'))}`;
+  }
+
+  function projectDetail(id) {
+    const project = projects.find((entry) => entry.id === id);
+    if (!project) return '';
+    const repositories = projectRepositoryLinks(project, true);
     return `<div class="eyebrow">${esc(tr(project.sub))}</div>
-      <h2 id="detail-title">${title}</h2>
-      ${graphic(project.art, 'detail-' + project.id, tx)}
+      <h2 id="detail-title">${esc(tr(project.title))}</h2>
+      ${projectGraphic(project, 'detail-' + project.id)}
       <h3>${tx('Projektübersicht', 'Project overview')}</h3>
       <p>${esc(tr(project.detail ?? project.desc))}</p>
       <h3>${tx('Technologien', 'Technologies')}</h3>
       ${tags(project.tags)}
-      ${videoOffer(project)}
+      ${watchButton(project, 'btn')}
+      ${repositories ? `<div class="links">${repositories}</div>` : ''}
       ${project.restricted
         ? `<p>${tx('Weitere Materialien und Quellcode werden nur nach Freigabe veröffentlicht.', 'Further materials and source code will be published only after approval.')}</p>`
-        : `<div class="links">${repositoryLink(project.repo, 'GitHub', 'btn')}${repositoryLink(project.repo2, tx('Digital-Twin-Repository', 'Digital twin repository'), 'btn')}</div>`}`;
+        : ''}`;
+  }
+
+  function paperLinks(paper) {
+    const urls = researchPublicationUrls(paper.n, paper.publication);
+    if (!urls) return '';
+    return link(urls.pdf, tx('Manuskript lesen (PDF)', 'Read Paper (PDF)')) + link(urls.repository, 'GitHub');
+  }
+
+  function trainingDocument(document) {
+    if (!isCertificationPdfPath(document.path)) return '';
+    const label = {
+      'progress-report': tx('Lernfortschritt ansehen', 'View Progress Report'),
+      certificate: tx('Zertifikat ansehen', 'View Certificate'),
+    }[document.type];
+    if (!label) return '';
+    return `<div class="links">${newTabLink(encodeURI(document.path), label)}${document.date ? `<small>${esc(tr(document.date))}</small>` : ''}</div>`;
   }
 
   function paperDetail(number) {
     const paper = papers.find((entry) => entry.n === number);
     if (!paper) return '';
+    const links = paperLinks(paper);
     return `<div class="eyebrow">PAPER ${esc(paper.n)} · ${esc(paper.code)}</div>
       <h2 id="detail-title">${esc(paper.title)}</h2>
       <p>${tx('Unabhängiges, nicht begutachtetes Manuskript', 'Independent, non-peer-reviewed manuscript')}</p>
       <h3>${tx('Forschungsschwerpunkt', 'Research focus')}</h3><p>${esc(tr(paper.focus))}</p>
       <h3>${tx('Konzeptioneller Rahmen', 'Conceptual framework')}</h3><p>${esc(tr(paper.desc))}</p>
-      <p>${tx('PDF und öffentliche Repository-Links werden nach Freigabe ergänzt.', 'PDF and public repository links will be added after approval.')}</p>`;
+      ${links ? `<p>${tx('Das vollständige unabhängige Forschungsmanuskript ist öffentlich über GitHub zugänglich.', 'The complete independent research manuscript is available for public access through GitHub.')}</p><div class="links">${links}</div>` : ''}`;
   }
 
   function categoryDetail(id) {
@@ -119,8 +175,8 @@ export function createPortfolioView(language) {
 
   return {
     tx, title, description,
-    sections: (filter = 'all') => renderSections({ tr, tx, esc, link, head, projectCards, attendanceLabel }, filter),
+    sections: (filter = 'all') => renderSections({ tr, tx, esc, link, head, projectCards, attendanceLabel, paperLinks, trainingDocument }, filter),
     footer: () => renderFooter({ link, tx }),
-    projectCards, projectDetail, paperDetail, categoryDetail,
+    projectCards, projectDetail, projectVideo, videoPrivacy, paperDetail, categoryDetail,
   };
 }

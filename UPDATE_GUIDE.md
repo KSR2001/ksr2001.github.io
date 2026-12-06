@@ -8,12 +8,91 @@ The local site is runnable. Changes to approved facts, presentation, or media st
 | --- | --- | --- |
 | Palette, mode, language, initial galaxy state and persistence | `src/config/appearance.json` | Fresh-load defaults and preference persistence. The four approved palette IDs and swatches are defined in `src/config/appearance.ts`. |
 | Galaxy tuning | `src/config/galaxy.json` | Star density and caps, shooting-star delay range, and light/dark opacities. |
-| Structured Version 10 records | `src/data/portfolio.js` | Approved links, grades, language levels, training progress, expertise, the primary experience record, projects, research and events. Keep project IDs and order stable. |
+| Structured portfolio records | `src/data/portfolio.js` | Approved links, grades, language levels, certifications and training, expertise, the primary experience record, projects, research and events. Keep project IDs and order stable. |
 | Navigation labels and order | `src/config/navigation.ts` | Stable IDs, English and German labels, section order and header inclusion. The sidebar, compact menu and Up Next use the same registry. |
 | Bilingual interface and section copy | `src/views/sections.js`, `src/views/portfolio.js`, and the Astro shell components | Shared sections and dialogs, with some experience and education facts in the section renderer. Check both locales and any repeated summary facts after an edit. |
 | Portraits | `public/assets/profile/` | The approved small header and larger introductory images extracted from Version 10. |
+| Project thumbnails | `public/assets/projects/` and `src/data/portfolio.js` | Optional images, English and German alt text, and the image kind for project cards and detail dialogs. |
+| Project videos | `src/data/portfolio.js` | Optional Google Drive, YouTube and local video demonstrations. |
 
-Use the [local commands](README.md#run-locally) to preview and verify changes. The implementation recognises approved YouTube IDs and local MP4/WebM files under `/assets/videos/`. No project has a media record. Add media only in an authorised phase.
+Use the [local commands](README.md#run-locally) to preview and verify changes.
+
+### Add a project and its GitHub links
+
+Add a record to the `projects` array in `src/data/portfolio.js`. Give it a unique `id`, English and German `title`, `sub` and `desc`, existing category IDs in `cat`, and its `tags` and `art`. Add a bilingual `detail` when the dialog needs more than the short description. The homepage count follows the length of the array.
+
+For one repository under the existing GitHub account, set `repo: 'repository-name'`. For one or more individually labelled links, use `repositories` entries with `label.en`, `label.de` and a full `https://github.com/owner/repository` URL. The labelled links appear on the card and in the detail dialog. The existing `repo2` field continues to add a secondary link in the detail dialog.
+
+**Confirm clearance for both BSI thesis repositories, the project thumbnail and its footage before pushing.** A repository's public visibility does not establish permission to disclose its contents.
+
+### Add, replace or remove a project thumbnail
+
+1. Review the image itself for private details, such as open tabs, identifiers, private research or notifications. Export a clean still image with metadata disabled. Keep the original outside the repository. Start the filename with a lowercase letter or digit. Use only lowercase letters, digits, hyphens and underscores before the extension `.webp`, `.png`, `.jpg` or `.jpeg`.
+2. Save the clean export directly under `public/assets/projects/`. With the project's installed Astro image tooling, this command can export a WebP and drop embedded metadata. Replace the input path and output filename with your own.
+
+   ```bash
+   node --input-type=module -e 'import sharp from "sharp"; await sharp(process.argv[1]).autoOrient().toColourspace("srgb").toFile(process.argv[2])' "/path/to/approved-image.png" public/assets/projects/dashboard.webp
+   ```
+
+3. Find the project by `id` in `src/data/portfolio.js`. Replace its `thumbnail: null` with an object like this, using descriptions of what the image actually shows.
+
+   ```js
+   thumbnail: {
+     src: '/assets/projects/dashboard.webp',
+     alt: {
+       en: 'Analytics dashboard with a map and a filter panel',
+       de: 'Analysedashboard mit Karte und Filterbereich',
+     },
+     kind: 'screenshot',
+   },
+   ```
+
+   The `src` starts with `/assets/projects/`. Supply both `alt.en` and `alt.de`. Use `kind: 'screenshot'` for an actual project capture, `'illustration'` for illustrative art, or `'generated'` for generated art. Illustrative and generated images get distinct labels. Screenshots have no illustration label.
+
+4. To replace a thumbnail, export the new image and update its path, alt text and kind as needed. A new filename lets browsers pick up the replacement immediately. To remove it, set `thumbnail: null` or omit the field. The conceptual SVG then appears again. Delete any unneeded image file from `public/assets/projects/` because Astro copies every file in that directory, including images with no project record.
+5. Run `npm run check` and `npm run build` before staging images. Validation checks the configured paths and scans the directory for embedded profiles, text, EXIF and other unsupported metadata. Preview the card and dialog in English and German after the build.
+
+### Add, replace or remove a project video
+
+1. Review the footage and confirm permission to share it. A push to the public repository exposes the file ID before a Pages deployment. If clearance for the BSI footage is pending, omit its `media` field from the version you publish.
+2. For an approved public video, in Google Drive open **Share → General access → Anyone with the link**, choose **Viewer**, and save. Work or school administrators may restrict this setting. Copy the sharing link. [Google Drive sharing instructions](https://support.google.com/drive/answer/7166529)
+3. In a link such as `https://drive.google.com/file/d/FILE_ID_HERE/view?usp=sharing`, copy only the value between `/d/` and `/view`. Add the following field to the existing or new project record in `src/data/portfolio.js`. The site derives the player URL from this ID.
+
+   ```js
+   media: { type: 'google-drive', fileId: 'FILE_ID_HERE' },
+   ```
+
+   To replace the video, update `fileId`. To remove it, set `media: null` or remove the field. This hides **Watch Video** in both the card and detail dialog. YouTube still uses `{ type: 'youtube', id: 'VIDEO_ID' }`, and local video uses `{ type: 'local', src: '/assets/videos/demo.mp4' }` with an MP4 or WebM file.
+
+4. Open the sharing link in a private browser window while signed out of Google and try playback. Run `npm run dev` and open `http://127.0.0.1:4321/#projects` in that window. **Watch Video** opens and loads the player immediately. Use the player's controls to start playback. Check the embed separately from the sharing link because Drive or browser restrictions can affect embedding. The portfolio footer's **Video privacy** notice explains the third-party connection.
+5. Run `npm run check` and `npm run build`. Once the footage and access are approved, manually commit and push to `main`, then dispatch the existing Pages workflow. [Manual publication instructions](docs/FINAL_SECURITY_REPORT.md#manual-publication)
+
+### Add or replace a research PDF link
+
+1. In `src/data/portfolio.js`, find the manuscript in `papers` by its existing `n` value. Set `publication.directory` to the approved directory on the `main` branch of `KSR2001/Aerospace-Cybersecurity-and-Resilience`, and `publication.pdfFilename` to the exact PDF filename within it. For example:
+
+   ```js
+   publication: { directory: '01-Space-Cybersecurity', pdfFilename: 'Paper_01_Space_Cybersecurity.pdf' },
+   ```
+
+2. The directory begins with the two-digit paper number and a hyphen. The filename begins with `Paper_`, the same number and an underscore, and ends in `.pdf`. Use hyphen-separated alphanumeric words in the directory and underscore-separated alphanumeric words in the filename. The site builds both HTTPS GitHub links from these fields and shares them between the card and overview. Keep the manuscript PDF in the research repository.
+3. Check both destinations while signed out of GitHub. Preview the card and its overview in English and German after editing.
+
+### Add a research manuscript
+
+Append an approved entry to `papers` in `src/data/portfolio.js`. Give it a unique two-digit `n`, the public `title`, the framework `code`, bilingual `desc` and `focus` values via `T(german, english)`, and a `publication` using the fields above. The existing card and overview currently describe independent, non-peer-reviewed literature reviews. Update the research section summary and home manuscript count in `src/views/sections.js` for the new total, and update the research inventory expectations in `tests/portfolio.test.mjs`.
+
+### Update CPTS training progress or replace the report
+
+- Find **Hack The Box — CPTS** in the `training` array in `src/data/portfolio.js`. Set `progress.percentage` to the verified overall learning-path percentage from 0 to 100 and `progress.updated` to `T(germanDate, englishDate)` for that measurement. Keep the recorded value and date when a new report shows individual module percentages only.
+- For a replacement report, first review the source privately and prepare a publication copy. Remove account identifiers, contact details, private links, unnecessary metadata and attachments. Verify the copy by extracting its text, inspecting metadata and reviewing every rendered page. Keep the original outside the repository.
+- The CPTS button currently opens the owner-approved `public/assets/certifications/HTB Academy Student Transcript - Kuldeep.pdf`. If a replacement uses a different filename, update `document.path` with the literal filename, including any spaces, and remove the superseded asset. Keep `document.type: 'progress-report'` and set `document.date` to the report's actual date via `T(germanDate, englishDate)`. Omit `document.date` when the report has no verified date.
+
+### Add a certification or link an approved certificate PDF
+
+- Append an entry to `training` in `src/data/portfolio.js` with `title`, bilingual `description` via `T(german, english)` including the issuer, and `status: 'certified'` for an earned credential. The other statuses are `'completed'` for completed courses and `'in-progress'` for ongoing training. Add `date: T(germanDate, englishDate)` only when the examination or award date is verified. Update the training inventory expectations in `tests/portfolio.test.mjs`.
+- A credential can be listed without a PDF. If you have an approved certificate PDF, inspect and sanitise it using the report steps above, including a review for certificate identifiers and signatures. Place only the approved copy in `public/assets/certifications/`. Start the filename with a letter or digit, and use only ASCII letters, digits, spaces, hyphens or underscores before `.pdf`. Add, for example, `document: { type: 'certificate', path: '/assets/certifications/approved-certificate.pdf' }`. This shows **View Certificate** in English and **Zertifikat ansehen** in German.
+- To remove an optional link, delete the record's `document` field. Remove the public file if no other entry references it. Rebuild and confirm that the removed file is absent from `dist/`.
 
 ### Change appearance defaults
 

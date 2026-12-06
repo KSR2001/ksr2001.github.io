@@ -30,7 +30,7 @@ The portfolio presents Kuldeep Singh’s engineering work and independent resear
 
 ## Home, expertise and education
 
-- Preserve the four homepage stat boxes. They show 120 completed master’s ECTS, an overall German master’s grade of approximately 1,7 with the BSI thesis grade of 1,5 in the same box, 11 technical projects and three independent manuscripts.
+- Preserve the four homepage stat boxes. They show 120 completed master’s ECTS, an overall German master’s grade of approximately 1,7 with the BSI thesis grade of 1,5 in the same box, 12 technical projects and three independent manuscripts.
 - Preserve all six expertise cards, detail dialogs, tags, related project links and category shortcuts. Their domains are cybersecurity and critical infrastructure, aerospace and satellite systems, AI and machine learning, geospatial data science and GIS, digital twins/IoT/3D simulation, and software engineering.
 - Keep the University of Münster M.Sc. in Geoinformatics and Spatial Data Science, completed coursework and thesis, about 1,7 overall and 1,5 for the thesis. Keep the Amity University Bachelor of Computer Applications, 8.97/10 Indian CGPA, 1,6 German equivalent, silver medal and university second rank. Claim issuance of official certificates only with owner confirmation.
 - Preserve language proficiency order and use a single editable level record per language across interfaces.
@@ -56,7 +56,7 @@ Keep the six entries in this order. The date range and explicit, localisable dur
 
 ## Projects Lab
 
-The brief identifies these 11 projects. The [baseline](REFERENCE_BASELINE.md) records prototype display names and ordering where they differ.
+The portfolio contains the following 12 projects. The [baseline](REFERENCE_BASELINE.md) records prototype display names and ordering where they differ.
 
 1. Airport Baggage Handling System — Cybersecurity Digital Twin.
 2. Satellite Image Prediction and Change Detection.
@@ -64,15 +64,16 @@ The brief identifies these 11 projects. The [baseline](REFERENCE_BASELINE.md) re
 4. GeoGami QGIS Street Morphology.
 5. Zebrafish Tracking.
 6. ESP32 CO₂ and Temperature Monitoring Digital Twin.
-7. GeoGami Analytics Dashboard.
-8. School Environment Vehicle and Pedestrian Simulation.
-9. BreezePlan API.
-10. SPOCKLY Python.
-11. Car Racing PyGame.
+7. 3D Spatial Interpolation Digital Twin.
+8. GeoGami Analytics Dashboard.
+9. School Environment Vehicle and Pedestrian Simulation.
+10. BreezePlan API.
+11. SPOCKLY Python.
+12. Car Racing PyGame.
 
 Preserve approved descriptions, categories, technology labels, filters (All plus the six expertise domains), multi-category membership, Explore Project dialogs, related-project entry points and approved public links. Support optional screenshots, architecture diagrams, separate case study routes and videos without requiring component edits for each item. Restricted projects show approved summaries and withheld-material notices.
 
-Watch Video appears only for an explicitly approved and configured source. Support public or unlisted YouTube and local MP4 or WebM, with a responsive in-page modal, playback controls, full screen, keyboard access, Escape, focus management and teardown on close. Start YouTube only after an explicit playback action and disclose the third-party request before loading. See the [internal privacy policy](PRIVACY_POLICY.md) and [testing plan](TESTING_PLAN.md).
+Watch Video appears only for an explicitly approved and configured source. Support Google Drive, public or unlisted YouTube, and local MP4 or WebM, with a responsive in-page modal, playback controls, full screen, keyboard access, Escape, focus management and teardown on close. Load the player only on Watch Video and identify the provider. Explain the third-party connection in the video privacy notice. See the [internal privacy policy](PRIVACY_POLICY.md) and [testing plan](TESTING_PLAN.md).
 
 ## Research, training, events and blog
 
