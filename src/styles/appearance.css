@@ -1,0 +1,133 @@
+/* Appearance disclosure, selection controls and the compact menu layout. */
+
+.appearance {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.controls #theme {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.appearance-panel {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: 0;
+  width: 300px;
+  max-width: calc(100vw - 24px);
+  max-height: calc(100dvh - 100px);
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  padding: 16px;
+  box-shadow: var(--shadow);
+  z-index: var(--layer-appearance);
+}
+
+.appearance-panel[hidden] {
+  display: none;
+}
+
+.appearance-panel h3 {
+  font-size: 15px;
+  margin-bottom: 12px;
+}
+
+.appearance-panel .group-label {
+  font-size: 11px;
+  color: var(--muted);
+  font-weight: 750;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  margin: 12px 0 7px;
+}
+
+.palette-options {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 4px;
+}
+
+.palette-choice:hover,.palette-choice[aria-pressed=true] {
+  background: var(--accentbg);
+  border-color: var(--line);
+}
+
+.palette-choice[aria-pressed=true] {
+  color: var(--cyan);
+  font-weight: 800;
+}
+
+.palette-dot {
+  height: 15px;
+  width: 15px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  flex: 0 0 15px;
+}
+
+.palette-tick {
+  margin-left: auto;
+}
+
+.mode-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+}
+
+.mode-choice[aria-pressed=true] {
+  background: var(--accentbg);
+  color: var(--cyan);
+  border-color: var(--cyan);
+}
+
+.controls #reset-appearance {
+  margin-top: 12px;
+  width: 100%;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+@media (max-width:520px) {
+  .appearance-panel {
+    position: fixed;
+    top: calc(var(--journey-header) + 6px);
+    right: 12px;
+  }
+  .controls #theme {
+    min-width: 34px;
+    padding: 6px;
+  }
+  .appearance-chevron {
+    display: none;
+  }
+}
+
+.controls #galaxy-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  text-align: left;
+  padding: 9px 10px;
+  font-size: 12px;
+  gap: 8px;
+}
+
+#galaxy-toggle[aria-pressed=true] {
+  background: var(--accentbg);
+  border-color: var(--line);
+  color: var(--cyan);
+}
+
+.galaxy-status {
+  font-size: 10px;
+  font-weight: 800;
+  white-space: nowrap;
+}

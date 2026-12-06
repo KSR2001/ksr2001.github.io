@@ -1,0 +1,38 @@
+---
+import { appearanceConfig, palettes } from '../config/appearance';
+
+interface Props {
+  tx: (de: string, en: string) => string;
+}
+
+const { tx } = Astro.props;
+const { defaultMode, defaultPalette, galaxyEnabledByDefault } = appearanceConfig;
+---
+
+<div class="appearance">
+  <button id="theme" type="button" aria-label={tx('Darstellung', 'Appearance')} aria-controls="appearance-panel" aria-expanded="false">
+    {defaultMode === 'dark' ? '☾ ▾' : '☀ ▾'}
+  </button>
+  <div class="appearance-panel" id="appearance-panel" hidden>
+    <h3 id="appearance-title">{tx('Darstellung', 'Appearance')}</h3>
+    <div class="group-label" id="palette-label">{tx('Farbschema', 'Colour theme')}</div>
+    <div class="palette-options" id="palette-options" role="group" aria-labelledby="palette-label">
+      {palettes.map((palette) => (
+        <button type="button" class="palette-choice" data-palette-choice={palette.id} aria-pressed={palette.id === defaultPalette ? 'true' : 'false'}>
+          <span class="palette-dot" style={{ background: palette.swatch }} aria-hidden="true"></span>
+          {palette.name}<span class="palette-tick" aria-hidden="true">{palette.id === defaultPalette ? '✓' : ''}</span>
+        </button>
+      ))}
+    </div>
+    <div class="group-label" id="mode-label">{tx('Modus', 'Mode')}</div>
+    <div class="mode-options" id="mode-options" role="group" aria-labelledby="mode-label">
+      <button type="button" class="mode-choice" data-mode-choice="light" aria-pressed={defaultMode === 'light' ? 'true' : 'false'}><span data-mode-label>{tx('☀ Hell', '☀ Light')}</span><span data-mode-tick aria-hidden="true">{defaultMode === 'light' ? ' ✓' : ''}</span></button>
+      <button type="button" class="mode-choice" data-mode-choice="dark" aria-pressed={defaultMode === 'dark' ? 'true' : 'false'}><span data-mode-label>{tx('☾ Dunkel', '☾ Dark')}</span><span data-mode-tick aria-hidden="true">{defaultMode === 'dark' ? ' ✓' : ''}</span></button>
+    </div>
+    <div class="group-label" id="galaxy-label">{tx('Hintergrund', 'Background')}</div>
+    <button id="galaxy-toggle" type="button" aria-pressed={galaxyEnabledByDefault ? 'true' : 'false'}>
+      {tx('✦ Galaxie', '✦ Galaxy atmosphere')}
+    </button>
+    <button id="reset-appearance" type="button">{tx('Standard wiederherstellen', 'Reset to default')}</button>
+  </div>
+</div>

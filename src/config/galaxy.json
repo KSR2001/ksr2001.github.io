@@ -1,0 +1,9 @@
+{
+  "starsPerMegapixel": 155,
+  "maxStars": 240,
+  "mobileMaxStars": 85,
+  "shootingStarDelayMin": 2800,
+  "shootingStarDelayMax": 6800,
+  "lightOpacity": 0.36,
+  "darkOpacity": 0.85
+}

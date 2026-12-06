@@ -1,0 +1,37 @@
+---
+import { appearanceConfig } from '../config/appearance';
+import { navigationCopy, sectionHref, sections } from '../config/navigation';
+
+const { defaultLanguage } = appearanceConfig;
+const copy = navigationCopy(defaultLanguage);
+const first = sections[0]!;
+const next = sections[1];
+---
+
+<aside class="journey" id="journey" aria-label={copy.sidebar}>
+  <div class="journey-top">
+    <span class="journey-kicker" id="journey-title">{copy.explore}</span>
+    <strong class="journey-pct" id="journey-pct">0%</strong>
+    <span class="journey-current" id="journey-current">{first.label[defaultLanguage]} · 1/{sections.length}</span>
+    <button class="journey-toggle" id="journey-toggle" type="button" aria-controls="journey-panel" aria-expanded="false">
+      {copy.sections} ▾
+    </button>
+  </div>
+  <div class="journey-track" id="journey-track" role="progressbar" aria-label={copy.progress} aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext={copy.position(0)}>
+    <span class="journey-fill" id="journey-fill"></span>
+  </div>
+  <div class="journey-remaining" id="journey-remaining">{copy.remaining}100%</div>
+  <nav class="journey-panel" id="journey-panel" aria-label={copy.sections}>
+    <span hidden id="journey-passed">{copy.passed}</span>
+    <span hidden id="journey-upcoming">{copy.upcoming}</span>
+    <ol class="journey-list" id="journey-list">
+      {sections.map(({ id, order, label }) => (
+        <li><a href={sectionHref(id)} data-section-link={id} aria-current={order === 0 ? 'location' : undefined} aria-describedby={order === 0 ? undefined : 'journey-upcoming'}><span class="journey-dot" aria-hidden="true"></span><span class="journey-label">{label[defaultLanguage]}</span></a></li>
+      ))}
+    </ol>
+    <div class="journey-next">
+      <span id="journey-next-label">{next ? copy.next : copy.final}</span>
+      <a id="journey-next" href={sectionHref(next?.id ?? first.id)}>{next ? next.label[defaultLanguage] + ' →' : copy.back + ' ↑'}</a>
+    </div>
+  </nav>
+</aside>

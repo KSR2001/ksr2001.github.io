@@ -1,0 +1,34 @@
+---
+import { appearanceConfig } from '../config/appearance';
+import { headerSections, navigationCopy, sectionHref } from '../config/navigation';
+import AppearanceMenu from './AppearanceMenu.astro';
+import type { createPortfolioView } from '../views/portfolio';
+
+interface Props {
+  view: ReturnType<typeof createPortfolioView>;
+}
+
+const { view } = Astro.props;
+const { tx } = view;
+const { defaultLanguage } = appearanceConfig;
+const copy = navigationCopy(defaultLanguage);
+---
+
+<header>
+  <div class="wrap nav">
+    <a class="brand" href={sectionHref('home')} aria-label={copy.home}>
+      <img class="brand-portrait" src="/assets/profile/brand.webp" alt="" width="36" height="36" />
+      <span>Kuldeep Singh</span>
+    </a>
+    <nav class="navlinks" id="navlinks" aria-label={copy.header}>
+      {headerSections.map(({ id, label }) => <a href={sectionHref(id)} data-section-link={id}>{label[defaultLanguage]}</a>)}
+    </nav>
+    <div class="controls">
+      <button id="language" type="button" aria-label={tx('Switch to English', 'Auf Deutsch wechseln')}>
+        {defaultLanguage === 'de' ? 'EN' : 'DE'}
+      </button>
+      <AppearanceMenu tx={tx} />
+      <button id="mobile-menu" type="button" aria-controls="navlinks" aria-expanded="false" aria-label={copy.menu}>☰</button>
+    </div>
+  </div>
+</header>

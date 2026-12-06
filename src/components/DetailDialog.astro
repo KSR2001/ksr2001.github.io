@@ -1,0 +1,12 @@
+---
+interface Props {
+  closeLabel: string;
+}
+
+const { closeLabel } = Astro.props;
+---
+
+<dialog class="dialog" id="detail" aria-labelledby="detail-title">
+  <button class="close" id="close" type="button" aria-label={closeLabel}>×</button>
+  <div id="detail-content"></div>
+</dialog>

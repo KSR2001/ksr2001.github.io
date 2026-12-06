@@ -1,0 +1,6 @@
+---
+import { appearanceConfig } from '../config/appearance';
+import '../config/galaxy'; // Validate the client tuning values during static rendering.
+---
+
+<canvas id="galaxy-sky" aria-hidden="true" hidden={!appearanceConfig.galaxyEnabledByDefault}></canvas>

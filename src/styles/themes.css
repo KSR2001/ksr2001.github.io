@@ -1,0 +1,101 @@
+/* Original Version 10 colour values for the four supported palettes. */
+
+:root {
+  color-scheme: dark;
+  --bg: #08111f;
+  --surface: #101e30;
+  --surface2: #14253b;
+  --text: #edf5ff;
+  --muted: #a9bacd;
+  --line: #26394f;
+  --cyan: #67dcf8;
+  --green: #61e5b3;
+  --accentbg: #132f43;
+  --shadow: 0 20px 70px #0003;
+}
+
+html[data-theme=light] {
+  color-scheme: light;
+  --bg: #f4f7fb;
+  --surface: #fff;
+  --surface2: #e8eff7;
+  --text: #102039;
+  --muted: #455b72;
+  --line: #cedbe9;
+  --cyan: #006d99;
+  --green: #067451;
+  --accentbg: #dceef6;
+  --shadow: 0 18px 55px #18385612;
+}
+
+html[data-palette="emerald"][data-theme="dark"] {
+  --bg: #0a1616;
+  --surface: #122321;
+  --surface2: #19312c;
+  --text: #eaf7f1;
+  --muted: #acc5ba;
+  --line: #29443b;
+  --cyan: #70e3b2;
+  --green: #8ce5a2;
+  --accentbg: #17372c;
+}
+
+html[data-palette="emerald"][data-theme="light"] {
+  --bg: #f1f7f3;
+  --surface: #ffffff;
+  --surface2: #e4efe8;
+  --text: #142c23;
+  --muted: #456256;
+  --line: #cadfd2;
+  --cyan: #076b50;
+  --green: #176d35;
+  --accentbg: #d8eee2;
+}
+
+html[data-palette="violet"][data-theme="dark"] {
+  --bg: #12101d;
+  --surface: #1e192c;
+  --surface2: #2b233c;
+  --text: #f5efff;
+  --muted: #c4b8d7;
+  --line: #3c3153;
+  --cyan: #c5a5ff;
+  --green: #7ce0b1;
+  --accentbg: #322448;
+}
+
+html[data-palette="violet"][data-theme="light"] {
+  --bg: #f8f5fc;
+  --surface: #ffffff;
+  --surface2: #eee8f7;
+  --text: #2d1f42;
+  --muted: #615473;
+  --line: #ded3ee;
+  --cyan: #6940a8;
+  --green: #08764a;
+  --accentbg: #ede2fc;
+}
+
+html[data-palette="amber"][data-theme="dark"] {
+  --bg: #171512;
+  --surface: #24211c;
+  --surface2: #302b23;
+  --text: #faf3e6;
+  --muted: #c9bba5;
+  --line: #443b2e;
+  --cyan: #f2c579;
+  --green: #8cdea5;
+  --accentbg: #3a2c19;
+}
+
+html[data-palette="amber"][data-theme="light"] {
+  --bg: #faf6ee;
+  --surface: #fffefa;
+  --surface2: #f1e9db;
+  --text: #302418;
+  --muted: #665641;
+  --line: #e1d4be;
+  --cyan: #8c5412;
+  --green: #236c3b;
+  --accentbg: #f4e4c9;
+}

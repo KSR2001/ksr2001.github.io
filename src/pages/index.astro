@@ -1,0 +1,27 @@
+---
+import MainLayout from '../layouts/MainLayout.astro';
+import Header from '../components/Header.astro';
+import Journey from '../components/Journey.astro';
+import DetailDialog from '../components/DetailDialog.astro';
+import { appearanceConfig } from '../config/appearance';
+import { createPortfolioView } from '../views/portfolio';
+
+const view = createPortfolioView(appearanceConfig.defaultLanguage);
+const { tx } = view;
+---
+
+<MainLayout title={view.title} description={view.description} skipLabel={tx('Zum Inhalt', 'Skip to content')}>
+  <Header view={view} />
+  <div class="journey-layout">
+    <Journey />
+    <main class="wrap" id="main" tabindex="-1">
+      <Fragment set:html={view.sections()} />
+    </main>
+  </div>
+  <footer>
+    <div class="wrap foot" id="footer">
+      <Fragment set:html={view.footer()} />
+    </div>
+  </footer>
+  <DetailDialog closeLabel={tx('Schließen', 'Close')} />
+</MainLayout>
