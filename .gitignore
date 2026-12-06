@@ -148,6 +148,17 @@ vite.config.ts.timestamp-*
 # Astro generated types
 .astro/
 
+# Portfolio local development and verification data
+/.local/
+/test-results/
+/playwright-report/
+/playwright/.cache/
+/.vscode/
+/portfolio_reference/
+/portfolio-v*.html
+/private-assets/
+/public/private/
+
 # Turbo Repo (https://turborepo.dev/)
 .turbo
 

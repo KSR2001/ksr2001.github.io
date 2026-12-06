@@ -1,0 +1,43 @@
+:root {
+  --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Consolas, monospace;
+  --body-size: 16px;
+  --body-leading: 1.65;
+  --heading-1-size: clamp(46px, 6.1vw, 86px);
+  --heading-1-weight: 770;
+  --heading-1-leading: 1.04;
+  --heading-1-tracking: -.07em;
+  --heading-2-size: clamp(29px, 4vw, 47px);
+  --heading-2-leading: 1.16;
+  --heading-2-tracking: -.045em;
+  --heading-3-size: 20px;
+
+  --content-width: 1230px;
+  --header-height: 74px;
+  --compact-header-height: 66px;
+  --sidebar-width: 208px;
+  --section-space: 65px;
+  --compact-section-space: 42px;
+  --grid-gap: 16px;
+  --card-padding: 21px;
+  --card-radius: 14px;
+  --dialog-width: 720px;
+  --dialog-gutter: 28px;
+  --dialog-height: 88vh;
+  --layer-galaxy: -1;
+  --layer-journey: 8;
+  --layer-header: 10;
+  --layer-skip: 20;
+  --layer-appearance: 30;
+
+  --focus-ring: var(--cyan);
+  --elevated-surface: var(--surface);
+  --galaxy-neutral: #fff;
+  --theme-transition: .3s;
+  --card-transition: .22s;
+  --button-transition: .2s;
+  --progress-transition: .12s;
+  --reveal-duration: .5s;
+  --orbit-duration: 24s;
+  --orbit-reverse-duration: 34s;
+}

@@ -1,0 +1,46 @@
+---
+import { appearanceConfig } from '../config/appearance';
+import GalaxyCanvas from '../components/GalaxyCanvas.astro';
+import '../styles/portfolio.css';
+
+interface Props {
+  title: string;
+  description: string;
+  skipLabel: string;
+}
+
+const { title, description, skipLabel } = Astro.props;
+---
+
+<!doctype html>
+<html lang={appearanceConfig.defaultLanguage} data-theme={appearanceConfig.defaultMode} data-palette={appearanceConfig.defaultPalette}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <title>{title}</title>
+    <noscript>
+      <style is:inline>
+        @media (max-width: 1279px) {
+          body > header, .journey-layout .journey { position: static; }
+          :root { scroll-padding-top: 16px; }
+          #mobile-menu, #journey-toggle, .journey .journey-top, #journey-track { display: none; }
+          .journey > .journey-panel { display: block; position: static; max-height: none; box-shadow: none; }
+        }
+      </style>
+    </noscript>
+  </head>
+  <body>
+    <GalaxyCanvas />
+    <a class="skip" href="#main" id="skip">{skipLabel}</a>
+    <slot />
+    <script>
+      import { initializePortfolio } from '../scripts/portfolio';
+      import { initializeNavigation } from '../scripts/navigation';
+      import { initializeGalaxy } from '../scripts/galaxy';
+
+      initializePortfolio(initializeNavigation());
+      initializeGalaxy();
+    </script>
+  </body>
+</html>
