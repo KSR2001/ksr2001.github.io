@@ -1,3 +1,4 @@
+import { academicGrades, education } from './education-overviews.ts';
 import { experienceOverviews, internshipProjectGrade, relatedExperienceProjectIds } from './experience-overviews.ts';
 
 // Owner-approved Version 10 content. Collection IDs and display order are stable.
@@ -6,7 +7,7 @@ export const linkedInUrl = 'https://www.linkedin.com/in/kuldeep-singh-rajput/';
 
 const T = (de, en) => ({ de, en });
 
-export const profile = {grades:{master:'1,7',thesis:'1,5',bachelor:'1,6',internshipProject:internshipProjectGrade},languages:[{name:T('Deutsch','German'),level:'B1'},{name:T('Englisch','English'),level:'C1'},{name:'Hindi',level:T('Muttersprache','Native')}]};
+export const profile = {grades:{...academicGrades,internshipProject:internshipProjectGrade},languages:[{name:T('Deutsch','German'),level:'B1',enrolment:T('Derzeit in einem B2-Kurs eingeschrieben','Currently enrolled in a B2 course')},{name:T('Englisch','English'),level:'C1'},{name:'Hindi',level:T('Muttersprache','Native')}]};
 
 export const cats = [
   {id:'cyber',icon:'⌘',title:T('Cybersicherheit','Cybersecurity'),desc:T('ICS/OT, KI-Sicherheit und kritische Infrastrukturen','ICS/OT, AI security and critical infrastructure'),skills:['ICS/OT','AI Red Teaming','ML anomaly detection','Linux','Networking','Web penetration testing','ISO 27001 / GRC']},
@@ -46,12 +47,12 @@ export const projects = [
   {label:T('GitHub (Teil 1)','GitHub (Part 1)'),url:'https://github.com/KSR2001/BSI_BHS_Thesis_Aviation'},
   {label:T('GitHub (Teil 2)','GitHub (Part 2)'),url:'https://github.com/KSR2001/BHS_THESIS_UNITY'},
 ]},
-{id:'satellite',title:T('Satellitenbildvorhersage','Satellite Image Prediction'),sub:T('Fernerkundung & KI','Remote sensing & AI'),desc:T('Deep-Learning-Workflow für Bildvorhersage und Veränderungserkennung am Hafen von Dubai.','Deep-learning workflow for image prediction and change detection using Dubai port imagery.'),cat:['space','ai','gis'],tags:['Deep Learning','Remote Sensing'],repo:'Deep_Learning__satellite_image_prediction_change_detection',art:'map',thumbnail:{
+{id:'satellite',title:T('Satellitenbildvorhersage','Satellite Image Prediction'),sub:T('Fernerkundung & KI','Remote sensing & AI'),desc:T('Deep-Learning-Workflow zur semantischen Segmentierung von Satellitenbildern.','Deep-learning workflow for semantic segmentation of satellite imagery.'),cat:['space','ai','gis'],tags:['Deep Learning','Remote Sensing'],repo:'Deep_Learning__satellite_image_prediction_change_detection',art:'map',thumbnail:{
   src:'/assets/projects/satellite-image-prediction.webp',
   alt:T('Satellitenbildvorhersage mit einer Maske und einer farbigen Vorhersagekarte','Satellite image prediction showing a mask and a coloured prediction map'),
   kind:'screenshot',
 }},
-{id:'iot',title:T('IoT-Umweltmonitoring','IoT Environmental Monitoring'),sub:T('ESP32 & 3D-Digital-Twin','ESP32 & 3D digital twin'),desc:T('CO₂- und Temperatursensoren mit Unity-Visualisierung und 3D-Interpolation.','CO₂ and temperature sensing with Unity visualisation and 3D interpolation.'),cat:['twin','ai'],tags:['ESP32','Unity','C#'],repo:'ESP32-Arduino-Co2Temp-Project',repo2:'3DInterpolation_DigitalTwin_SenseBox_Project',art:'cube',media:{type:'google-drive',fileId:'1_Iy7cdIYgsirKPrXe1gfZGrp3bcBgc2t'},thumbnail:{
+{id:'iot',title:T('IoT-Umweltmonitoring','IoT Environmental Monitoring'),sub:T('ESP32 & 3D-Digital-Twin','ESP32 & 3D digital twin'),desc:T('ESP32-basierte CO₂- und Temperaturmessung mit OLED-Anzeige und Datenübertragung.','ESP32-based CO₂ and temperature sensing with an OLED readout and data transmission.'),cat:['twin','ai'],tags:['ESP32','Unity','C#'],repo:'ESP32-Arduino-Co2Temp-Project',repo2:'3DInterpolation_DigitalTwin_SenseBox_Project',art:'cube',media:{type:'google-drive',fileId:'1_Iy7cdIYgsirKPrXe1gfZGrp3bcBgc2t'},thumbnail:{
   src:'/assets/projects/iot-monitoring.webp',
   alt:T('Prototypen zur Umgebungsüberwachung mit verkabelten Sensorplatinen in Gehäusen','Environmental monitoring prototypes with wired sensor boards in enclosures'),
   kind:'screenshot',
@@ -60,8 +61,8 @@ export const projects = [
   id:'sensebox-interpolation',
   title:T('Digitaler Zwilling mit räumlicher 3D-Interpolation','3D Spatial Interpolation Digital Twin'),
   sub:T('Räumliche Interpolation & IoT-Digital-Twin','Spatial interpolation & IoT digital twin'),
-  desc:T('Interaktiver digitaler Zwilling in Unity, der SenseBox-Sensordaten mit inverser Distanzgewichtung (IDW), räumlicher 3D-Visualisierung und 2D-Heatmaps zur Überwachung von CO₂ und Temperatur verbindet.','Interactive Unity digital twin integrating SenseBox sensor data with inverse distance weighting (IDW), 3D environmental visualisation and 2D heatmaps for CO₂ and temperature monitoring.'),
-  detail:T('Ergänzt das IoT-Umweltmonitoring um die räumliche Auswertung von CO₂- und Temperaturmesswerten mehrerer ESP32-SenseBoxen. Der interaktive digitale Zwilling des IfGI in Unity zeigt Messwerte direkt an den Sensorstandorten. Dreidimensionale inverse Distanzgewichtung (IDW) schätzt Werte in einem Raumraster, das als farbcodierte Voxel dargestellt wird. Die Oberfläche erlaubt den Wechsel zwischen CO₂ und Temperatur sowie die Auswahl von Schnittebenen für 2D-Heatmaps.','Extends the IoT monitoring work by visualising CO₂ and temperature measurements from multiple ESP32 SenseBox sensors in space. The interactive IfGI digital twin in Unity maps readings directly at sensor locations. Three-dimensional inverse distance weighting (IDW) estimates values on a room grid displayed as colour-coded voxels. The interface switches between CO₂ and temperature and lets users select slices for 2D heatmaps.'),
+  desc:T('Interaktiver Unity-Zwilling mit SenseBox-Daten, inverser Distanzgewichtung (IDW) im 3D-Raum und 2D-Heatmaps für CO₂ und Temperatur.','Interactive Unity digital twin with SenseBox readings, 3D inverse distance weighting (IDW) and 2D heatmap slices for CO₂ and temperature.'),
+  detail:T('Ergänzt das IoT-Umweltmonitoring um die räumliche Auswertung von CO₂- und Temperaturmesswerten mehrerer ESP32-SenseBoxen. Der interaktive digitale Zwilling des IfGI in Unity zeigt Messwerte direkt an den Sensorstandorten. Inverse Distanzgewichtung (IDW) nutzt 3D-Abstände zu Sensoren, um Werte auf einer gewählten Schnittebene zu schätzen. Die Oberfläche zeigt farbcodierte Rasterzellen für CO₂ oder Temperatur.','Extends the IoT monitoring work by visualising CO₂ and temperature measurements from multiple ESP32 SenseBox sensors in space. The interactive IfGI digital twin in Unity maps readings directly at sensor locations. Inverse distance weighting (IDW) uses 3D distances to estimate values on a selected slice. The interface renders colour-coded grid cells for CO₂ or temperature.'),
   cat:['twin','gis'],
   tags:['Unity','ESP32','SenseBox','IDW','C#','IoT','3D Visualisation'],
   repo:'3DInterpolation_DigitalTwin_SenseBox_Project',
@@ -82,7 +83,7 @@ export const projects = [
   alt:T('QGIS-Karte eines Straßennetzes mit farbigen Linien und Knoten','QGIS map showing a street network with coloured lines and nodes'),
   kind:'screenshot',
 }},
-{id:'zebra',title:T('Zebrafisch-Tracking','Zebrafish Tracking'),sub:T('Computer Vision','Computer vision'),desc:T('Tracking-API mit Kalman-Filterung, Heatmaps und 3D-Trajektorien für Laborversuche.','Tracking API with Kalman filtering, heatmaps and 3D trajectories for laboratory experiments.'),cat:['ai','dev'],tags:['Computer Vision','Kalman Filter','Python'],repo:'Zebra_fish_tracking_ComVis',art:'track',thumbnail:{
+{id:'zebra',title:T('Zebrafisch-Tracking','Zebrafish Tracking'),sub:T('Computer Vision','Computer vision'),desc:T('Tracking-API für Laborvideos mit Kalman-Filterung, Heatmaps und Trajektorien über die Zeit.','Tracking API for laboratory video with Kalman filtering, heatmaps and trajectory plots over time.'),cat:['ai','dev'],tags:['Computer Vision','Kalman Filter','Python'],repo:'Zebra_fish_tracking_ComVis',art:'track',thumbnail:{
   src:'/assets/projects/zebrafish-tracking.webp',
   alt:T('Zebrafischbecken mit farbigen Bewegungsbahnen','Zebrafish tank with colour-coded tracking paths'),
   kind:'screenshot',
@@ -92,7 +93,7 @@ export const projects = [
   alt:T('GeoGami-Dashboard mit Karte, aufgezeichneten Routen und Filtern','GeoGami dashboard showing a map, route traces and filters'),
   kind:'screenshot',
 }},
-{id:'school',title:T('3D-Schulumgebung','3D School Environment'),sub:T('Fahrzeug- & Fußgängersimulation','Vehicle & pedestrian simulation'),desc:T('Unity-Simulation mit Bussen, Autos, Fußgängern und deterministischer Wegpunktnavigation.','Unity simulation with buses, cars, pedestrians and deterministic waypoint routing.'),cat:['twin','dev'],tags:['Unity','C#','NavMesh'],repo:'SchoolEnv_Buses',art:'cube',media:{type:'google-drive',fileId:'1X-ad9a-K7ncpvi1dkJRIy8BV53-4Xl6t'},thumbnail:{
+{id:'school',title:T('3D-Schulumgebung','3D School Environment'),sub:T('Fahrzeug- & Fußgängersimulation','Vehicle & pedestrian simulation'),desc:T('Unity-Simulation mit Bussen, Autos und Fußgängern auf konfigurierten Wegpunktrouten.','Unity simulation with buses, cars and pedestrians following configured waypoint routes.'),cat:['twin','dev'],tags:['Unity','C#','NavMesh'],repo:'SchoolEnv_Buses',art:'cube',media:{type:'google-drive',fileId:'1X-ad9a-K7ncpvi1dkJRIy8BV53-4Xl6t'},thumbnail:{
   src:'/assets/projects/school-environment.webp',
   alt:T('Fahrsimulation mit einem gelben Auto an einer Kreuzung im Schulumfeld','Driving simulation showing a yellow car at an intersection in the school environment'),
   kind:'screenshot',
@@ -157,11 +158,11 @@ export const training = [
 
 /** @type {import('./experience-overviews').Experience[]} */
 export const jobs = [
-  {id:'bsi-thesis',date:'01/2026 – 07/2026',duration:T('6 Monate','6 Months'),employment:T('Masterarbeit | Vollzeit','Thesis | Full-Time'),title:T('Masterand – ICS/OT-Cybersicherheit & ML','Master’s Thesis Researcher – ICS/OT Cybersecurity & ML'),org:'BSI · Bonn',desc:T(`Kontrollierte BHS-Simulation, Anomalieerkennung und digitaler Zwilling. Note: ${profile.grades.thesis}.`,`Controlled BHS simulation, anomaly detection and digital twin. Grade: ${profile.grades.thesis.replace(',', '.')}.`),project:'bhs',overview:experienceOverviews.bsiThesis},
+  {id:'bsi-thesis',grade:'thesis',date:'01/2026 – 07/2026',duration:T('6 Monate','6 Months'),employment:T('Masterarbeit | Vollzeit','Thesis | Full-Time'),title:T('Masterand – ICS/OT-Cybersicherheit & ML','Master’s Thesis Researcher – ICS/OT Cybersecurity & ML'),org:'BSI · Bonn',desc:T(`Kontrollierte BHS-Simulation, Anomalieerkennung und digitaler Zwilling. Note: ${profile.grades.thesis}.`,`Controlled BHS simulation, anomaly detection and digital twin. Grade: ${profile.grades.thesis.replace(',', '.')}.`),project:'bhs',overview:experienceOverviews.bsiThesis},
   {id:'student-research',date:'10/2025 – 09/2026',duration:T('1 Jahr','1 Year'),employment:T('Teilzeit','Part-Time'),title:T('Studentische Hilfskraft – Forschung','Student Research Assistant'),org:T('Spatial Intelligence Lab · Universität Münster','Spatial Intelligence Lab · University of Münster'),desc:T('IoT-Sensorik, CO₂- und Temperaturvorhersage, R-Shiny-Analysen und Unity/3D/VR.','IoT sensing, CO₂ and temperature forecasting, R Shiny analytics and Unity/3D/VR.'),overview:experienceOverviews.studentResearch},
-  {id:'geospatial-internship',date:'04/2025 – 09/2025',duration:T('6 Monate','6 Months'),employment:T('Praktikum | Vollzeit','Internship | Full-Time'),title:T('Geospatial Data Analyst','Geospatial Data Analyst'),org:T('Spatial Intelligence Lab · Universität Münster','Spatial Intelligence Lab · University of Münster'),desc:T(`Sensorintegration, digitale Zwillinge und Geodatenanalyse. Projektnote: ${profile.grades.internshipProject}.`,`Sensor integration, digital twins and geospatial analytics. Project grade: ${profile.grades.internshipProject.replace(',', '.')}.`),overview:experienceOverviews.geospatialInternship},
+  {id:'geospatial-internship',grade:'internshipProject',date:'04/2025 – 09/2025',duration:T('6 Monate','6 Months'),employment:T('Praktikum | Vollzeit','Internship | Full-Time'),title:T('Geospatial Data Analyst','Geospatial Data Analyst'),org:T('Spatial Intelligence Lab · Universität Münster','Spatial Intelligence Lab · University of Münster'),desc:T(`Sensorintegration, digitale Zwillinge und Geodatenanalyse. Projektnote: ${profile.grades.internshipProject}.`,`Sensor integration, digital twins and geospatial analytics. Project grade: ${profile.grades.internshipProject.replace(',', '.')}.`),overview:experienceOverviews.geospatialInternship},
   {id:'programming-tutor',date:'04/2023 – 03/2024',duration:T('1 Jahr','1 Year'),employment:T('Teilzeit','Part-Time'),title:T('Programmier-Tutor','Programming Tutor'),org:'ZugZwang Academy',desc:T('Unterricht von Schulkindern in Programmierkonzepten.','Taught programming concepts to schoolchildren.')},
-  {id:'web-developer',date:'01/2023 – 07/2023',duration:T('6 Monate','6 Months'),employment:T('Praktikum | Vollzeit','Internship | Full-Time'),title:T('Webentwickler','Web Developer'),org:'Bhawani Bhog Private Limited',desc:T('Python/Flask-Webanwendung. Projektnote: 1,0.','Python/Flask web application. Project grade: 1.0.')},
+  {id:'web-developer',grade:'webInternship',date:'01/2023 – 07/2023',duration:T('6 Monate','6 Months'),employment:T('Praktikum | Vollzeit','Internship | Full-Time'),title:T('Webentwickler','Web Developer'),org:'Bhawani Bhog Private Limited',desc:T(`Python/Flask-Webanwendung. Projektnote: ${academicGrades.webInternship}.`,`Python/Flask web application. Project grade: ${academicGrades.webInternship.replace(',', '.')}.`)},
   {id:'seo-marketing',date:'05/2022 – 01/2024',duration:T('1 Jahr 8 Monate','1 Year 8 Months'),employment:T('Praktikum & Freelancing | Teilzeit','Internship & Freelancing | Part-Time'),title:T('SEO - Digital Marketing Specialist','SEO - Digital Marketing Specialist'),org:'Educart',desc:T('Digitales Buchmarketing über soziale Medien.','Digital book marketing via social media.')},
 ];
 
@@ -179,6 +180,19 @@ for (const job of jobs) {
   for (const { teamSize } of job.overview?.contributions ?? []) {
     if (teamSize !== undefined && (!Number.isSafeInteger(teamSize) || teamSize < 1)) {
       throw new Error('Experience team size must be a positive integer: ' + job.id);
+    }
+  }
+}
+
+for (const degree of education) {
+  for (const { placement, projectId } of degree.semesters) {
+    if (placement && !jobIds.has(placement.experienceId)) {
+      throw new Error('Unknown academic placement experience: ' + placement.experienceId);
+    }
+    for (const id of [projectId, placement?.projectId]) {
+      if (id && !projects.some((project) => project.id === id)) {
+        throw new Error('Unknown academic related project: ' + id);
+      }
     }
   }
 }

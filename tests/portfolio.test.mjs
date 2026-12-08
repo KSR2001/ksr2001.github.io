@@ -579,6 +579,119 @@ test('content inventory, desktop navigation, project filters and detail dialogs'
   assert.deepEqual(errors, []);
 });
 
+test('degree overviews show the bilingual curriculum, grades and approved destinations', async (t) => {
+  const { page, outsideRequests, errors } = await openPage(t, { reducedMotion: 'reduce' });
+  const masterUrl = 'https://master-geoinformatics.com/';
+  const bachelorUrl = 'https://amity.edu/course-details.aspx?fd=FzNymoX3dH0=&cfn=Y1M51iIztTU=&CD=Y1M51iIztTU=';
+  const links = (container) => container.locator('a[target="_blank"]').evaluateAll((anchors) =>
+    anchors.map(({ href, target, rel }) => [href, target, rel]));
+  const dialog = page.locator('#detail');
+  await page.goto(preview.href + '#education');
+
+  for (const language of ['en', 'de']) {
+    const german = language === 'de';
+    if (german) {
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.locator('#language').click();
+    }
+    const education = page.locator('#education');
+    const label = german ? 'Studienübersicht →' : 'Degree Overview →';
+    assert.equal(await education.getByRole('button', { name: label, exact: true }).count(), 2);
+    assert.deepEqual(await links(education), [masterUrl, bachelorUrl].map((url) => [url, '_blank', 'noopener noreferrer']));
+    assert.equal(await education.locator('.langrow').first().textContent(), german ? 'DeutschB1' : 'GermanB1');
+    assert.equal(await education.locator('.language-enrolment').textContent(), german
+      ? 'Derzeit in einem B2-Kurs eingeschrieben' : 'Currently enrolled in a B2 course');
+
+    const master = education.locator('[data-degree="master"]');
+    await master.press('Enter');
+    assert.equal(await dialog.getAttribute('aria-labelledby'), 'detail-title');
+    const semester = dialog.locator('.academic-semester');
+    assert.deepEqual(await semester.locator('h4').allTextContents(), [29, 31, 30, 30].map((value, i) => `Semester ${i + 1} · ${value} ECTS`));
+    assert.deepEqual(await dialog.locator('.academic-grades strong').allTextContents(), [german ? '1,7' : '1.7', german ? '1,5' : '1.5', '120 ECTS', '4']);
+    assert.deepEqual(await links(dialog), [[masterUrl, '_blank', 'noopener noreferrer']]);
+    assert.equal(await semester.nth(0).locator('li').count(), 7);
+    assert.equal(await semester.nth(1).locator('li').count(), 7);
+    assert.match(await dialog.textContent(), german ? /Fortgeschrittene Forschungsmethoden und Kompetenzen/ : /Advanced Research Methods and Skills/);
+    assert.match(await semester.nth(2).textContent(), german ? /Spatial Intelligence Lab.*1,0/s : /Spatial Intelligence Lab.*1\.0/s);
+    assert.match(await semester.nth(3).textContent(), /Digital Twin and Machine Learning Based ICS\/OT Cybersecurity/);
+    assert.equal(await dialog.evaluate((modal) => modal.scrollHeight > modal.clientHeight && modal.scrollWidth <= modal.clientWidth), true);
+
+    for (const [action, title] of [
+      ['[data-project="zebra"]', german ? 'Zebrafisch-Tracking' : 'Zebrafish Tracking'],
+      ['[data-experience="geospatial-internship"]', german ? 'Geodatenanalyst — Vollzeitpraktikum' : 'Geospatial Data Analyst'],
+      ['[data-experience="bsi-thesis"]', german ? 'Masterand — ICS/OT-Cybersicherheit und maschinelles Lernen' : 'Master’s Thesis Researcher — ICS/OT Cybersecurity & Machine Learning'],
+      ['[data-project="bhs"]', german ? 'Flughafen-Gepäckfördersystem' : 'Airport Baggage Handling System'],
+    ]) {
+      await dialog.locator(action).click();
+      assert.equal(await dialog.locator('h2').textContent(), title);
+      assert.equal(await page.locator('dialog[open]').count(), 1);
+      await page.keyboard.press('Escape');
+      await page.waitForFunction(() => document.activeElement?.dataset.degree === 'master');
+      await master.click();
+    }
+    await page.keyboard.press('Escape');
+    await dialog.waitFor({ state: 'hidden' });
+
+    await education.locator('[data-degree="bachelor"]').click();
+    assert.equal(await semester.count(), 6);
+    assert.deepEqual(await semester.evaluateAll((items) => items.map((item) => item.querySelectorAll('li').length)), [7, 8, 8, 8, 8, 0]);
+    assert.deepEqual(await dialog.locator('.academic-grades strong').allTextContents(), german
+      ? ['8,97/10', '1,6', 'Silbermedaille', '2. Platz', 'Klassensprecher (Class Representative)']
+      : ['8.97/10', '1.6', 'Silver Medal', '2nd', 'Class Representative (CR)']);
+    assert.match(await semester.nth(2).textContent(), /VTS.*HVCO/s);
+    assert.match(await semester.nth(5).textContent(), /Bhawani Bhog Private Limited.*Python.*Flask/s);
+    assert.match(await semester.nth(5).textContent(), german ? /1,0/ : /1\.0/);
+    assert.deepEqual(await links(dialog), [[bachelorUrl, '_blank', 'noopener noreferrer']]);
+    assert.equal(await dialog.evaluate((modal) => modal.scrollHeight > modal.clientHeight && modal.scrollWidth <= modal.clientWidth), true);
+    await semester.nth(5).locator('[data-dialog-link]').click();
+    await dialog.waitFor({ state: 'hidden' });
+    await page.waitForFunction(() => location.hash === '#experience-web-developer');
+    await page.waitForFunction(() => document.activeElement?.id === 'experience-web-developer');
+    assert.equal(await education.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+  }
+  assert.deepEqual(outsideRequests, []);
+  assert.deepEqual(errors, []);
+});
+
+test('all twelve project dialogs render structured bilingual content with original resources', async (t) => {
+  const { page, outsideRequests, errors } = await openPage(t, { reducedMotion: 'reduce' });
+  const dialog = page.locator('#detail');
+  await page.goto(preview.href + '#projects');
+  for (const language of ['en', 'de']) {
+    const german = language === 'de';
+    if (german) {
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.locator('#language').click();
+    }
+    assert.equal(await page.locator('.project').count(), 12);
+    for (const project of portfolioProjects) {
+      await page.locator(`.project [data-project="${project.id}"]`).click();
+      assert.equal(await dialog.locator('h2').textContent(), project.title[language]);
+      assert.equal(await dialog.locator('img').getAttribute('src'), project.thumbnail.src);
+      const headings = german
+        ? ['Projektübersicht', 'Technische Architektur und Implementierung', 'Datenverarbeitung und Arbeitsablauf',
+          'Wesentliche implementierte Funktionen', 'Technische Kompetenzen', 'Anwendungs- und Forschungsrelevanz', 'Projektressourcen']
+        : ['Project Overview', 'Technical Architecture & Implementation', 'Data Processing & Workflow',
+          'Key Implemented Features', 'Technical Skills Demonstrated', 'Application & Research Relevance', 'Project Resources'];
+      if (project.id === 'spockly') headings[3] = german ? 'Beschriebener Funktionsumfang' : 'Documented Project Scope';
+      assert.deepEqual(await dialog.locator('h3').allTextContents(), headings);
+      assert.ok(await dialog.locator('ol li').count() >= 2);
+      assert.ok(await dialog.locator('ul li').count() >= 3);
+      assert.ok(await dialog.locator('.tag').count() >= 4);
+      assert.equal(await dialog.locator('[data-watch]').count(), approvedVideo(project.media) ? 1 : 0);
+      assert.equal(await dialog.locator('iframe, video').count(), 0);
+      assert.equal(await dialog.evaluate((modal) => {
+        modal.scrollTop = modal.scrollHeight;
+        return modal.scrollTop > 0 && modal.scrollWidth <= modal.clientWidth;
+      }), true);
+      await page.keyboard.press('Escape');
+      await page.waitForFunction((id) => document.activeElement?.dataset.project === id, project.id);
+    }
+  }
+  assert.deepEqual(outsideRequests, []);
+  assert.deepEqual(errors, []);
+});
+
 test('experience overviews show bilingual contributions and open related projects in the shared dialog', async (t) => {
   const { page, outsideRequests, errors } = await openPage(t, { reducedMotion: 'reduce' });
   const roles = [
@@ -871,7 +984,7 @@ test('Watch Video immediately loads the indicated Drive player and tears it down
   await dialog.getByRole('button', { name: 'Schließen', exact: true }).click();
   await page.context().setOffline(false);
   assert.deepEqual(driveRequests, [...previewUrls, mobilePreview]);
-  await page.locator('[data-experience="bsi-thesis"]').click();
+  await page.locator('#experience [data-experience="bsi-thesis"]').click();
   assert.equal(await frame.count(), 0);
   assert.deepEqual(driveRequests, [...previewUrls, mobilePreview]);
   const bsiPreview = previewUrls[videos.findIndex(({ id }) => id === 'bhs')];
@@ -924,7 +1037,10 @@ test('isolated builds validate configuration and use alternate defaults at rende
     sample().jpeg({ progressive: true }).toFile(resolve(projectAssets, 'fixture.jpg')),
     appendFile(resolve(fixture, 'src/data/portfolio.js'),
       `\nfor (const project of projects) project.thumbnail = ${JSON.stringify(thumbnails)}[project.id];\n` +
-      `experienceOverviews.bsiThesis.summary.push(${JSON.stringify({ en: plainText, de: plainText })});\n`),
+      `experienceOverviews.bsiThesis.summary.push(${JSON.stringify({ en: plainText, de: plainText })});\n` +
+      `education[0].summary.push(${JSON.stringify({ en: plainText, de: plainText })});\n` +
+      `import { projectOverviews } from './project-overviews.ts';\n` +
+      `projectOverviews.dashboard.features.push(${JSON.stringify({ en: plainText, de: plainText })});\n`),
   ]);
   const build = () => run(process.execPath, [resolve('node_modules/astro/bin/astro.mjs'), 'build', '--root', fixture], {
     env: { ...process.env, ASTRO_TELEMETRY_DISABLED: '1' },
@@ -1023,8 +1139,14 @@ test('isolated builds validate configuration and use alternate defaults at rende
   assert.equal(await dialog.locator('img').getAttribute('alt'), 'Test <map>');
   assert.equal(await dialog.locator('img').getAttribute('loading'), null);
   assert.equal(await dialog.locator('.thumblabel').count(), 0);
+  assert.equal(await dialog.getByText(plainText, { exact: true }).count(), 1);
+  assert.equal(await dialog.locator('[data-untrusted]').count(), 0);
   await dialog.locator('#close').click();
-  await page.locator('[data-experience="bsi-thesis"]').click();
+  await page.locator('[data-degree="master"]').click();
+  assert.equal(await dialog.getByText(plainText, { exact: true }).count(), 1);
+  assert.equal(await dialog.locator('[data-untrusted]').count(), 0);
+  await dialog.locator('#close').click();
+  await page.locator('#experience [data-experience="bsi-thesis"]').click();
   assert.equal(await dialog.getByText(plainText, { exact: true }).count(), 1);
   assert.equal(await dialog.locator('[data-untrusted]').count(), 0);
   await dialog.locator('#close').click();

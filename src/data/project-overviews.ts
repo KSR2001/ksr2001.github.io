@@ -1,0 +1,338 @@
+import { academicGrades } from './education-overviews.ts';
+
+type Text = { de: string; en: string };
+
+export type ProjectOverview = {
+  summary: Text;
+  architecture: Text;
+  workflow: Text[];
+  features: Text[];
+  technicalSkills: (Text | string)[];
+  relevance: Text;
+  evidenceNote?: Text;
+};
+
+const T = (de: string, en: string): Text => ({ de, en });
+const dataVisualisation = T('Datenvisualisierung', 'Data Visualisation');
+const timeSeries = T('Zeitreihenanalyse', 'Time-Series Analysis');
+
+export const projectOverviews: Record<string, ProjectOverview | undefined> = {
+  bhs: {
+    summary: T(
+      `Dieses Masterarbeitsprojekt entstand in Zusammenarbeit mit dem Bundesamt für Sicherheit in der Informationstechnik (BSI). Es untersucht, wie sich ungewöhnliches Verhalten in Gepäckfördersystemen von Flughäfen aus synthetischen Prozessdaten erkennen und einordnen lässt. Die Simulation bietet eine kontrollierte Umgebung, in der Prozessereignisse, ML-Ausgaben und die Visualisierung im digitalen Zwilling gemeinsam betrachtet werden können. Für das Projekt wurden ausschließlich synthetische Daten verwendet. Die Masterarbeit wurde mit ${academicGrades.thesis} bewertet.`,
+      `This master’s thesis project was completed in collaboration with the Federal Office for Information Security (BSI). It investigates how abnormal behaviour in airport baggage handling can be detected and classified from synthetic process data. The prototype brings process events, model outputs and digital-twin visualisation together in one controlled research environment. The study used exclusively synthetic data and treats simulated process behaviour as the reference for interpreting model alerts. The thesis grade was ${academicGrades.thesis.replace(',', '.')}.`,
+    ),
+    architecture: T(
+      'Teil 1 enthält ein diskretes Ereignismodell in Python und SimPy sowie die Merkmalsaufbereitung und Modellskripte in PyTorch. Ein LSTM-Autoencoder erkennt Abweichungen anhand des Rekonstruktionsfehlers. Ein temporales CNN nutzt eindimensionale Faltungen über die Zeit, um vordefinierte Zustände der Simulation zu klassifizieren. Ein Inferenz-Proxy bereitet eingehende Ereignisse als gleitende Fenster auf und leitet Prozessereignisse und Alarme als JSON-Nachrichten an Teil 2 weiter. Dort übernimmt ein C#-Client die Nachrichten und übergibt sie über eine Warteschlange an den Unity-Szenencontroller. Die Prozesslogik bleibt in SimPy.',
+      'Part 1 contains a Python and SimPy discrete-event model, feature preparation and PyTorch training code. An LSTM autoencoder uses reconstruction error to flag anomalous windows. A temporal CNN applies one-dimensional convolution over time to classify predefined simulation states. For online use, an inference proxy builds rolling windows from incoming events and forwards process events and alerts to Part 2 as JSON messages. A C# client queues those messages for the Unity scene controller, which updates baggage objects and highlights components. SimPy remains responsible for process behaviour, so the visual layer follows the simulation.',
+    ),
+    workflow: [
+      T('Synthetische Ereignisse und Telemetrie für kontrollierte Simulationsläufe erzeugen.', 'Generate synthetic event logs and telemetry for controlled simulation runs.'),
+      T('Ereignisse nach Zeitintervall und Komponente zusammenfassen und daraus räumlich-zeitliche Fenster erzeugen.', 'Aggregate events by time interval and component, then form spatio-temporal windows.'),
+      T('Vollständige Simulationsläufe für Training, Validierung und Test trennen, damit Fenster desselben Laufs nicht in mehreren Datensätzen landen.', 'Split by simulation run for training, validation and testing so windows from one run stay in the same partition.'),
+      T('Modellausgaben aus dem laufenden Simulationsstrom im digitalen Zwilling den passenden Prozessereignissen zuordnen.', 'Show inference results alongside the corresponding process events within the digital twin.'),
+    ],
+    features: [
+      T('Diskretes Prozessmodell für Gepäckfluss und Warteschlangen', 'Discrete-event model of baggage movement and queues'),
+      T('Wiederverwendbare Aufbereitung synthetischer Telemetrie', 'Reusable synthetic telemetry and window preparation'),
+      T('Rekonstruktionsbasierte Anomalieerkennung und überwachte Klassifikation', 'Reconstruction-based anomaly detection and supervised classification'),
+      T('Inferenz-Proxy für laufende Simulationsdaten', 'Inference proxy for live simulation output'),
+      T('Nachrichtenbasierte Visualisierung von Gepäckbewegungen und Alarmen in Unity', 'Message-driven visualisation of baggage movement and alerts in Unity'),
+    ],
+    technicalSkills: ['Python', 'SimPy', 'PyTorch', 'LSTM', 'Temporal CNN', timeSeries, 'Unity', 'C#', 'ICS/OT'],
+    relevance: T(
+      'Das Projekt verbindet Modellierung industrieller Prozesse mit der Auswertung und nachvollziehbaren Darstellung von Modellalarmen. Es bietet einen Rahmen für reproduzierbare Experimente zur ICS/OT-Cybersicherheit; der Geltungsbereich ist die kontrollierte Simulation.',
+      'The project connects industrial process modelling with the evaluation and interpretation of model alerts. It demonstrates a reproducible framework for ICS/OT cybersecurity experiments. Its results are scoped to the controlled simulation environment.',
+    ),
+  },
+  satellite: {
+    summary: T(
+      'Das Fernerkundungsprojekt untersucht die pixelweise Klassifikation von Satellitenbildern anhand farbcodierter Referenzmasken. Ziel des verfügbaren Python-Skripts ist eine vorhergesagte Landbedeckungsmaske für einen beobachteten Bildausschnitt. Die Modellvorhersage ist damit eine Klassenkarte, während das Eingabebild die Beobachtung und die zugehörige Maske die Referenz darstellt.',
+      'This remote-sensing project explores pixel-level classification of satellite imagery using colour-coded reference masks. The available Python script is designed to predict a land-cover mask for a patch from an observed image. The prediction is a class map, the imagery is the observed input, and the paired annotation is the reference used to train and evaluate the segmentation workflow.',
+    ),
+    architecture: T(
+      'Die Bildvorbereitung kombiniert Pillow, OpenCV, NumPy und Min-Max-Skalierung. Das Skript zerlegt Bilder und Masken in gleich große Kacheln und wandelt die Maskenfarben in Klassenindizes und One-Hot-Labels um. Das Keras-Modell verwendet einen U-Net-artigen Encoder-Decoder mit Faltungen, Pooling, transponierten Faltungen und Skip-Verbindungen. Die Softmax-Ausgabe liefert Klassenwahrscheinlichkeiten pro Pixel.',
+      'The image pipeline uses Pillow, OpenCV, NumPy and min-max scaling. Images and masks are tiled into fixed-size patches, and mask colours are converted to class indices and one-hot targets. The Keras model follows a U-Net-style encoder–decoder design, with convolution, pooling, transposed convolution and skip connections that carry spatial features across resolution levels. A softmax output represents class probabilities for individual pixels.',
+    ),
+    workflow: [
+      T('RGB-Bilder und Referenzmasken einlesen, zuschneiden und passend kacheln.', 'Read RGB imagery and reference masks, crop the inputs and create matching patches.'),
+      T('Bildwerte skalieren und Maskenfarben Klassen wie Wasser, Straßen und Vegetation zuordnen.', 'Scale image values and map annotation colours to classes such as water, roads and vegetation.'),
+      T('Bildkacheln und Zielmasken in Trainings- und Validierungsdaten unterteilen.', 'Split paired image patches and masks for training and validation.'),
+    ],
+    features: [
+      T('Reproduzierbare Bild- und Maskenkachelung', 'Scripted tiling of images and masks'),
+      T('Kodierung farbiger semantischer Masken', 'Encoding of colour-coded semantic masks'),
+      T('Pixelklassifikation mit einem U-Net-artigen Modell', 'U-Net-style pixel classification'),
+      T('Definition einer kombinierten Dice/Focal-Verlustfunktion und einer IoU-Metrik', 'Definitions for a combined Dice/focal loss and an IoU metric'),
+    ],
+    technicalSkills: ['Python', 'OpenCV', 'NumPy', 'TensorFlow', 'Keras', 'U-Net', T('Semantische Segmentierung', 'Semantic Segmentation')],
+    relevance: T(
+      'Vergleichbare Landbedeckungsmasken können eine Grundlage für spätere Änderungsanalysen bilden. Das öffentlich verfügbare Skript deckt die Segmentierung ab. Ein Zeitreihenmodell, ein eigener Änderungsdetektor und erfolgreiche Trainings- oder Validierungsergebnisse sind dort nicht belegt.',
+      'Comparable land-cover masks can provide inputs for later change analysis. The public script covers segmentation. It records a training attempt and provides no verified training results, temporal forecast or implemented change detector.',
+    ),
+  },
+  iot: {
+    summary: T(
+      'Dieses Projekt erfasst CO₂-Konzentrationen und Temperaturmesswerte mit einer ESP32-basierten SenseBoxMCU. Der Schwerpunkt liegt auf der eingebetteten Messkette: Sensordaten erfassen, vor Ort lesbar anzeigen und zur Weiterverarbeitung übertragen. Die separate Unity-Anwendung ergänzt die Messkette um die räumliche Interpretation mehrerer Sensorstandorte.',
+      'This environmental monitoring prototype measures CO₂ concentration and temperature using an ESP32-based SenseBoxMCU. The focus is the embedded measurement chain: acquiring readings, presenting them locally and transmitting them for downstream use. The separate Unity project builds on that chain by assigning measurements from multiple sensor locations to a room model.',
+    ),
+    architecture: T(
+      'Der Arduino-Sketch liest den Sensirion SCD30 für CO₂. Die Projektdokumentation nennt einen HDC1080 als separaten Temperatursensor, den der Sketch über den HDC1000-kompatiblen Treiber anspricht. Ein SSD1306-OLED stellt die Messwerte am Gerät dar. Die Firmware fasst CO₂-Messungen vor der Übertragung zusammen und kombiniert den Mittelwert mit der Temperaturmessung. Sie erzeugt daraus einen Datenblock für die netzwerkbasierte Übermittlung. Ein separater Sketch unterstützt die manuelle Kalibrierung des CO₂-Sensors.',
+      'The Arduino sketch reads CO₂ from a Sensirion SCD30. The project documentation identifies an HDC1080 temperature sensor, which the sketch addresses through an HDC1000-compatible driver. An SSD1306 OLED displays values at the device. Before transmission the firmware averages accumulated CO₂ samples, pairs the result with a temperature measurement and packages both readings for network submission. A separate Arduino sketch supports manual CO₂ sensor calibration.',
+    ),
+    workflow: [
+      T('Sensoren initialisieren und CO₂- sowie Temperaturwerte erfassen.', 'Initialise the sensors and capture CO₂ and temperature readings.'),
+      T('Messwerte lokal anzeigen und CO₂-Messungen für den nächsten Datensatz mitteln.', 'Show readings locally and average CO₂ samples for the next submission.'),
+      T('Beide Messgrößen an den Datendienst übermitteln, der nachgelagerte Visualisierungen versorgen kann.', 'Submit both measurements to the data service that can supply downstream visualisations.'),
+    ],
+    features: [
+      T('Erfassung mehrerer Messgrößen in der ESP32-Firmware', 'Multi-sensor acquisition on the ESP32'),
+      T('Lokale Messwertanzeige mit OLED', 'Local OLED readout'),
+      T('CO₂-Mittelwertbildung und Übertragung von Messwertpaaren', 'CO₂ averaging and submission of paired readings'),
+      T('Separater Kalibrierungssketch und Wiederverbindungslogik', 'Separate calibration sketch and reconnection handling'),
+    ],
+    technicalSkills: ['ESP32', 'Arduino', 'C++', 'SenseBoxMCU', 'I²C', T('Sensordatenerfassung', 'Sensor Data Acquisition')],
+    relevance: T(
+      'Die Arbeit zeigt die Verbindung zwischen Hardware und nutzbaren Messdaten. Sie bildet die Grundlage für die Darstellung im digitalen Zwilling. Die räumliche Interpolation wird im separaten Unity-Projekt umgesetzt.',
+      'The project demonstrates the hardware-to-data part of environmental monitoring and provides the acquisition context for the digital twin. Spatial interpolation is implemented in the separate Unity project.',
+    ),
+  },
+  'sensebox-interpolation': {
+    summary: T(
+      'Der digitale Zwilling des IfGI stellt CO₂- und Temperaturmessungen von ESP32-SenseBoxen im räumlichen Kontext dar. Er verbindet beobachtete Werte an den Sensorstandorten mit modellierten Werten an unbeprobten Punkten. In Unity lassen sich so direkte Messwerte und räumliche Schätzungen im selben Raum untersuchen.',
+      'The IfGI digital twin puts CO₂ and temperature readings from ESP32 SenseBox sensors into spatial context. It combines observed values at known sensor locations with estimates at locations where no sensor is installed. Unity provides a single room scene for viewing the raw readings and exploring the resulting interpolation.',
+    ),
+    architecture: T(
+      'C#-Koroutinen fragen die jüngsten Messwerte periodisch ab und verknüpfen die JSON-Antworten mit Sensorobjekten in der Szene. Für eine Rasterzelle berechnet die inverse Distanzgewichtung (IDW) einen gewichteten Mittelwert. Näher gelegene Sensoren erhalten durch ihre dreidimensionale Entfernung ein höheres Gewicht. Der überprüfte Renderer berechnet jeweils eine ausgewählte Ebene im Raum und färbt die Rasterkacheln nach CO₂- oder Temperaturwerten. Damit nutzt er dreidimensionale Abstände und zeigt das Ergebnis als 2D-Heatmap in der 3D-Szene.',
+      'C# coroutines periodically fetch recent readings and map the JSON responses to sensor objects in the scene. Inverse distance weighting (IDW) computes a weighted average for each sample point, giving nearer sensors greater influence based on their three-dimensional distance. The reviewed renderer samples one selected plane in the room and colours its grid tiles by estimated CO₂ or temperature. This produces a 2D heatmap inside the 3D scene, alongside directly mapped observations at the sensors.',
+    ),
+    workflow: [
+      T('Sensorstandorte in der Unity-Szene den jeweils jüngsten Messwerten zuordnen.', 'Associate known sensor locations in Unity with their latest readings.'),
+      T('Eine Schnittebene wählen und deren Rasterpunkte anhand der Sensorpositionen interpolieren.', 'Select a slice and interpolate its grid points using the sensors’ positions.'),
+      T('Farbwerte anwenden und die Heatmap nach Aktualisierung, Ebenen- oder Messgrößenwechsel neu aufbauen.', 'Apply the colour scale and rebuild the heatmap after a refresh, a slice change or a variable change.'),
+    ],
+    features: [
+      T('Direkte farbige Anzeige von Messwerten an Sensorstandorten', 'Direct colour mapping at sensor locations'),
+      T('IDW mit dreidimensionalen Sensorabständen', 'IDW using three-dimensional sensor distances'),
+      T('Farbcodierte Rasterkacheln beziehungsweise Voxel für 2D-Heatmaps', 'Colour-coded grid tiles or voxels for 2D heatmaps'),
+      T('Schnittebenenwahl und Wechsel zwischen CO₂ und Temperatur', 'Slice selection and switching between CO₂ and temperature'),
+    ],
+    technicalSkills: ['Unity', 'C#', 'SenseBox', 'JSON', 'IDW', T('Räumliche Interpolation', 'Spatial Interpolation'), dataVisualisation],
+    relevance: T(
+      'Das Projekt zeigt, wie räumliche Modellierung die reine Anzeige diskreter Sensordaten ergänzt. Die interpolierten Flächen sind Schätzungen auf Grundlage der vorhandenen Messpunkte. Eine Validierung der Interpolationsgenauigkeit wurde im geprüften Quellstand nicht festgestellt.',
+      'The project demonstrates how spatial modelling can complement point-based monitoring. The heatmap values are estimates derived from the available sensor observations. The reviewed source provides no validation of interpolation accuracy.',
+    ),
+  },
+  tinysat: {
+    summary: T(
+      'TinySat ist ein bodengebundenes Lehr- und Forschungsmodell für die Fernerkundung. Es erfasst Kamerabilder und Tiefenmessungen und überträgt beide an ein separates Bodensegment. Der Prototyp veranschaulicht, wie Beobachtungen aus mehreren Sensoren zu einem gemeinsamen Datenpaket werden.',
+      'TinySat is a ground-based educational and research prototype for remote-sensing experiments. It acquires camera images and depth measurements and sends them to a separate ground segment. The prototype illustrates how readings from two sensors can be transmitted, associated and inspected as one observation.',
+    ),
+    architecture: T(
+      'Im Erfassungssegment arbeiten ein Seeed Studio XIAO ESP32-S3 Sense und ein VL53L8CX-Laufzeitsensor. Die Firmware kodiert Kamerabilder in Base64, überträgt die Distanzmatrix separat und ergänzt Metadaten für die Zuordnung. Beide Nachrichten laufen über MQTT an das Bodensegment. Dieses prüft ihre Vollständigkeit sowie die Übereinstimmung von Zeit- und Ortsangaben. Ein Node.js-Webclient reicht validierte Beobachtungen über Socket.IO an die Browseransicht weiter.',
+      'The capture segment pairs a Seeed Studio XIAO ESP32-S3 Sense with a VL53L8CX time-of-flight sensor. Its firmware encodes camera images as Base64, sends the distance matrix separately and attaches metadata used to match the messages. Both travel over MQTT to the ground segment, which validates completeness and checks that their time and location fields agree. A Node.js web client relays the combined observations to the browser over Socket.IO.',
+    ),
+    workflow: [
+      T('Kameraaufnahme und Distanzmatrix erfassen und als zugehörige Nachrichten übertragen.', 'Capture the image and distance grid and transmit them as paired messages.'),
+      T('Nachrichten im Bodensegment prüfen, zusammenführen und erneut veröffentlichen.', 'Validate, combine and republish the messages at the ground segment.'),
+      T('Bild, Metadaten und interaktive Tiefenansicht im Browser darstellen.', 'Display the image, metadata and interactive depth view in the browser.'),
+    ],
+    features: [
+      T('Bild- und Tiefenerfassung auf einem eingebetteten System', 'Embedded image and depth acquisition'),
+      T('Getrennte MQTT-Nachrichten und Zuordnung im Bodensegment', 'Separate MQTT messages and ground-segment pairing'),
+      T('Prüfung auf vollständige und zusammenpassende Beobachtungen', 'Validation of completeness and matching observations'),
+      T('Browserdarstellung mit Plotly-Tiefenmodell', 'Browser visualisation with a Plotly depth surface'),
+    ],
+    technicalSkills: ['ESP32', 'Arduino', 'C++', 'MQTT', 'Node.js', 'Socket.IO', 'Plotly', T('Laufzeitmessung', 'Time-of-Flight Sensing')],
+    relevance: T(
+      'Das Modell macht die Schnittstelle zwischen eingebetteter Datenerfassung und Fernerkundungsanalyse sichtbar. Die Rohdaten könnten für spätere Experimente zur Änderungserkennung genutzt werden. Der geprüfte Workflow deckt die Erfassung, Übertragung und Darstellung ab.',
+      'The model makes the interface between embedded sensing and remote-sensing analysis tangible. Its observations can support later change-detection experiments. The verified workflow covers acquisition, transport and visualisation.',
+    ),
+  },
+  street: {
+    summary: T(
+      'Dieses GeoGami-Projekt vergleicht die Straßenmorphologie zweier virtueller Umgebungen: eines Raster- und eines kurvenförmigen Netzes. Es untersucht, wie sich die Form eines Straßennetzes nachvollziehbar erfassen lässt, ohne dessen physische Konnektivität durch Datenverarbeitung zu verändern. Dazu trennt der Workflow editierbare QGIS-Geometrie, validierte Referenzdaten und wiederholbare Analyseläufe.',
+      'This GeoGami project compares street morphology in two virtual environments, one grid-like and one curvilinear. It examines how street form can be quantified while keeping the physical network topology intact through processing. The workflow separates editable QGIS geometries, validated reference data and repeatable analytical runs so that differences in geometry can be examined alongside a controlled representation of connectivity.',
+    ),
+    architecture: T(
+      'QGIS dient zur Bearbeitung der lokalen Netzgeometrien als Knoten und Kanten. Die Python-Pipeline prüft unter anderem die Identität und Verbindung der Kanten, bevor sie ein neues kanonisches GeoPackage erzeugt. Das physische Straßennetz wird als ungerichteter NetworkX-Multigraph modelliert. Ein Adapter baut daraus für OSMnx eine gerichtete Darstellung mit zwei gegenläufigen Kanten je physischer Straße. Die Analysen verwenden planare Längen aus der Geometrie und berechnen topologische Kennzahlen sowie längengewichtete Orientierungsverteilungen. Parallel geführte Kanten bleiben unterscheidbar.',
+      'QGIS is used to edit local network geometries as nodes and edges. The Python pipeline checks edge identity and connectivity before writing a new canonical GeoPackage. It represents the physical network as an undirected NetworkX multigraph, then builds a reciprocal directed graph for OSMnx with two arcs per physical street. Analysis uses planar lengths from the geometry and computes topological metrics and length-weighted orientation distributions. The graph representation preserves distinct parallel streets.',
+    ),
+    workflow: [
+      T('Knoten- und Kantengeometrien aus editierbaren QGIS-Layern übernehmen.', 'Load node and edge geometries from editable QGIS layers.'),
+      T('Topologie sowie Kantenidentitäten gegen die Referenz prüfen und ein versioniertes GeoPackage erzeugen.', 'Validate topology and edge identity against the reference and publish a versioned GeoPackage.'),
+      T('Graphkennzahlen und axiale Orientierungen auswerten und Ergebnisse als Tabellen und Orientierungsgrafiken vergleichen.', 'Compute graph metrics and axial orientations, then compare the results through tables and orientation plots.'),
+    ],
+    features: [
+      T('Validierung von Konnektivität und Kantenidentitäten', 'Connectivity and edge identity validation'),
+      T('Getrennte physische und gerichtete Multigraph-Repräsentationen', 'Separate physical and reciprocal directed multigraphs'),
+      T('Topologische Kennzahlen wie Knotengrad und Zentralität', 'Topological measures including node degree and centrality'),
+      T('Gewichtete Orientierungshistogramme und Shannon-Entropie', 'Weighted orientation histograms and Shannon entropy'),
+      T('Protokolle und Provenienz für wiederholbare Analyseläufe', 'Diagnostics and provenance for reproducible runs'),
+    ],
+    technicalSkills: ['QGIS', 'GeoPackage', 'Python', 'GeoPandas', 'NetworkX', 'OSMnx', T('Räumliche Netzwerkanalyse', 'Spatial Network Analysis')],
+    relevance: T(
+      'Der Aufbau ist für räumliche Netzwerkanalyse und Stadtmorphologie relevant, weil er Geometrie und Topologie getrennt auswertet. Die Vergleiche beziehen sich auf die konstruierten GeoGami-Umgebungen.',
+      'The approach is relevant to spatial network analysis and urban morphology because it evaluates geometry and topology separately. The comparisons are scoped to the constructed GeoGami environments.',
+    ),
+  },
+  zebra: {
+    summary: T(
+      'Dieses Studienprojekt im Masterstudium nutzt Computer Vision, um Bewegungen von Zebrafischen in Laborvideos sichtbar zu machen. Die Verarbeitung erzeugt Videos mit Markierungen und grafische Zusammenfassungen der erkannten Bewegungsverläufe. Zwei getrennte Verarbeitungspfade unterstützen den Vergleich einer einfachen Verfolgung mit einer um Bewegungsschätzung erweiterten Variante.',
+      'This master’s study project uses computer vision to make zebrafish movements visible in laboratory videos. It produces annotated clips and visual summaries of detected motion. Two separate processing paths let researchers inspect the output of a basic tracker alongside an extended variant that incorporates motion estimation. The plots and diagnostic videos are aids for reviewing tracks from recorded footage.',
+    ),
+    architecture: T(
+      'FastAPI stellt zwei Verarbeitungsvarianten bereit. OpenCV trennt den Vordergrund mit einem KNN-Hintergrundmodell und ermittelt aus Konturen mögliche Objektpositionen. Die Positionszuordnung verwendet lineare Zuordnung nach dem ungarischen Verfahren. Die erweiterte Variante führt pro Spur einen Kalman-Filter, der Position und Geschwindigkeit schätzt und Vorhersagen mit beobachteten Schwerpunkten aktualisiert. Matplotlib erzeugt Heatmaps und Trajektoriengrafiken aus den gespeicherten Bildkoordinaten. Die Reihenfolge der Messpunkte bildet die dritte Achse der Trajektoriengrafik.',
+      'FastAPI exposes two processing variants. OpenCV applies KNN background subtraction and extracts candidate object positions from contours. The trackers use Hungarian assignment for data association. The extended path maintains a Kalman filter for each track to estimate position and velocity, then corrects predictions using observed centroids. Matplotlib builds heatmaps and trajectory plots from the recorded image coordinates. The three-dimensional plot uses sample order as its third axis.',
+    ),
+    workflow: [
+      T('Video einlesen und Vordergrundmasken sowie Konturen pro Bild erzeugen.', 'Read a video and generate foreground masks and contours frame by frame.'),
+      T('Erkannte Schwerpunkte bestehenden Spuren zuordnen und in der erweiterten Variante den Bewegungszustand aktualisieren.', 'Associate detected centroids with tracks and update their motion state in the extended variant.'),
+      T('Diagnosevideos und aus den Spurpositionen abgeleitete Grafiken ausgeben.', 'Write diagnostic videos and visualisations derived from the tracked positions.'),
+    ],
+    features: [
+      T('Zwei getrennte Verarbeitungsvarianten in FastAPI', 'Two separate FastAPI processing variants'),
+      T('KNN-Hintergrundsubtraktion und konturbasierte Erkennung', 'KNN background subtraction and contour-based detection'),
+      T('Ungarisches Zuordnungsverfahren und optionale Kalman-Filterung', 'Hungarian assignment and optional Kalman filtering'),
+      T('Annotierte Videos, Heatmaps und Trajektorien über die Zeit', 'Annotated videos, heatmaps and trajectories over time'),
+    ],
+    technicalSkills: ['Python', 'FastAPI', 'OpenCV', 'NumPy', 'SciPy', 'Matplotlib', T('Kalman-Filterung', 'Kalman Filtering')],
+    relevance: T(
+      'Die Ausgaben unterstützen die Sichtprüfung von Positionen und Bewegungsverläufen. Der dritte Plotwert ist die Reihenfolge der Messpunkte, keine gemessene räumliche Tiefe. Aus dem Projekt werden keine biologischen Ergebnisse oder Aussagen zur Messgenauigkeit abgeleitet.',
+      'The outputs support visual review of estimated positions and movement paths. The third plot coordinate represents the observation sequence rather than measured depth. The implementation establishes neither biological outcomes nor tracking accuracy.',
+    ),
+  },
+  dashboard: {
+    summary: T(
+      'Das R-Shiny-Dashboard unterstützt die Auswertung von GeoGami, einem Forschungsspiel für ortsbezogene Aufgaben. Es fasst Spielsitzungen, Karten, Bildaufgaben und statistische Zusammenfassungen in einer interaktiven Oberfläche zusammen. Im Spatial Intelligence Lab habe ich zur Entwicklung und Pflege des Dashboards beigetragen. Die folgenden Funktionen beschreiben das gemeinsame Projekt.',
+      'This R Shiny dashboard supports analysis of GeoGami, a research game built around location-based tasks. It brings game sessions, maps, picture tasks and statistical summaries into one interactive interface. I contributed to developing and maintaining the dashboard at the Spatial Intelligence Lab. The features below describe the collaborative project.',
+    ),
+    architecture: T(
+      'Die zentrale Shiny-Anwendung lädt Spiel- und Sitzungsdaten über die GeoGami-API und bereitet JSON-Antworten für die angebotenen Aufgaben- und Sitzungsfilter auf. Reaktive Eingaben steuern fünf Ansichten: alle Aufgaben, Karte, Bilder, Spielervergleich und Statistik. Leaflet stellt Routen, Punkte und GeoJSON-Zeichnungen dar. Aufgabenbezogene Tabellen, Plots und Downloads werden aus denselben ausgewählten Sitzungen aufgebaut, sodass Karten- und Auswertungskontext erhalten bleiben.',
+      'The central Shiny app reads game and session data through the GeoGami API and transforms JSON responses for task and session selection. Reactive controls drive five views: All Tasks, Map, Pictures, Compare Players and Statistics. Leaflet renders routes, points and GeoJSON drawings. Task-specific tables, plots and downloads are built from the selected sessions so that map context and analytical outputs remain connected.',
+    ),
+    workflow: [
+      T('Ein Spiel und die relevanten Spieldurchläufe auswählen.', 'Select a game and the sessions to inspect.'),
+      T('Aufgabenergebnisse nach Typ aufbereiten und in Karten, Bildansichten und Tabellen anzeigen.', 'Organise task results by type and show them in map, image and table views.'),
+      T('Mehrere Sitzungen vergleichen, statistische Darstellungen prüfen oder Ergebnisse exportieren.', 'Compare sessions, review statistical plots or export results.'),
+    ],
+    features: [
+      T('Reaktive Sitzungs- und Aufgabenauswahl', 'Reactive session and task selection'),
+      T('Leaflet-Karten mit Routen und räumlichen Antworten', 'Leaflet maps with routes and spatial answers'),
+      T('Bildaufgaben mit Ansicht und Download', 'Picture-task views and downloads'),
+      T('Vergleichstabellen, aufgabenspezifische Statistiken und CSV-Export', 'Comparison tables, task-specific statistics and CSV export'),
+      T('Einlesen von JSON-Spielinformationen', 'Parsing of JSON game records'),
+    ],
+    technicalSkills: ['R', 'R Shiny', 'Leaflet', 'JSON', 'GeoJSON', 'JavaScript', dataVisualisation, T('Geodatenanalyse', 'Geospatial Analytics')],
+    relevance: T(
+      'Das Dashboard verwandelt räumliche Interaktionen aus einem Forschungsspiel in überprüfbare Auswertungen. Karten, Vergleiche und Exporte erleichtern die Sichtprüfung und Weiterverarbeitung. Die Übersicht enthält keine Teilnehmerdaten.',
+      'The dashboard turns spatial interactions from a research game into reviewable analytical views. Maps, comparisons and exports make session data easier to inspect and carry into further analysis. This overview includes no participant data.',
+    ),
+  },
+  school: {
+    summary: T(
+      'Das Unity-Projekt bildet eine Schulumgebung mit simulierten Bussen, Autos und Fußgängern ab. Es zeigt, wie getrennte Akteurstypen vorgegebene Routen innerhalb derselben 3D-Szene nutzen. Der Schwerpunkt liegt auf konfigurierbaren Wegpunkten und beobachtbaren Bewegungsabläufen.',
+      'This Unity project presents a school environment with simulated buses, cars and pedestrians. It shows how separate agent types follow configured routes within a shared 3D scene. The emphasis is on configurable waypoints and observable movement, using the school setting as context for both road and pedestrian routes.',
+    ),
+    architecture: T(
+      'Separate C#-Manager steuern Busse und Autos mit derselben Grundlogik und eigenen Prefabs sowie NavMeshAgent-Einstellungen. Sie verwalten die Wegpunktfolge pro Fahrzeug, warten auf die Wegberechnung und prüfen das Erreichen des Ziels. Fußgänger nutzen eigene Routen und einen separaten NavMesh-Bereich. Neben einem Manager für mehrere Routen enthält das Projekt eine sequenzielle Variante, in der jeder Fußgänger die konfigurierten Punkte in der vorgegebenen Reihenfolge durchläuft.',
+      'Separate C# managers control buses and cars using the same navigation pattern with different prefabs and NavMeshAgent settings. Each manager tracks the active waypoint for a vehicle, waits for path calculation and checks arrival before advancing. Pedestrians have separate routes and a pedestrian NavMesh surface. The source includes both a multi-route manager and a sequential version where each pedestrian visits the configured points in order.',
+    ),
+    workflow: [
+      T('Szenengeometrie und NavMesh-Flächen vorbereiten und Wegpunkte im Unity-Editor festlegen.', 'Prepare scene geometry and NavMesh surfaces, then configure waypoints in the Unity editor.'),
+      T('Akteure aus Prefabs erzeugen und dem jeweils nächsten Routenziel zuweisen.', 'Spawn agents from prefabs and assign their next route destination.'),
+      T('Zielerreichung prüfen, die Route fortsetzen und den Ablauf mit anpassbarem Simulationstempo beobachten.', 'Check arrival, advance the route and observe behaviour at adjustable simulation speed.'),
+    ],
+    features: [
+      T('Getrennte Fahrzeug- und Fußgängersteuerung', 'Separate vehicle and pedestrian controllers'),
+      T('Bus- und Autoprefabs mit eigenen Navigationseinstellungen', 'Bus and car prefabs with individual navigation settings'),
+      T('Geordnete Wegpunktfolgen und alternative Fußgängerrouten', 'Ordered waypoints and alternative pedestrian routes'),
+      T('Bedienung der Simulationsgeschwindigkeit', 'Simulation-speed controls'),
+    ],
+    technicalSkills: ['Unity', 'C#', 'NavMesh', 'NavMeshAgent', T('Szenenmodellierung', 'Scene Modelling'), T('Wegpunktnavigation', 'Waypoint Navigation')],
+    relevance: T(
+      'Das Projekt verbindet Szenenaufbau und skriptbasierte Akteursteuerung. Es demonstriert regelbasierte Bewegungsabläufe in einer virtuellen Umgebung und dient als Grundlage für nachvollziehbare Simulationsexperimente.',
+      'The project combines scene design with scripted agent control. It demonstrates rule-based movement in a virtual environment and provides a foundation for repeatable simulation exercises.',
+    ),
+  },
+  breeze: {
+    summary: T(
+      'BreezePlan ist ein gemeinsam entwickeltes API-Projekt für Vorschläge zu Outdoor-Aktivitäten. Es verarbeitet Wetterinformationen und die Rahmenbedingungen einer Gruppe, um strukturierte Aktivitätsvorschläge zurückzugeben. Die Wetterabfrage und die Empfehlung sind als getrennte Schnittstellen aufgebaut, sodass ein Client die erhaltenen Wetterwerte mit seinen eigenen Auswahlkriterien kombinieren kann.',
+      'BreezePlan is a collaborative API for outdoor activity suggestions. It processes weather values and group constraints to return structured activity options. Weather retrieval and recommendations are separate interfaces, so a client can combine retrieved conditions with its selection criteria before making a recommendation request.',
+    ),
+    architecture: T(
+      'FastAPI bindet separate Router für Wetterdaten, Vorschläge und Datenverwaltung ein. Der Wetterrouter überführt die Antwort eines externen Wetterdienstes in ein eigenes JSON-Format. Pydantic beschreibt die Eingaben des Empfehlungsrouters. Eine Kategorisierung verdichtet Wetterwerte, Dauer und Gruppenmerkmale zu einem Kontext. Die Empfehlungslogik liest und sortiert kontextbezogene Bewertungen aus JSON-Tabellen. Ein separater Dienst kann Werte anhand einer Auswahl aktualisieren. Die Datenverwaltung enthält einen MongoDB-Zugriff.',
+      'FastAPI mounts separate routers for weather data, suggestions and data handling. The weather route transforms an external provider’s response into the API’s own JSON format. Pydantic describes inputs to the recommendation route. A categorisation service reduces weather readings, duration and group attributes to a context, which the recommendation code uses to read and sort scores from JSON tables. A separate service can update scores based on selections, and the data-handling code includes a MongoDB connection.',
+    ),
+    workflow: [
+      T('Wetterdaten für einen Standort abfragen oder verfügbare Wetterwerte an die Vorschlagsschnittstelle übergeben.', 'Retrieve weather for a location or provide available weather values to the suggestion interface.'),
+      T('Wetter, Zeitraum und Gruppenmerkmale kategorisieren und passende Bewertungsdaten auswählen.', 'Categorise weather, duration and group attributes and select the corresponding score data.'),
+      T('Aktivitäten nach ihren Werten sortieren, Vorschläge als JSON ausgeben und Auswahlen als Rückmeldung verarbeiten.', 'Rank activities by score, return suggestions as JSON and process selections as feedback.'),
+    ],
+    features: [
+      T('Getrennte FastAPI-Router für Wetter, Vorschläge und Datenverwaltung', 'Separate FastAPI routers for weather, suggestions and data handling'),
+      T('Pydantic-Anfragemodelle und strukturierte Antworten', 'Pydantic request models and structured responses'),
+      T('Kontextkategorien und tabellenbasierte Vorschläge', 'Context categorisation and table-driven suggestions'),
+      T('Aktualisierung gespeicherter Bewertungen aus Auswahlen', 'Updates to stored scores based on selections'),
+    ],
+    technicalSkills: ['Python', 'FastAPI', 'Pydantic', 'HTTPX', 'MongoDB', 'JSON', 'REST APIs'],
+    relevance: T(
+      'Das Projekt demonstriert den Aufbau eines Backends, das externe Wetterdaten und Nutzereingaben in Vorschläge überführt. Der geprüfte Quellstand belegt ein Prototyp-Backend. Die Qualität der Empfehlungen und der aktuelle Betrieb externer Dienste wurden nicht überprüft.',
+      'The project demonstrates backend design that turns external weather data and user input into recommendations. The reviewed source establishes a prototype backend. Recommendation quality and live external service operation were outside the review.',
+    ),
+  },
+  spockly: {
+    summary: T(
+      'SPOCKLY ist eine Blockly-basierte Anwendung zur räumlichen Datenvisualisierung und Geodatenanalyse. Ich habe im Rahmen meines Praktikums am Spatial Intelligence Lab an der Entwicklung mitgearbeitet. Die visuelle Programmierung stellt Geodatenverarbeitung als nachvollziehbare Abfolge von Arbeitsschritten dar und erleichtert den Einstieg in räumliche Analysen.',
+      'SPOCKLY is a Blockly-based application for spatial data visualisation and analysis. I contributed to its development during my internship at the Spatial Intelligence Lab. The visual programming approach expresses geospatial processing as a sequence of steps that can be inspected and discussed.',
+    ),
+    architecture: T(
+      'Die freigegebene Projektbeschreibung nennt visuelle Blöcke in Verbindung mit JavaScript und Python als technische Grundlage. Die Blöcke bilden Arbeitsschritte für die räumliche Datenverarbeitung ab. Das Projekt verbindet diese Darstellung mit Anwendungen zur Visualisierung und Analyse räumlicher Daten. Die genaue Zuordnung zwischen Blockdefinitionen und Verarbeitungscode ließ sich anhand des verlinkten Repositorys nicht überprüfen.',
+      'The approved project description identifies visual blocks, JavaScript and Python as the technical foundation. The blocks represent stages of a spatial data workflow, connecting a visual programming interface with spatial visualisation and analysis. The exact mapping between block definitions and processing code could not be verified against the linked repository.',
+    ),
+    workflow: [
+      T('Räumliche Verarbeitungsschritte mit visuellen Blöcken ausdrücken.', 'Express spatial processing steps with visual blocks.'),
+      T('Eine Abfolge von Arbeitsschritten für die Analyse und Visualisierung zusammensetzen.', 'Assemble a sequence of steps for analysis and visualisation.'),
+    ],
+    features: [
+      T('Visuelle räumliche Programmierung mit Blockly', 'Blockly-based spatial programming'),
+      T('Python und JavaScript im gemeinsamen Projekt', 'Python and JavaScript within the collaborative project'),
+      T('Workflows für Geodatenanalyse und -visualisierung', 'Workflows for geospatial analysis and visualisation'),
+    ],
+    technicalSkills: ['Blockly', 'Python', 'JavaScript', T('Geodatenverarbeitung', 'Geospatial Data Processing'), T('Visuelle Programmierung', 'Visual Programming')],
+    relevance: T(
+      'Der Ansatz ist für die Lehre und die explorative Geodatenanalyse relevant. Die blockbasierte Darstellung macht die Reihenfolge von Arbeitsschritten für Lernende und Projektteams leichter nachvollziehbar.',
+      'The approach is relevant to education and exploratory spatial analysis. The block representation makes the sequence of processing steps easier for learners and project teams to follow.',
+    ),
+    evidenceNote: T(
+      'Projektangaben aus der freigegebenen Praktikumsbeschreibung. Das verlinkte Repository war bei der Quellprüfung nicht zugänglich.',
+      'Project scope is based on the approved internship description. The linked repository was unavailable for source inspection.',
+    ),
+  },
+  racing: {
+    summary: T(
+      'Dieses Python-Lernprojekt ist ein lokales Zwei-Spieler-Rennspiel in Pygame. Beide Spieler steuern ihre Fahrzeuge über dieselbe Tastatur und treten in drei aufeinanderfolgenden Leveln gegeneinander an. Die Anwendung verbindet Eingabeverarbeitung, Bewegung und Kollisionen mit Punktestand, Levelwechsel und einer Wiederholung des letzten Rennens.',
+      'This Python learning project is a local two-player racing game built with Pygame. Both players control cars from one keyboard and compete across three successive levels. The application connects player input, movement and collisions with scoring, level progression and a replay of the final race.',
+    ),
+    architecture: T(
+      'Die Pygame-Schleife verarbeitet Eingaben, aktualisiert die Fahrzeuge und zeichnet die Szene. Beschleunigung, Reibung und die Umrechnung aus Richtung und Geschwindigkeit in eine Positionsänderung sind als Hilfsfunktionen getrennt. Kollisionsmasken erkennen Überschneidungen mit der Streckenbegrenzung und dem Ziel. Ein Spielzustand verwaltet Rundenpunkte und Levelwechsel. Für die Wiederholung speichert die Anwendung Fahrzeug- und Zustandsdaten aus dem letzten Level.',
+      'The Pygame loop processes input, updates cars and draws the scene. Helpers separate acceleration, friction and conversion of heading and speed into positional movement. Pixel masks detect overlaps with the track border and finish line. Game state manages round scores and level progression, while the replay stores car and state snapshots from the final level.',
+    ),
+    workflow: [
+      T('Tastatureingaben je Spieler in Lenkung, Beschleunigung oder Bremswirkung umsetzen.', 'Translate each player’s keyboard input into steering, acceleration or deceleration.'),
+      T('Positionen aktualisieren, Maskenkollisionen prüfen und bei Zielerreichung einen Punkt vergeben.', 'Update positions, check pixel-mask collisions and award a point when a player reaches the finish.'),
+      T('Zum nächsten Level wechseln und am Ende Sieger und optional die Wiederholung anzeigen.', 'Advance to the next level and show the winner and optional replay at the end.'),
+    ],
+    features: [
+      T('Lokaler Zwei-Spieler-Modus mit gemeinsamer Tastatur', 'Local two-player controls on one keyboard'),
+      T('Kollisionsmasken für Streckenrand und Ziellinie', 'Pixel masks for the track border and finish line'),
+      T('Punktestand und drei Rennlevel', 'Scoring and three race levels'),
+      T('Wiedergabe des letzten Levels aus gespeicherten Zuständen', 'Final-level replay from recorded states'),
+    ],
+    technicalSkills: ['Python', 'Pygame', 'pytest', T('Spielschleifen', 'Game Loops'), T('Zustandsverwaltung', 'State Management'), T('Kollisionserkennung', 'Collision Detection')],
+    relevance: T(
+      'Das Projekt zeigt Grundlagen der ereignisgesteuerten Programmierung, der 2D-Darstellung und der Trennung von Spiellogik und Darstellung. Die vorhandenen Tests prüfen unter anderem Wertung, Rücksetzen und die Logik geordneter Kontrollpunkte.',
+      'The project demonstrates foundations in event-driven programming, 2D rendering and separating game rules from presentation. The included tests cover scoring, resetting and ordered checkpoint logic.',
+    ),
+  },
+};

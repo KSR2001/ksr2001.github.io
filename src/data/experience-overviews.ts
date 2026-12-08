@@ -17,6 +17,7 @@ export type Experience = {
   title: BilingualText;
   org: Localisable;
   desc: BilingualText;
+  grade?: 'thesis' | 'internshipProject' | 'webInternship';
   project?: string;
   overview?: ExperienceOverview;
 };

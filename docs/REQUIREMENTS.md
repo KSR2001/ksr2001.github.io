@@ -32,12 +32,13 @@ The portfolio presents Kuldeep Singh’s engineering work and independent resear
 
 - Preserve the four homepage stat boxes. They show 120 completed master’s ECTS, the owner-confirmed final overall German master’s grade of 1,7 with the BSI thesis grade of 1,5 in the same box, 12 technical projects and three independent manuscripts.
 - Preserve all six expertise cards, detail dialogs, tags, related project links and category shortcuts. Their domains are cybersecurity and critical infrastructure, aerospace and satellite systems, AI and machine learning, geospatial data science and GIS, digital twins/IoT/3D simulation, and software engineering.
-- Keep the University of Münster M.Sc. in Geoinformatics and Spatial Data Science, completed coursework and thesis, 1,7 overall and 1,5 for the thesis. Keep the Amity University Bachelor of Computer Applications, 8.97/10 Indian CGPA, 1,6 German equivalent, silver medal and university second rank. Claim issuance of official certificates only with owner confirmation.
+- Keep the University of Münster M.Sc. in Geoinformatics and Spatial Data Science, completed coursework and thesis, 1,7 overall and 1,5 for the thesis. Keep the Amity University Bachelor of Computer Applications, 8.97/10 Indian CGPA, 1,6 German equivalent and the silver medal for ranking second in academic performance. Claim issuance of official certificates only with owner confirmation.
+- Both degree cards link to their academic overviews and approved programme websites. Use the owner-supplied historical coursework. The master’s overview has four semesters totaling 120 ECTS, and the bachelor’s overview has six semesters.
 - Preserve language proficiency order and use a single editable level record per language across interfaces.
 
 | English | Deutsch |
 | --- | --- |
-| German — B1 | Deutsch — B1 |
+| German — B1. Currently enrolled in a B2 course. | Deutsch — B1. Derzeit in einem B2-Kurs eingeschrieben. |
 | English — C1 | Englisch — C1 |
 | Hindi — Native | Hindi — Muttersprache |
 
