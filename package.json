@@ -9,6 +9,7 @@
   },
   "scripts": {
     "dev": "ASTRO_TELEMETRY_DISABLED=1 astro dev --host 127.0.0.1",
+    "review:pdfs": "ASTRO_TELEMETRY_DISABLED=1 PORTFOLIO_OWNER_REVIEW=1 astro dev --host 127.0.0.1 --port 4323 --ignore-lock",
     "dev:status": "ASTRO_TELEMETRY_DISABLED=1 astro dev status",
     "dev:stop": "ASTRO_TELEMETRY_DISABLED=1 astro dev stop",
     "build": "ASTRO_TELEMETRY_DISABLED=1 astro build",
@@ -17,7 +18,8 @@
     "test": "node --test tests/portfolio.test.mjs"
   },
   "dependencies": {
-    "astro": "7.4.14"
+    "astro": "7.4.14",
+    "pdfjs-dist": "6.5.438"
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",
