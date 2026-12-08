@@ -71,6 +71,13 @@ export function initializePortfolio(navigation) {
     const target = event.target;
     if (!(target instanceof Element)) return;
 
+    if (target.closest('a[data-dialog-link]') && dialog.open && event.button === 0 &&
+        !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
+      lastTrigger = null;
+      dialog.close();
+      return;
+    }
+
     const button = target.closest('button');
     if (!button) return;
     const action = button.dataset;
@@ -83,6 +90,8 @@ export function initializePortfolio(navigation) {
       updateFilter(action.filter);
     } else if (action.experience) {
       showDetail(view.experienceDetail(action.experience), button);
+    } else if (action.degree) {
+      showDetail(view.degreeDetail(action.degree), button);
     } else if (action.project) {
       showDetail(view.projectDetail(action.project), button);
     } else if (action.paper) {

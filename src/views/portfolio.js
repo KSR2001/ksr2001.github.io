@@ -3,7 +3,9 @@ import { relatedExperienceProjectIds } from '../data/experience-overviews';
 import { isCertificationPdfPath, researchPublicationUrls } from '../data/portfolio-documents';
 import { isGitHubRepositoryUrl } from '../data/project-repositories';
 import { isProjectThumbnail } from '../data/project-thumbnails';
+import { projectOverviews } from '../data/project-overviews';
 import { graphic } from './graphics.js';
+import { createEducationView } from './education.js';
 import { renderSections } from './sections.js';
 import { renderFooter } from './footer.js';
 import { approvedVideo } from '../scripts/video';
@@ -39,6 +41,7 @@ function head(number, title, description = '') {
 export function createPortfolioView(language) {
   const tx = (de, en) => language === 'de' ? de : en;
   const tr = (value) => typeof value === 'string' ? value : value[language];
+  const { degreeCards, degreeDetail } = createEducationView({ tr, tx, esc, link, language });
   const title = 'Kuldeep Singh — ' + tx('Forschung & Engineering', 'Research & Engineering');
   const description = tx(
     'Kuldeep Singh — Cybersicherheit, KI, Geodatenwissenschaft und digitale Zwillinge. Forschungs- und Engineering-Portfolio.',
@@ -118,19 +121,36 @@ export function createPortfolioView(language) {
   function projectDetail(id) {
     const project = projects.find((entry) => entry.id === id);
     if (!project) return '';
+    const overview = Object.hasOwn(projectOverviews, id) ? projectOverviews[id] : undefined;
     const repositories = projectRepositoryLinks(project, true);
-    return `<div class="eyebrow">${esc(tr(project.sub))}</div>
+    const watch = watchButton(project, 'btn');
+    const textList = (element, items) => `<${element}>${items.map((item) => `<li>${esc(tr(item))}</li>`).join('')}</${element}>`;
+    return `<div class="long-detail project-detail">
+      <div class="eyebrow">${esc(tr(project.sub))}</div>
       <h2 id="detail-title">${esc(tr(project.title))}</h2>
       ${projectGraphic(project, 'detail-' + project.id)}
-      <h3>${tx('Projektübersicht', 'Project overview')}</h3>
-      <p>${esc(tr(project.detail ?? project.desc))}</p>
-      <h3>${tx('Technologien', 'Technologies')}</h3>
-      ${tags(project.tags)}
-      ${watchButton(project, 'btn')}
+      <h3>${tx('Projektübersicht', 'Project Overview')}</h3>
+      <p>${esc(tr(overview?.summary ?? project.detail ?? project.desc))}</p>
+      ${overview?.evidenceNote ? `<p>${esc(tr(overview.evidenceNote))}</p>` : ''}
+      ${overview ? `
+        <h3>${tx('Technische Architektur und Implementierung', 'Technical Architecture & Implementation')}</h3>
+        <p>${esc(tr(overview.architecture))}</p>
+        <h3>${tx('Datenverarbeitung und Arbeitsablauf', 'Data Processing & Workflow')}</h3>
+        ${textList('ol', overview.workflow)}
+        <h3>${esc(overview.evidenceNote ? tx('Beschriebener Funktionsumfang', 'Documented Project Scope')
+          : tx('Wesentliche implementierte Funktionen', 'Key Implemented Features'))}</h3>
+        ${textList('ul', overview.features)}` : ''}
+      <h3>${tx('Technische Kompetenzen', 'Technical Skills Demonstrated')}</h3>
+      ${tags(overview ? overview.technicalSkills.map(tr) : project.tags)}
+      ${overview ? `<h3>${tx('Anwendungs- und Forschungsrelevanz', 'Application & Research Relevance')}</h3>
+        <p>${esc(tr(overview.relevance))}</p>` : ''}
+      ${watch || repositories ? `<h3>${tx('Projektressourcen', 'Project Resources')}</h3>` : ''}
+      ${watch}
       ${repositories ? `<div class="links">${repositories}</div>` : ''}
       ${project.restricted
         ? `<p>${tx('Weitere Materialien und Quellcode werden nur nach Freigabe veröffentlicht.', 'Further materials and source code will be published only after approval.')}</p>`
-        : ''}`;
+        : ''}
+    </div>`;
   }
 
   function paperLinks(paper) {
@@ -236,8 +256,8 @@ export function createPortfolioView(language) {
 
   return {
     tx, title, description,
-    sections: (filter = 'all') => renderSections({ tr, tx, esc, link, head, projectCards, attendanceLabel, paperLinks, trainingDocument }, filter),
+    sections: (filter = 'all') => renderSections({ tr, tx, esc, link, head, projectCards, attendanceLabel, paperLinks, trainingDocument, degreeCards }, filter),
     footer: () => renderFooter({ link, tx }),
-    projectCards, projectDetail, projectVideo, videoPrivacy, paperDetail, experienceDetail, categoryDetail,
+    projectCards, projectDetail, projectVideo, videoPrivacy, paperDetail, experienceDetail, categoryDetail, degreeDetail,
   };
 }
