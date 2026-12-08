@@ -3,12 +3,13 @@ import { createHash } from 'node:crypto';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { existsSync } from 'node:fs';
-import { appendFile, cp, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { appendFile, cp, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { after, before, test } from 'node:test';
 import { sectionHref, sections, validateSections } from '../src/config/navigation.ts';
 import { projects as portfolioProjects } from '../src/data/portfolio.js';
-import { isCertificationPdfPath, researchPublicationUrls } from '../src/data/portfolio-documents.ts';
+import { isCertificationPdfPath, isDocumentPdfPath, isGitHubPdfSource, researchPublicationUrls } from '../src/data/portfolio-documents.ts';
+import { pdfPublicationEntries } from '../src/data/pdf-publication.ts';
 import { isGitHubRepositoryUrl } from '../src/data/project-repositories.ts';
 import { isProjectThumbnail } from '../src/data/project-thumbnails.ts';
 import { activeSectionIndex, scrollProgress } from '../src/scripts/scroll-progress.ts';
@@ -17,9 +18,12 @@ import { approvedVideo } from '../src/scripts/video.ts';
 const preview = new URL(process.env.PORTFOLIO_PREVIEW_URL ?? 'http://127.0.0.1:4322/');
 assert.equal(preview.protocol, 'http:', 'Use the local Astro preview.');
 assert.equal(preview.hostname, '127.0.0.1', 'Use a loopback-only preview.');
+const ownerPreview = process.env.PORTFOLIO_OWNER_REVIEW_URL && new URL(process.env.PORTFOLIO_OWNER_REVIEW_URL);
+const publicPdfs = new Map(pdfPublicationEntries());
+const approvedPdf = (id) => publicPdfs.get(id);
 const referenceUrl = 'http://127.0.0.1/version-10-reference.html';
 const referenceFile = new URL('../../portfolio_reference/portfolio-v10.html', import.meta.url);
-const artifacts = resolve('test-results/phase-05');
+const artifacts = resolve(process.env.PORTFOLIO_VISUAL_ARTIFACTS ?? 'test-results/phase-05');
 const viewports = [[1920, 1080], [1440, 900], [1280, 800], [1024, 768], [768, 1024], [390, 844]];
 const anchors = ['home', 'expertise', 'experience', 'education', 'projects', 'research', 'training', 'events', 'blog', 'contact'];
 const projectIds = ['bhs', 'satellite', 'iot', 'sensebox-interpolation', 'tinysat', 'street', 'zebra', 'dashboard', 'school', 'breeze', 'spockly', 'racing'];
@@ -62,13 +66,13 @@ before(async () => {
 });
 after(async () => browser?.close());
 
-async function openPage(t, options = {}) {
+async function openPage(t, options = {}, origin = preview.origin) {
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, ...options });
   t.after(() => context.close());
   const outsideRequests = [];
   const errors = [];
   await context.route('**/*', async (route) => {
-    if (new URL(route.request().url()).origin === preview.origin) await route.continue();
+    if (new URL(route.request().url()).origin === origin) await route.continue();
     else {
       outsideRequests.push(new URL(route.request().url()).hostname);
       await route.abort();
@@ -303,14 +307,24 @@ test('keyboard disclosures, viewport transitions, and pinned navigation through 
   assert.equal(await headerToggle.getAttribute('aria-expanded'), 'false');
   assert.equal(await headerToggle.evaluate((button) => document.activeElement === button), true);
 
+  async function crossJourneyBreakpoint(viewport) {
+    await page.evaluate(() => {
+      window.journeyBreakpointChanged = new Promise((resolve) => {
+        matchMedia('(max-width:1279px)').addEventListener('change', () => resolve(), { once: true });
+      });
+    });
+    await page.setViewportSize(viewport);
+    await page.evaluate(() => window.journeyBreakpointChanged);
+  }
+
   await compactToggle.click();
-  await page.setViewportSize({ width: 1440, height: 900 });
+  await crossJourneyBreakpoint({ width: 1440, height: 900 });
   assert.equal(await compactToggle.getAttribute('aria-expanded'), 'false');
   assert.equal(await page.locator('#journey-panel').isVisible(), true);
   await page.locator('#journey-list [href="#projects"]').focus();
-  await page.setViewportSize({ width: 390, height: 360 });
+  await crossJourneyBreakpoint({ width: 390, height: 360 });
   assert.equal(await page.locator('#journey-panel').isVisible(), false);
-  assert.equal(await compactToggle.evaluate((button) => document.activeElement === button), true);
+  await page.waitForFunction(() => document.activeElement?.id === 'journey-toggle');
   await compactToggle.click();
   assert.ok(await page.locator('#journey-panel').evaluate((element) => element.scrollHeight > element.clientHeight));
   await page.locator('#journey-list [href="#projects"]').click();
@@ -502,7 +516,7 @@ test('content inventory, desktop navigation, project filters and detail dialogs'
   assert.equal(await page.locator('#education .edu h3').count(), 2);
   assert.match(await page.locator('#education').textContent(), /8\.97\/10.*1,6/s);
   assert.deepEqual(await page.locator('.langrow').allTextContents(), ['GermanB1', 'EnglishC1', 'HindiNative']);
-  assert.equal(await page.locator('.research [data-paper]').count(), 3);
+  assert.equal(await page.locator('#research [data-paper]').count(), 14);
   assert.equal(await page.locator('#training article').count(), 3);
   assert.equal(await page.locator('#training [role=progressbar]').getAttribute('aria-valuenow'), '40');
   assert.deepEqual(await page.locator('.attendance').allTextContents(), Array(5).fill('On-Site'));
@@ -674,6 +688,9 @@ test('all twelve project dialogs render structured bilingual content with origin
         : ['Project Overview', 'Technical Architecture & Implementation', 'Data Processing & Workflow',
           'Key Implemented Features', 'Technical Skills Demonstrated', 'Application & Research Relevance', 'Project Resources'];
       if (project.id === 'spockly') headings[3] = german ? 'Beschriebener Funktionsumfang' : 'Documented Project Scope';
+      if (['satellite', 'iot', 'sensebox-interpolation', 'zebra', 'dashboard', 'breeze', 'spockly', 'racing'].includes(project.id)) {
+        headings.splice(6, 0, german ? 'Zugehörige Forschungsarbeiten' : 'Related Research');
+      }
       assert.deepEqual(await dialog.locator('h3').allTextContents(), headings);
       assert.ok(await dialog.locator('ol li').count() >= 2);
       assert.ok(await dialog.locator('ul li').count() >= 3);
@@ -808,77 +825,378 @@ test('research publications and certification PDFs use approved destinations', (
     '/assets/certifications/sample.pdf?token=private', '/assets/certifications/sample.pdf" onclick="alert(1)']) {
     assert.equal(isCertificationPdfPath(path), false);
   }
+  assert.equal(isDocumentPdfPath('/assets/research/book.pdf'), true);
+  for (const path of ['/assets/research/%2e%2e/book.pdf', '/assets/research/../book.pdf', '/assets/research/book.pdf?outside',
+    '/assets/research/unsafe\\book.pdf', 'https://github.com/example/book.pdf', 'javascript:example']) {
+    assert.equal(isDocumentPdfPath(path), false);
+  }
+  assert.equal(isGitHubPdfSource(approvedPdf('01').source), true);
+  assert.equal(isGitHubPdfSource('https://github.com/KSR2001/example/blob/main/a/b%20name.pdf'), true);
+  assert.equal(isGitHubPdfSource('https://github.com/KSR2001/example/blob/main/Bachelor%27s_Reports/b%20name.pdf'), true);
+  assert.equal(isGitHubPdfSource('https://github.com/KSR2001/example/blob/main/a/%2fbook.pdf'), false);
+  assert.equal(isGitHubPdfSource('https://github.com.evil.example/KSR2001/example/blob/main/a.pdf'), false);
+  assert.equal(approvedPdf('constructor'), undefined);
 });
 
-test('bilingual research and training show the correct links, content and responsive layout', async (t) => {
-  const { page, outsideRequests, errors } = await openPage(t, { reducedMotion: 'reduce' });
-  const researchBase = 'https://github.com/KSR2001/Aerospace-Cybersecurity-and-Resilience';
-  const papers = [
-    ['01-Space-Cybersecurity', 'Paper_01_Space_Cybersecurity.pdf', 'MSC-ADF'],
-    ['02-Space-Situational-Awareness', 'Paper_02_Space_Situational_Awareness.pdf', 'UP-SAF'],
-    ['03-Space-Network-Resilience', 'Paper_03_Space_Network_Resilience.pdf', 'IRA-LEO'],
-  ];
-  const linkAttributes = (container) => container.locator('a').evaluateAll((anchors) =>
-    anchors.map((anchor) => [anchor.getAttribute('href'), anchor.target, anchor.rel]));
-  const tabs = (urls) => urls.map((url) => [url, '_blank', 'noopener noreferrer']);
-  const reportPath = '/assets/certifications/HTB%20Academy%20Student%20Transcript%20-%20Kuldeep.pdf';
-  await page.goto(preview.href);
-  const cards = page.locator('#training article');
-  const details = page.locator('#detail');
-  assert.equal(new Set(await cards.evaluateAll((items) => items.map((item) => item.offsetTop))).size, 1);
+test('production preview excludes owner-review originals and their source links', async () => {
+  const html = await (await fetch(preview)).text();
+  for (const [id, pdf] of pdfPublicationEntries(true)) {
+    if (pdf.publication === 'public') continue;
+    assert.equal(html.includes(pdf.source), false);
+    assert.equal(html.includes(`data-pdf="${id}"`), false);
+    assert.equal((await fetch(new URL(pdf.path, preview), { method: 'HEAD' })).status, 404);
+  }
+});
+
+async function expectPdfToolbar(dialog, source, back = false) {
+  const toolbar = dialog.locator('.pdf-toolbar');
+  assert.equal(await dialog.locator('[download]').count(), 0);
+  assert.doesNotMatch(await toolbar.innerHTML(), /download|herunterlad|save pdf|export pdf/i);
+  assert.deepEqual(await toolbar.locator('a').evaluateAll((links) => links.map((link) => link.href)), source ? [source] : []);
+  const controls = ['prev', 'next', 'minus', 'plus', 'fit-width', 'fit-page', 'expand'];
+  if (back) controls.push('return');
+  assert.deepEqual(await toolbar.locator('button').evaluateAll((buttons) =>
+    buttons.map((button) => button.dataset.pdfAction ?? (button.hasAttribute('data-pdf-return') ? 'return' : null))), controls);
+  assert.equal(await toolbar.evaluate((element) => element.scrollWidth <= element.clientWidth + 1), true);
+}
+
+test('owner review opens all fifteen original PDFs in the portfolio', async (t) => {
+  if (!ownerPreview) {
+    t.skip('Start npm run review:pdfs and set PORTFOLIO_OWNER_REVIEW_URL to test the private preview.');
+    return;
+  }
+  assert.equal(ownerPreview.protocol, 'http:');
+  assert.equal(ownerPreview.hostname, '127.0.0.1');
+  assert.notEqual(ownerPreview.origin, preview.origin);
+  const { page, outsideRequests, errors } = await openPage(t, { reducedMotion: 'reduce' }, ownerPreview.origin);
+  const requests = [];
+  page.on('request', (request) => {
+    const path = new URL(request.url()).pathname;
+    if (path.endsWith('.pdf')) requests.push(path);
+  });
+  await page.goto(new URL('#research', ownerPreview).href);
+  const dialog = page.locator('#detail');
+  const cards = page.locator('#researchgrid article');
+  assert.equal(await cards.count(), 14);
+  assert.equal(await cards.locator('[data-pdf]').count(), 14);
+  assert.equal(await cards.locator('.research-unavailable').count(), 0);
 
   for (const language of ['en', 'de']) {
-    const german = language === 'de';
-    if (german) {
+    const label = language === 'en' ? 'Read PDF →' : 'PDF lesen →';
+    if (language === 'de') {
       await page.setViewportSize({ width: 390, height: 844 });
       await page.locator('#language').click();
-      assert.equal(new Set(await cards.evaluateAll((items) => items.map((item) => item.offsetTop))).size, 3);
     }
-    assert.equal(await page.locator('html').getAttribute('lang'), language);
-    const researchCards = page.locator('#research article');
-    assert.equal(await researchCards.count(), papers.length);
-    const pdfLabel = german ? 'Manuskript lesen (PDF) ↗' : 'Read Paper (PDF) ↗';
-    const overviewLabel = german ? 'Forschungsüberblick →' : 'Research Overview →';
-    for (const [index, [directory, file, framework]] of papers.entries()) {
-      const card = researchCards.nth(index);
-      const urls = tabs([`${researchBase}/blob/main/${directory}/${file}`, `${researchBase}/tree/main/${directory}`]);
-      assert.deepEqual(await card.locator('.links > *').allTextContents(), [overviewLabel, pdfLabel, 'GitHub ↗']);
-      assert.deepEqual(await linkAttributes(card), urls);
-      await card.getByRole('button', { name: overviewLabel }).click();
-      assert.match(await details.textContent(), german ? /Unabhängiges, nicht begutachtetes Manuskript/ : /Independent, non-peer-reviewed manuscript/);
-      assert.match(await details.locator('.eyebrow').textContent(), new RegExp(framework));
-      assert.match(await details.textContent(), german ? /öffentlich über GitHub zugänglich/ : /available for public access through GitHub/);
-      assert.doesNotMatch(await details.textContent(), /werden nach Freigabe ergänzt|added after approval/);
-      assert.deepEqual(await details.locator('a').allTextContents(), [pdfLabel, 'GitHub ↗']);
-      assert.deepEqual(await linkAttributes(details), urls);
+    for (const [id, pdf] of pdfPublicationEntries(true)) {
+      if (id === 'htb-cpts') continue;
+      const card = cards.filter({ has: page.locator(`[data-paper="${id}"]`) });
+      assert.equal(await card.getByRole('button', { name: label }).getAttribute('data-pdf'), id);
+      assert.equal(await card.getByRole('link', { name: 'GitHub ↗' }).getAttribute('href'), pdf.source);
+      await card.locator('[data-paper]').click();
+      assert.equal(await dialog.getByRole('button', { name: label }).getAttribute('data-pdf'), id);
+      assert.equal(await dialog.getByRole('link', { name: 'GitHub ↗' }).getAttribute('href'), pdf.source);
+      await page.keyboard.press('Escape');
+      await dialog.locator('[data-pdf]').waitFor({ state: 'detached' });
+    }
+  }
+  assert.deepEqual(requests, []);
+
+  for (const [id, pdf] of pdfPublicationEntries(true)) {
+    const action = page.locator(`#main [data-pdf="${id}"]`);
+    const overview = cards.locator(`[data-paper="${id}"]`);
+    const fromOverview = id === 'fish' || id === 'lbs';
+    const offset = requests.length;
+    const pdfResponse = page.waitForResponse(new URL(encodeURI(pdf.path), ownerPreview).href);
+    if (fromOverview) {
+      await overview.click();
+      await dialog.locator(`[data-pdf="${id}"]`).click();
+    } else await action.click();
+    try {
+      await dialog.locator('.pdf-sheet[data-pdf-rendered]').first().waitFor({ timeout: 10000 });
+    } catch (error) {
+      const status = await dialog.locator('.pdf-status').allTextContents();
+      throw new Error(`Owner review could not render ${id}. Viewer status: ${status.join(' ')}. Browser errors: ${errors.join(' | ')}`, { cause: error });
+    }
+    assert.equal(await dialog.locator('[data-pdf-total]').textContent(), String(pdf.pages));
+    assert.deepEqual([...new Set(requests.slice(offset))], [encodeURI(pdf.path)]);
+    assert.equal(await dialog.getByRole('link', { name: 'Auf GitHub öffnen ↗' }).getAttribute('href'), pdf.source);
+    await expectPdfToolbar(dialog, pdf.source, fromOverview);
+    assert.equal(createHash('sha256').update(await (await pdfResponse).body()).digest('hex'), pdf.sha256);
+    if (id === 'fish') {
+      const control = (name) => dialog.locator(`[data-pdf-action="${name}"]`);
+      await control('next').click();
+      assert.equal(await dialog.locator('[data-pdf-page]').inputValue(), '2');
+      const zoom = dialog.locator('[data-pdf-scale]');
+      const previous = parseInt(await zoom.textContent(), 10);
+      await control('plus').click();
+      assert.ok(parseInt(await zoom.textContent(), 10) > previous);
+      await control('fit-page').click();
+      assert.equal(await control('fit-page').getAttribute('aria-pressed'), 'true');
+      await control('fit-width').click();
+      await control('expand').click();
+      await page.waitForFunction(() => document.fullscreenElement === document.querySelector('#detail') ||
+        document.querySelector('#detail').classList.contains('pdf-expanded'));
+      await control('expand').click();
+      await page.waitForFunction(() => !document.fullscreenElement && !document.querySelector('#detail').classList.contains('pdf-expanded'));
+    }
+    if (fromOverview) {
+      await dialog.getByRole('button', { name: 'Zurück zum Forschungsüberblick' }).click();
+      await dialog.locator(`[data-pdf="${id}"]`).waitFor();
+    }
+    await page.keyboard.press('Escape');
+    await dialog.locator('#detail-title').waitFor({ state: 'detached' });
+    const trigger = fromOverview ? overview : action;
+    assert.equal(await trigger.evaluate((button) => document.activeElement === button), true);
+  }
+
+  const restricted = pdfPublicationEntries(true).find(([, pdf]) => pdf.publication !== 'public')?.[1];
+  if (restricted) {
+    const url = new URL(restricted.path, ownerPreview);
+    assert.equal((await fetch(url, { headers: { Origin: 'https://example.test', 'Sec-Fetch-Site': 'cross-site' } })).status, 403);
+  }
+  assert.equal((await fetch(new URL('/.local/research-document-review/fish.pdf', ownerPreview))).status, 403);
+  assert.deepEqual(outsideRequests, []);
+  assert.deepEqual(errors, []);
+});
+
+test('bilingual events and research filters preserve inventory, labels and privacy gates', async (t) => {
+  const { page, outsideRequests, errors } = await openPage(t, { reducedMotion: 'reduce' });
+  const details = page.locator('#detail');
+  const requested = [];
+  page.on('request', (request) => requested.push(new URL(request.url()).pathname));
+  await page.goto(preview.href + '#research');
+  const filters = page.locator('#research [data-research-filter]');
+  const cards = page.locator('#researchgrid article');
+  const groups = page.locator('[data-research-group]');
+  const eventCards = page.locator('#events article');
+  const originalEvents = [
+    ['CYSAT', 'https://cysat.eu/cysat-paris', 'Paris'],
+    ['AFCEA', 'https://www.afcea.de/', 'Bonn'],
+    ['Security Meetup', 'https://www.securitymeetup.de/', 'Bonn'],
+    ['European Defense Tech Hub', 'https://eurodefense.tech/', 'Berlin'],
+    ['Berlin Security Conference', 'https://www.euro-defence.eu/', 'Berlin'],
+  ];
+  for (const language of ['en', 'de']) {
+    const de = language === 'de';
+    if (de) {
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.locator('#language').click();
+    }
+    assert.equal(await filters.count(), 8);
+    assert.deepEqual(await groups.evaluateAll((items) => items.map((item) => item.querySelectorAll('article').length)), [3, 9, 2]);
+    assert.equal(await cards.count(), 14);
+    const publishedResearch = [...publicPdfs.values()].filter((pdf) => pdf.path.startsWith('/assets/research/'));
+    assert.equal(await cards.locator('[data-pdf]').count(), publishedResearch.length);
+    assert.equal(await cards.locator('.research-unavailable').count(), 14 - publishedResearch.length);
+    assert.equal(await cards.locator('a').count(), publishedResearch.filter((pdf) => pdf.source).length);
+    await page.locator('#projects [data-filter="gis"]').click();
+    await filters.filter({ hasText: de ? 'Veröffentlichte Fachartikel' : 'Published Papers' }).click();
+    assert.equal(await cards.count(), 0);
+    assert.equal(await page.locator('#researchgrid .empty').textContent(), de
+      ? 'Derzeit sind keine formal veröffentlichten wissenschaftlichen Fachartikel aufgeführt.'
+      : 'No formally published academic papers listed yet.');
+    assert.equal(await page.locator('#projects [data-filter="gis"]').getAttribute('aria-pressed'), 'true');
+    for (const category of ['ai', 'dev']) {
+      await page.locator(`[data-research-filter="${category}"]`).click();
+      assert.equal(await cards.locator('[data-paper="fish"]').count(), 1);
+      assert.equal(await cards.locator('[data-paper="seo"]').count(), 0);
+    }
+    await page.locator('#projects [data-filter="all"]').click();
+    assert.equal(await page.locator('[data-research-filter="dev"]').getAttribute('aria-pressed'), 'true');
+    await page.locator('[data-research-filter="all"]').click();
+
+    for (const card of await cards.all()) {
+      const title = await card.locator('h4').textContent();
+      const id = await card.locator('[data-paper]').getAttribute('data-paper');
+      const pdf = approvedPdf(id);
+      const overview = card.getByRole('button', { name: de ? 'Forschungsüberblick →' : 'Research Overview →' });
+      await overview.click();
+      assert.equal(await details.locator('h2').textContent(), title);
+      assert.equal(await details.locator('.experience-facts').count(), 1);
+      if (pdf) {
+        const label = de ? 'PDF lesen →' : 'Read PDF →';
+        assert.equal(await card.getByRole('button', { name: label }).getAttribute('data-pdf'), id);
+        assert.equal(await details.getByRole('button', { name: label }).getAttribute('data-pdf'), id);
+        assert.equal(await card.locator('a').getAttribute('href'), pdf.source);
+        assert.equal(await details.locator('a[href^="https://github.com"]').getAttribute('href'), pdf.source);
+      } else {
+        assert.equal(await details.locator('[data-pdf], a[href^="https://github.com"]').count(), 0);
+      }
       await page.keyboard.press('Escape');
       await details.waitFor({ state: 'hidden' });
     }
-    assert.deepEqual(await cards.locator('h3').allTextContents(),
-      ['Hack The Box — CPTS', 'Cisco Networking Academy', 'Goethe-Zertifikat A1: Start Deutsch 1']);
-    assert.deepEqual(await cards.locator('.label').allTextContents(), german
-      ? ['In Bearbeitung', 'Abgeschlossen', 'Zertifiziert'] : ['In progress', 'Completed', 'Certified']);
-    const cpts = cards.nth(0);
-    assert.equal(await cpts.getByRole('progressbar').getAttribute('aria-valuenow'), '40');
-    assert.match(await cpts.textContent(), german ? /Stand 05\.12\.2026.*keine erworbene CPTS-Zertifizierung.*23\.06\.2026/s
-      : /Updated 5 Dec 2026.*not an earned CPTS certification.*23 Jun 2026/s);
-    assert.deepEqual(await linkAttributes(cpts), tabs([reportPath]));
-    assert.deepEqual(await cpts.locator('a').allTextContents(), [german ? 'Lernfortschritt ansehen ↗' : 'View Progress Report ↗']);
-    assert.equal(await cards.nth(1).locator('p').textContent(), 'Introduction to Cyber Security & IoT · 01/2021');
-    const goethe = cards.nth(2);
-    assert.equal(await goethe.locator('p').textContent(), german
-      ? 'Deutsch-Sprachzertifikat auf dem GER-Niveau A1, ausgestellt vom Goethe-Institut.'
-      : 'German language certification at CEFR level A1, issued by the Goethe-Institut.');
-    assert.equal(await goethe.locator('a').count(), 0);
-    assert.equal(await page.locator('.langrow').first().textContent(), german ? 'DeutschB1' : 'GermanB1');
+    await cards.locator('[data-paper="01"]').click();
+    assert.match(await details.textContent(), de ? /Unabhängiges, nicht begutachtetes Manuskript/ : /Independent, non-peer-reviewed manuscript/);
+    await page.keyboard.press('Escape');
+    await details.waitFor({ state: 'hidden' });
+
+    assert.equal(await eventCards.count(), 5);
+    for (const [index, [name, url, city]] of originalEvents.entries()) {
+      const card = eventCards.nth(index);
+      const eventLabel = de ? 'Veranstaltungsübersicht →' : 'Event Overview →';
+      await card.getByRole('button', { name: eventLabel }).click();
+      assert.equal(await details.locator('h2').textContent(), name);
+      assert.match(await details.locator('.experience-facts dd').first().textContent(), new RegExp(city));
+      assert.equal(await details.getByText(de ? 'Vor Ort' : 'On-Site', { exact: true }).count(), 1);
+      assert.deepEqual(await details.locator('a').first().evaluate(({ href, target, rel }) => [href, target, rel]), [url, '_blank', 'noopener noreferrer']);
+      assert.equal(await details.locator('li').count() >= 3, true);
+      assert.equal(await details.evaluate((modal) => modal.scrollWidth <= modal.clientWidth), true);
+      await page.keyboard.press('Escape');
+      await details.waitFor({ state: 'hidden' });
+    }
+
+    assert.equal(await page.locator('#training article').count(), 3);
+    assert.equal(await page.locator('#training [role=progressbar]').getAttribute('aria-valuenow'), '40');
+    assert.equal(await page.locator('#training [data-pdf="htb-cpts"]').textContent(), de ? 'Lernfortschritt ansehen →' : 'View Progress Report →');
+    assert.match(await page.locator('#training article').first().textContent(), de ? /23\.06\.2026/ : /23 Jun 2026/);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true);
   }
-  const report = await page.request.get(new URL(reportPath, preview).href);
-  assert.equal(report.status(), 200);
-  assert.match(report.headers()['content-type'], /^application\/pdf\b/);
-  assert.equal((await report.body()).subarray(0, 5).toString(), '%PDF-');
+  assert.equal(requested.some((path) => /\.pdf$|pdf-viewer|pdf\.worker|\/assets\/pdfjs\//.test(path)), false);
   assert.deepEqual(outsideRequests, []);
   assert.deepEqual(errors, []);
+});
+
+test('same-origin PDF viewer renders every approved copy with navigation, back and bounded drawing', async (t) => {
+  const { page, outsideRequests, errors } = await openPage(t, { reducedMotion: 'reduce' });
+  const requests = [];
+  const workers = [];
+  page.on('request', (request) => requests.push(new URL(request.url()).pathname));
+  page.on('worker', (worker) => workers.push(new URL(worker.url()).pathname));
+  await page.goto(preview.href + '#research');
+  const dialog = page.locator('#detail');
+  const action = (name) => dialog.locator(`[data-pdf-action="${name}"]`);
+  const pageNumber = dialog.locator('[data-pdf-page]');
+  const scale = dialog.locator('[data-pdf-scale]');
+  for (const [id, pdf] of publicPdfs) {
+    const { pages, path } = pdf;
+    const publicUrl = encodeURI(path);
+    const offset = requests.length;
+    const trigger = page.locator(`#main [data-pdf="${id}"]`);
+    const pdfResponse = page.waitForResponse(new URL(publicUrl, preview).href);
+    await trigger.click();
+    await dialog.locator('.pdf-sheet[data-pdf-rendered]').first().waitFor();
+    assert.equal(await dialog.locator('[data-pdf-total]').textContent(), String(pages));
+    assert.equal(await dialog.locator('.pdf-sheet').count(), pages);
+    assert.deepEqual([...new Set(requests.slice(offset).filter((entry) => entry.endsWith('.pdf')))], [publicUrl]);
+    await expectPdfToolbar(dialog, pdf.source);
+    assert.equal(createHash('sha256').update(await (await pdfResponse).body()).digest('hex'), pdf.sha256);
+    assert.equal(await dialog.locator('a[target="_blank"]').getAttribute('href'), pdf.source);
+    assert.equal(await dialog.locator('a[target="_blank"]').getAttribute('rel'), 'noopener noreferrer');
+    await dialog.locator('.textLayer span').first().waitFor();
+    if (id === '01') {
+      assert.equal(await pageNumber.inputValue(), '1');
+      assert.equal(await action('prev').isDisabled(), true);
+      await action('next').click();
+      assert.equal(await pageNumber.inputValue(), '2');
+      await action('prev').click();
+      assert.equal(await pageNumber.inputValue(), '1');
+      await dialog.locator('.pdf-scroll').evaluate((scroller) => {
+        scroller.scrollTop = scroller.querySelectorAll('.pdf-sheet')[2].offsetTop;
+      });
+      await page.waitForFunction(() => document.querySelector('[data-pdf-page-status]').textContent === 'Page 3 / 24');
+      await pageNumber.fill('24');
+      await pageNumber.press('Enter');
+      await dialog.locator('.pdf-sheet').last().locator('canvas').waitFor();
+      assert.equal(await pageNumber.inputValue(), '24');
+      assert.equal(await action('next').isDisabled(), true);
+      assert.ok(await dialog.locator('.pdf-sheet canvas').count() < 5);
+      const before = parseInt(await scale.textContent(), 10);
+      await action('plus').click();
+      assert.ok(parseInt(await scale.textContent(), 10) > before);
+      await action('minus').click();
+      await action('fit-page').click();
+      assert.equal(await action('fit-page').getAttribute('aria-pressed'), 'true');
+      await action('fit-width').click();
+      assert.equal(await action('fit-width').getAttribute('aria-pressed'), 'true');
+      await action('expand').click();
+      await page.waitForFunction(() => document.fullscreenElement === document.querySelector('#detail') ||
+        document.querySelector('#detail').classList.contains('pdf-expanded'));
+      await action('expand').click();
+      await page.waitForFunction(() => !document.fullscreenElement && !document.querySelector('#detail').classList.contains('pdf-expanded'));
+    }
+    await page.keyboard.press('Escape');
+    await dialog.waitFor({ state: 'hidden' });
+    await dialog.locator('.pdf-viewer').waitFor({ state: 'detached' });
+    assert.equal(await dialog.locator('canvas, .textLayer').count(), 0);
+    await page.waitForFunction((docId) => document.activeElement?.dataset.pdf === docId, id);
+  }
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.locator('#language').click();
+  await page.locator('#research [data-paper="lbs"]').click();
+  await dialog.getByRole('button', { name: 'PDF lesen →' }).click();
+  await dialog.locator('.pdf-sheet[data-pdf-rendered]').first().waitFor();
+  await expectPdfToolbar(dialog, approvedPdf('lbs').source, true);
+  assert.equal(await dialog.getByRole('region', { name: 'PDF-Dokument' }).count(), 1);
+  assert.equal(await dialog.evaluate((modal) => modal.scrollWidth <= modal.clientWidth), true);
+  await dialog.evaluate((modal) => { modal.requestFullscreen = () => Promise.reject(new Error('Unavailable in test')); });
+  await action('expand').click();
+  assert.match(await dialog.getAttribute('class'), /pdf-expanded/);
+  await page.keyboard.press('Escape');
+  assert.doesNotMatch(await dialog.getAttribute('class'), /pdf-expanded/);
+  await dialog.getByRole('button', { name: 'Zurück zum Forschungsüberblick' }).click();
+  assert.equal(await dialog.locator('.pdf-viewer').count(), 0);
+  assert.equal(await dialog.locator('h2').textContent(), 'Persuasive Technologien für nachhaltige urbane Mobilität');
+  await page.waitForFunction(() => document.activeElement?.dataset.pdfBack === 'lbs');
+  await page.keyboard.press('Escape');
+  await dialog.waitFor({ state: 'hidden' });
+  for (const palette of Object.keys(accents)) {
+    await page.locator('#theme').click();
+    await page.locator(`[data-palette-choice="${palette}"]`).click();
+    await page.keyboard.press('Escape');
+    assert.equal(await page.locator('html').getAttribute('data-palette'), palette);
+    await page.locator('#research [data-pdf="lbs"]').click();
+    await dialog.locator('.pdf-sheet[data-pdf-rendered]').first().waitFor();
+    await expectPdfToolbar(dialog, approvedPdf('lbs').source);
+    await page.keyboard.press('Escape');
+    await dialog.locator('.pdf-viewer').waitFor({ state: 'detached' });
+  }
+  assert.deepEqual(outsideRequests, []);
+  assert.deepEqual(errors, []);
+  assert.ok(requests.some((path) => /pdf-viewer/.test(path)));
+  assert.ok(workers.some((path) => /pdf\.worker/.test(path)));
+});
+
+test('PDF viewer surfaces errors and cancels an abandoned load', async (t) => {
+  const { page, errors, outsideRequests } = await openPage(t);
+  await page.goto(preview.href + '#research');
+  const dialog = page.locator('#detail');
+  await page.route('**/assets/research/aerospace-02.pdf', (route) =>
+    route.fulfill({ contentType: 'application/pdf', body: 'invalid PDF' }));
+  await page.locator('#research [data-pdf="02"]').click();
+  await dialog.getByText('Unable to load document. Open the original on GitHub.', { exact: true }).waitFor();
+  await expectPdfToolbar(dialog, approvedPdf('02').source);
+  await page.keyboard.press('Escape');
+  await dialog.waitFor({ state: 'hidden' });
+
+  await page.locator('#language').click();
+  await page.route('**/assets/research/aerospace-03.pdf', (route) => route.fulfill({ status: 404 }));
+  await page.locator('#research [data-pdf="03"]').click();
+  await dialog.getByText('Dokument konnte nicht geladen werden. Öffnen Sie das Original auf GitHub.', { exact: true }).waitFor();
+  await expectPdfToolbar(dialog, approvedPdf('03').source);
+  await page.keyboard.press('Escape');
+  await dialog.waitFor({ state: 'hidden' });
+  await page.locator('#language').click();
+
+  let release;
+  const delayed = new Promise((resolve) => { release = resolve; });
+  await page.route('**/assets/research/aerospace-01.pdf', async (route) => {
+    await delayed;
+    await route.abort().catch(() => undefined);
+  });
+  const request = page.waitForRequest('**/assets/research/aerospace-01.pdf');
+  await page.locator('#research [data-pdf="01"]').click();
+  await request;
+  assert.match(await dialog.locator('.pdf-status').textContent(), /Loading document/);
+  await page.keyboard.press('Escape');
+  await dialog.waitFor({ state: 'hidden' });
+  release();
+  await page.locator('#training [data-pdf="htb-cpts"]').click();
+  await dialog.locator('.pdf-sheet[data-pdf-rendered]').first().waitFor();
+  assert.equal(await dialog.locator('[data-pdf-total]').textContent(), '3');
+  assert.equal(await dialog.locator('.pdf-status').isVisible(), false);
+  assert.deepEqual(outsideRequests, []);
+  assert.deepEqual(errors.filter((error) => !/404|ERR_FAILED|ERR_ABORTED/.test(error)), []);
 });
 
 test('Watch Video immediately loads the indicated Drive player and tears it down on close', async (t) => {
@@ -906,7 +1224,9 @@ test('Watch Video immediately loads the indicated Drive player and tears it down
   }
   assert.deepEqual(await page.locator('.project [data-watch]').evaluateAll((buttons) => buttons.map((button) => button.dataset.watch)),
     mediaProjects.map(({ id }) => id));
-  assert.equal(mediaProjects.length, 5);
+  assert.equal(mediaProjects.length, 6);
+  assert.deepEqual(approvedVideo(portfolioProjects.find(({ id }) => id === 'zebra').media),
+    { type: 'google-drive', fileId: '1_abGGxXzNIGCLDlmrVaq-lDz9RnFBKnk' });
   await page.locator('[data-filter="gis"]').click();
   await page.locator('[data-filter="all"]').click();
   await page.locator('#theme').click();
@@ -1043,12 +1363,21 @@ test('isolated builds validate configuration and use alternate defaults at rende
       `projectOverviews.dashboard.features.push(${JSON.stringify({ en: plainText, de: plainText })});\n`),
   ]);
   const build = () => run(process.execPath, [resolve('node_modules/astro/bin/astro.mjs'), 'build', '--root', fixture], {
-    env: { ...process.env, ASTRO_TELEMETRY_DISABLED: '1' },
+    env: { ...process.env, ASTRO_TELEMETRY_DISABLED: '1', PORTFOLIO_OWNER_REVIEW: '1' },
   });
   await build();
   const html = await readFile(resolve(fixture, 'dist/index.html'), 'utf8');
   assert.match(html, /<html lang="de" data-theme="light" data-palette="emerald"/);
   assert.match(html, /<canvas id="galaxy-sky" aria-hidden="true" hidden/);
+  const privatePdfs = pdfPublicationEntries(true).flatMap(([, pdf]) => pdf.publication === 'public' ? [] : [pdf]);
+  const bundleDir = resolve(fixture, 'dist/_astro');
+  const scripts = await Promise.all((await readdir(bundleDir)).filter((name) => name.endsWith('.js'))
+    .map((name) => readFile(resolve(bundleDir, name), 'utf8')));
+  for (const pdf of privatePdfs) {
+    assert.equal([html, ...scripts].some((contents) => [pdf.path, pdf.source, pdf.sha256]
+      .some((value) => value && contents.includes(value))), false);
+    assert.equal(existsSync(resolve(fixture, 'dist', '.' + pdf.path)), false);
+  }
 
   const { page, outsideRequests, errors } = await openPage(t, { reducedMotion: 'reduce' });
   const fixtureUrl = 'http://127.0.0.1:49149/';
@@ -1155,6 +1484,10 @@ test('isolated builds validate configuration and use alternate defaults at rende
 
   const rejectsBuild = (pattern) => assert.rejects(build, (error) =>
     error.code !== 0 && pattern.test(error.stdout + error.stderr));
+  const misplacedPdf = resolve(fixture, 'public/assets/research/unregistered.pdf');
+  await writeFile(misplacedPdf, '%PDF-1.0');
+  await rejectsBuild(/Review and register PDFs before placing them in public\/assets\/research/);
+  await rm(misplacedPdf);
   const metadataImage = resolve(projectAssets, 'unreferenced.png');
   await sample().withExif({ IFD0: { Make: 'Test metadata' } }).png().toFile(metadataImage);
   await rejectsBuild(/unreferenced\.png.*exported without embedded metadata/);
@@ -1362,7 +1695,18 @@ test('deterministic visual evidence at six viewports against the verified standa
     assert.deepEqual(errors, []);
   }
   for (let index = 0; index < metrics.length; index += 2) {
-    assert.deepEqual(metrics[index + 1].geometry, metrics[index].geometry, `Layout at ${metrics[index].width} px`);
+    const { geometry: reference, width } = metrics[index];
+    const { geometry: current } = metrics[index + 1];
+    for (const selector of ['header', '#journey', '#home', '.statbar', '#expertise']) {
+      assert.deepEqual(current[selector], reference[selector], `${selector} geometry at ${width} px`);
+    }
+    // Approved content additions resize sections and move the sections below them.
+    for (const selector of ['#experience', '#education', '#projects', '#research', '#events', '#contact']) {
+      const [x, , columnWidth] = current[selector];
+      assert.equal(x, reference[selector][0], `${selector} horizontal position at ${width} px`);
+      assert.equal(columnWidth, reference[selector][2], `${selector} width at ${width} px`);
+    }
+    assert.ok(current['#research'][3] > reference['#research'][3], `Expanded research inventory at ${width} px`);
   }
   assert.deepEqual(paletteMetrics.astro, paletteMetrics.reference);
   const ratios = {};

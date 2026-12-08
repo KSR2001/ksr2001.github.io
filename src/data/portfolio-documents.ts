@@ -4,7 +4,7 @@ export type ResearchPublication = { directory: string; pdfFilename: string };
 
 export type TrainingDocument = {
   type: 'progress-report' | 'certificate';
-  path: string;
+  id: string;
   date?: BilingualText;
 };
 
@@ -36,3 +36,28 @@ export function researchPublicationUrls(number: string, publication: ResearchPub
 export function isCertificationPdfPath(path: unknown): path is string {
   return typeof path === 'string' && /^\/assets\/certifications\/[A-Za-z0-9][A-Za-z0-9 _-]*\.pdf$/.test(path);
 }
+
+export function isDocumentPdfPath(path: unknown): path is string {
+  return isCertificationPdfPath(path) ||
+    (typeof path === 'string' && /^\/assets\/research\/[a-z0-9][a-z0-9_-]*\.pdf$/.test(path));
+}
+
+export function isGitHubPdfSource(value: string) {
+  const url = URL.parse(value);
+  if (!url || url.origin !== 'https://github.com' || url.username || url.password || url.search || url.hash) return false;
+  const parts = url.pathname.split('/').slice(1);
+  return parts.length >= 5 && parts[2] === 'blob' &&
+    parts.every((segment) => {
+      try {
+        const decoded = decodeURIComponent(segment);
+        return /^[A-Za-z0-9_.' -]+$/.test(decoded) && !/^\.{1,2}$/.test(decoded);
+      } catch {
+        return false;
+      }
+    }) && parts.at(-1)?.endsWith('.pdf') === true;
+}
+
+export type PdfDocument = {
+  path: string;
+  source?: string;
+};

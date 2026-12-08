@@ -248,16 +248,31 @@ export function initializeNavigation() {
     }
   });
 
-  function handleBreakpoint(menu: Disclosure, isCompact: boolean, desktopLink?: HTMLAnchorElement) {
-    const focus = document.activeElement;
-    close(menu);
-    if (isCompact && menu.panel.contains(focus)) menu.trigger.focus({ preventScroll: true });
-    else if (!isCompact && focus === menu.trigger) desktopLink?.focus({ preventScroll: true });
-    invalidateGeometry();
+  function bindBreakpoint(menu: Disclosure, query: MediaQueryList, desktopLink: () => HTMLAnchorElement | undefined) {
+    let wasCompact = query.matches;
+    let hiddenFocus: Node | null = null;
+    function rememberFocus(event: FocusEvent) {
+      // CSS can hide the focused control before the media-query change event.
+      if (!event.relatedTarget && query.matches !== wasCompact && event.target instanceof Node) {
+        hiddenFocus = event.target;
+      }
+    }
+    menu.panel.addEventListener('focusout', rememberFocus);
+    menu.trigger.addEventListener('focusout', rememberFocus);
+    query.addEventListener('change', ({ matches }) => {
+      const active = document.activeElement;
+      const focus = active === document.body && hiddenFocus ? hiddenFocus : active;
+      wasCompact = matches;
+      hiddenFocus = null;
+      close(menu);
+      if (matches && menu.panel.contains(focus)) menu.trigger.focus({ preventScroll: true });
+      else if (!matches && focus === menu.trigger) desktopLink()?.focus({ preventScroll: true });
+      invalidateGeometry();
+    });
   }
 
-  compact.addEventListener('change', ({ matches }) => handleBreakpoint(journeyMenu, matches, sidebarLinks.get(sections[activeSection]!.id)));
-  compactHeader.addEventListener('change', ({ matches }) => handleBreakpoint(headerMenu, matches, headerLinks.values().next().value));
+  bindBreakpoint(journeyMenu, compact, () => sidebarLinks.get(sections[activeSection]!.id));
+  bindBreakpoint(headerMenu, compactHeader, () => headerLinks.values().next().value);
   function releaseClampedTarget() {
     if (requestedSection < 0) return;
     requestedSection = -1;

@@ -1,6 +1,9 @@
-import { cats, githubBase, jobs, papers, profile, projects } from '../data/portfolio.js';
+import { cats, events, githubBase, jobs, profile, projects, training } from '../data/portfolio.js';
 import { relatedExperienceProjectIds } from '../data/experience-overviews';
-import { isCertificationPdfPath, researchPublicationUrls } from '../data/portfolio-documents';
+import { visiblePdf } from '../data/visible-pdf-documents';
+import { eventOverviews } from '../data/event-overviews';
+import { createResearchView, researchTitle } from './research.js';
+import { renderPdfViewer } from './pdf-viewer.js';
 import { isGitHubRepositoryUrl } from '../data/project-repositories';
 import { isProjectThumbnail } from '../data/project-thumbnails';
 import { projectOverviews } from '../data/project-overviews';
@@ -42,6 +45,7 @@ export function createPortfolioView(language) {
   const tx = (de, en) => language === 'de' ? de : en;
   const tr = (value) => typeof value === 'string' ? value : value[language];
   const { degreeCards, degreeDetail } = createEducationView({ tr, tx, esc, link, language });
+  const { researchCards, researchFilters, researchDetail, relatedResearch } = createResearchView({ tr, tx, esc, link, tags });
   const title = 'Kuldeep Singh — ' + tx('Forschung & Engineering', 'Research & Engineering');
   const description = tx(
     'Kuldeep Singh — Cybersicherheit, KI, Geodatenwissenschaft und digitale Zwillinge. Forschungs- und Engineering-Portfolio.',
@@ -144,6 +148,7 @@ export function createPortfolioView(language) {
       ${tags(overview ? overview.technicalSkills.map(tr) : project.tags)}
       ${overview ? `<h3>${tx('Anwendungs- und Forschungsrelevanz', 'Application & Research Relevance')}</h3>
         <p>${esc(tr(overview.relevance))}</p>` : ''}
+      ${relatedResearch('projects', id)}
       ${watch || repositories ? `<h3>${tx('Projektressourcen', 'Project Resources')}</h3>` : ''}
       ${watch}
       ${repositories ? `<div class="links">${repositories}</div>` : ''}
@@ -153,32 +158,47 @@ export function createPortfolioView(language) {
     </div>`;
   }
 
-  function paperLinks(paper) {
-    const urls = researchPublicationUrls(paper.n, paper.publication);
-    if (!urls) return '';
-    return link(urls.pdf, tx('Manuskript lesen (PDF)', 'Read Paper (PDF)')) + link(urls.repository, 'GitHub');
-  }
-
   function trainingDocument(document) {
-    if (!isCertificationPdfPath(document.path)) return '';
+    if (!visiblePdf(document.id)) return '';
     const label = {
       'progress-report': tx('Lernfortschritt ansehen', 'View Progress Report'),
       certificate: tx('Zertifikat ansehen', 'View Certificate'),
     }[document.type];
     if (!label) return '';
-    return `<div class="links">${newTabLink(encodeURI(document.path), label)}${document.date ? `<small>${esc(tr(document.date))}</small>` : ''}</div>`;
+    return `<div class="links"><button type="button" class="textbtn" data-pdf="${esc(document.id)}">${label} →</button>
+      ${document.date ? `<small>${esc(tr(document.date))}</small>` : ''}</div>`;
   }
 
-  function paperDetail(number) {
-    const paper = papers.find((entry) => entry.n === number);
-    if (!paper) return '';
-    const links = paperLinks(paper);
-    return `<div class="eyebrow">PAPER ${esc(paper.n)} · ${esc(paper.code)}</div>
-      <h2 id="detail-title">${esc(paper.title)}</h2>
-      <p>${tx('Unabhängiges, nicht begutachtetes Manuskript', 'Independent, non-peer-reviewed manuscript')}</p>
-      <h3>${tx('Forschungsschwerpunkt', 'Research focus')}</h3><p>${esc(tr(paper.focus))}</p>
-      <h3>${tx('Konzeptioneller Rahmen', 'Conceptual framework')}</h3><p>${esc(tr(paper.desc))}</p>
-      ${links ? `<p>${tx('Das vollständige unabhängige Forschungsmanuskript ist öffentlich über GitHub zugänglich.', 'The complete independent research manuscript is available for public access through GitHub.')}</p><div class="links">${links}</div>` : ''}`;
+  function pdfDetail(id, back) {
+    const pdf = visiblePdf(id);
+    const title = researchTitle(id) ?? training.find((entry) => entry.document?.id === id)?.title;
+    return pdf && title ? renderPdfViewer({ tr, tx, esc, link }, title, pdf, back) : '';
+  }
+
+  function eventDetail(id) {
+    const event = events.find((entry) => entry.id === id);
+    const overview = event && eventOverviews[event.id];
+    if (!overview) return '';
+    const facts = [
+      [tx('Ort', 'Location'), tr(event.city)],
+      [tx('Datum', 'Date'), tr(overview.period)],
+      [tx('Teilnahme', 'Attendance'), attendanceLabel(event.attendance)],
+      [tx('Veranstalter', 'Organiser'), overview.organiser],
+    ];
+    return `<div class="long-detail event-detail">
+      <h2 id="detail-title">${esc(event.name)}</h2>
+      ${overview.edition ? `<p>${esc(overview.edition)}</p>` : ''}
+      <dl class="experience-facts">${facts.map(([label, value]) => `<div><dt class="label">${esc(label)}</dt><dd>${esc(value)}</dd></div>`).join('')}</dl>
+      <h3>${tx('Veranstaltungsübersicht', 'Event Overview')}</h3>
+      ${overview.overview.map((text) => `<p>${esc(tr(text))}</p>`).join('')}
+      <h3>${tx('Themenschwerpunkte', 'Key Themes')}</h3>
+      <ul>${overview.themes.map((text) => `<li>${esc(tr(text))}</li>`).join('')}</ul>
+      <h3>${tx('Berufliche und wissenschaftliche Relevanz', 'Professional & Research Relevance')}</h3>
+      <p>${esc(tr(overview.relevance))}</p>
+      <h3>${tx('Offizielle Ressourcen', 'Official Resources')}</h3>
+      <div class="links">${link(event.url, tx('Event-Website', 'Event website'))}
+        ${link(overview.programme, overview.resourceLabel ? tr(overview.resourceLabel) : tx('Informationen zur Ausgabe 2026', '2026 edition information'))}</div>
+    </div>`;
   }
 
   function experienceDetail(id) {
@@ -229,6 +249,7 @@ export function createPortfolioView(language) {
       ${overview.achievements?.length ? `<h3>${tx('Akademische Leistungen', 'Academic Achievement')}</h3>
         <div class="statbar experience-grades">${overview.achievements.map(({ label, grade }) => `<div class="stat">
           <strong>${esc(profile.grades[grade])}</strong><span>${esc(tr(label))}</span></div>`).join('')}</div>` : ''}
+      ${relatedResearch('experiences', id)}
       ${related.length ? `<h3>${tx('Zugehörige Projekte', 'Related Projects')}</h3>
         <div class="stack">${related.map((project) => `<article class="card pad experience-project">
           <h4>${esc(tr(project.title))}</h4>
@@ -256,8 +277,9 @@ export function createPortfolioView(language) {
 
   return {
     tx, title, description,
-    sections: (filter = 'all') => renderSections({ tr, tx, esc, link, head, projectCards, attendanceLabel, paperLinks, trainingDocument, degreeCards }, filter),
+    sections: (filter = 'all', researchFilter = 'all') => renderSections(
+      { tr, tx, esc, link, head, projectCards, attendanceLabel, researchCards, researchFilters, trainingDocument, degreeCards }, filter, researchFilter),
     footer: () => renderFooter({ link, tx }),
-    projectCards, projectDetail, projectVideo, videoPrivacy, paperDetail, experienceDetail, categoryDetail, degreeDetail,
+    projectCards, projectDetail, projectVideo, videoPrivacy, researchDetail, researchCards, pdfDetail, eventDetail, experienceDetail, categoryDetail, degreeDetail,
   };
 }
