@@ -429,7 +429,9 @@ test('four palettes, 16 appearances in both languages, keyboard and reset', asyn
           assert.equal(await root.evaluate((el) => getComputedStyle(el).getPropertyValue('--cyan').trim()), accent);
           assert.equal(await canvas.isVisible(), enabled);
           assert.equal(await galaxy.getAttribute('aria-pressed'), String(enabled));
-          assert.equal(await page.locator('#home svg .orbital').count(), 1);
+          const scene = page.locator('#home orbit-scene');
+          await scene.waitFor();
+          assert.match(await scene.getAttribute('aria-label'), language === 'de' ? /Erde mit einem Satelliten/ : /Earth with a satellite/);
           assert.match(await page.locator('#language').getAttribute('aria-label'), language === 'de' ? /Switch to English/ : /Auf Deutsch wechseln/);
           combinations.add(`${palette}-${mode}-${enabled}-${language}`);
         }
@@ -524,7 +526,8 @@ test('content inventory, desktop navigation, project filters and detail dialogs'
   assert.match(await page.locator('#contact').textContent(), /Münster, Germany/);
   assert.match(await page.locator('#contact .linkedin').getAttribute('href'), /^https:\/\/www\.linkedin\.com\/in\//);
   assert.equal(await page.locator('.project a[href^="https://github.com/"]').count(), 13);
-  assert.match(await page.locator('#home svg').textContent(), /IT\/OT Cybersecurity.*GEO\/ GIS\/ AEROSPACE/s);
+  assert.deepEqual(await page.locator('#home orbit-scene svg text').allTextContents(),
+    ['AI / ML', 'IT/OT Cybersecurity', 'GEO/ GIS/ AEROSPACE', 'DIGITAL TWINS']);
   assert.deepEqual(await page.locator('.project [data-project]').evaluateAll((buttons) => buttons.map((button) => button.dataset.project)), projectIds);
 
   for (const [id, count] of Object.entries({ cyber: 1, space: 3, ai: 4, gis: 6, twin: 5, dev: 7, all: 12 })) {
@@ -1562,7 +1565,6 @@ test('compact navigation, reduced motion, galaxy density, resize and tab suspens
   assert.equal(await page.locator('#navlinks').isVisible(), false);
   await page.waitForFunction(() => document.querySelector('#journey-list a[aria-current]')?.hash === '#events');
   assert.equal(await page.locator('#galaxy-toggle .galaxy-status').textContent(), 'Static');
-  assert.equal(await page.locator('.orbital').evaluate((el) => getComputedStyle(el).animationName), 'none');
 
   await page.setViewportSize({ width: 699, height: 1000 });
   await page.waitForFunction(() => document.querySelector('#galaxy-sky').width === 699);
@@ -1600,6 +1602,113 @@ test('compact navigation, reduced motion, galaxy density, resize and tab suspens
   await page.waitForFunction((previous) => window.canvasStats.frames > previous + 1, stopped);
   assert.equal(await page.evaluate(() => window.canvasStats.maxPendingPerCallback), 1);
   assert.equal(await page.locator('#galaxy-sky').evaluate((el) => getComputedStyle(el).pointerEvents), 'none');
+  assert.deepEqual(outsideRequests, []);
+  assert.deepEqual(errors, []);
+});
+
+test('hero orbit rotates locally, layers the spacecraft and pauses with page visibility', async (t) => {
+  const { page, outsideRequests, errors } = await openPage(t, { reducedMotion: 'reduce', deviceScaleFactor: 2 });
+  await page.clock.install();
+  await page.addInitScript(() => {
+    const stats = { frames: 0, spacecraftBehindEarth: false, spacecraftInFront: false };
+    window.orbitStats = stats;
+    window.orbitFingerprint = () => {
+      const canvas = document.querySelector('.orbit-canvas');
+      const context = canvas.getContext('2d');
+      const { data } = context.getImageData(canvas.width / 2 - 20, canvas.height / 2 - 20, 40, 40);
+      return data.reduce((hash, value) => Math.imul(hash ^ value, 16777619), 2166136261);
+    };
+    let earthPainted = false;
+    let spacecraftFaces = 0;
+    const context = CanvasRenderingContext2D.prototype;
+    const clear = context.clearRect;
+    const draw = context.drawImage;
+    const fill = context.fill;
+    context.clearRect = function (...args) {
+      if (this.canvas.classList.contains('orbit-canvas')) {
+        stats.frames++;
+        earthPainted = false;
+        spacecraftFaces = 0;
+      }
+      return clear.apply(this, args);
+    };
+    context.fill = function (...args) {
+      if (this.canvas.classList.contains('orbit-canvas')) {
+        spacecraftFaces++;
+        if (earthPainted) stats.spacecraftInFront = true;
+      }
+      return fill.apply(this, args);
+    };
+    context.drawImage = function (...args) {
+      if (this.canvas.classList.contains('orbit-canvas')) {
+        if (spacecraftFaces > 0) stats.spacecraftBehindEarth = true;
+        earthPainted = true;
+      }
+      return draw.apply(this, args);
+    };
+  });
+  await page.goto(preview.href);
+  const scene = page.locator('orbit-scene[data-ready]');
+  await scene.waitFor();
+  const canvas = scene.locator('canvas');
+  const centre = () => page.evaluate(() => window.orbitFingerprint());
+  const stationary = await page.evaluate(() => window.orbitStats.frames);
+  const startingEarth = await centre();
+  assert.ok(await canvas.evaluate((element) => element.width <= 800 && element.height <= 720));
+  await page.clock.runFor(250);
+  assert.equal(await page.evaluate(() => window.orbitStats.frames), stationary);
+  assert.equal(await centre(), startingEarth);
+
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.waitForFunction((initial) => window.orbitStats.frames > initial + 1, stationary, { timeout: 5000 });
+  await page.clock.runFor(11_000);
+  const moved = await page.evaluate(() => window.orbitStats);
+  assert.ok(moved.frames > stationary + 10);
+  assert.equal(moved.spacecraftInFront, true);
+  assert.equal(moved.spacecraftBehindEarth, true);
+  assert.notEqual(await centre(), startingEarth);
+
+  const pausedFrames = await page.evaluate(() => {
+    Object.defineProperty(document, 'hidden', { value: true, configurable: true });
+    document.dispatchEvent(new Event('visibilitychange'));
+    return window.orbitStats.frames;
+  });
+  await page.clock.runFor(250);
+  assert.equal(await page.evaluate(() => window.orbitStats.frames), pausedFrames);
+  await page.evaluate(() => {
+    delete document.hidden;
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  await page.clock.runFor(250);
+  assert.ok(await page.evaluate(() => window.orbitStats.frames) > pausedFrames);
+
+  await page.locator('#events').evaluate((section) => new Promise((resolve) => {
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) return;
+      observer.disconnect();
+      resolve();
+    });
+    observer.observe(document.querySelector('orbit-scene'));
+    section.scrollIntoView({ behavior: 'instant' });
+  }));
+  await page.clock.runFor(250);
+  const offscreen = await page.evaluate(() => window.orbitStats.frames);
+  await page.clock.runFor(250);
+  assert.equal(await page.evaluate(() => window.orbitStats.frames), offscreen);
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+  await page.waitForFunction((previous) => window.orbitStats.frames > previous, offscreen, { timeout: 5000 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.waitForFunction((original) => window.orbitFingerprint() === original, startingEarth, { timeout: 5000 });
+  const reducedFrames = await page.evaluate(() => window.orbitStats.frames);
+  await page.clock.runFor(250);
+  assert.equal(await page.evaluate(() => window.orbitStats.frames), reducedFrames);
+
+  const { page: fallback } = await openPage(t, { javaScriptEnabled: false });
+  await fallback.goto(preview.href);
+  const poster = fallback.locator('orbit-scene img');
+  await poster.scrollIntoViewIfNeeded();
+  await poster.evaluate((picture) => picture.decode());
+  assert.equal(await poster.isVisible(), true);
   assert.deepEqual(outsideRequests, []);
   assert.deepEqual(errors, []);
 });
