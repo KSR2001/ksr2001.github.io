@@ -1,2 +1,27 @@
 export function globe(tx) {
-  return `<div class="hero-visual"><div class="visualtop"><b>KS / RESEARCH PORTFOLIO</b></div><svg viewBox="0 0 500 450" role="img" aria-label="${tx('Abstrakte animierte Umlaufbahnen','Abstract animated orbital paths')}"><defs><radialGradient id="glow"><stop stop-color="var(--cyan)" stop-opacity=".19"/><stop offset="1" stop-color="var(--cyan)" stop-opacity="0"/></radialGradient><pattern id="grid" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M30 0H0V30" stroke="var(--line)" opacity=".5" fill="none"/></pattern></defs><rect width="500" height="450" fill="url(#grid)"/><circle cx="250" cy="225" r="210" fill="url(#glow)"/><g fill="none" stroke="var(--line)"><circle cx="250" cy="225" r="192" stroke-dasharray="2 7"/><circle cx="250" cy="225" r="160"/><path d="M25 225H475M250 15V435"/></g><g fill="none" stroke="var(--cyan)" stroke-width="1.2" opacity=".72"><circle cx="250" cy="225" r="118" fill="var(--accentbg)" fill-opacity=".5"/><ellipse cx="250" cy="225" rx="118" ry="40"/><ellipse cx="250" cy="225" rx="118" ry="80"/><ellipse cx="250" cy="225" rx="52" ry="118"/><ellipse cx="250" cy="225" rx="89" ry="118"/><path d="M132 225h236M250 107v236"/><path d="M163 160l30-19 27 9 16 22-12 23-25 5-6 28-23-8-12-30zM257 152l30-12 33 12 18 25-19 13-27-6-10 15-23-7-10-24zM247 220l38-5 23 25-8 39-25 30-23-40zM310 279l22-8 20 20-20 12z" stroke-width="1.6" stroke-linejoin="round" opacity=".85"/></g><g class="orbital"><ellipse cx="250" cy="225" rx="211" ry="75" transform="rotate(-28 250 225)" stroke="var(--cyan)" fill="none" opacity=".65"/><circle cx="429" cy="121" r="5" fill="var(--cyan)"/><g transform="translate(429 121) rotate(-28)"><rect x="-6" y="-6" width="12" height="12" rx="2" fill="var(--text)"/><path d="M-24-5h15v10h-15zM9-5h15v10H9z" fill="var(--cyan)"/></g></g><g class="orbital2"><ellipse cx="250" cy="225" rx="204" ry="68" transform="rotate(48 250 225)" stroke="var(--green)" fill="none" opacity=".5"/><circle cx="389" cy="375" r="5" fill="var(--green)"/></g><g fill="var(--cyan)" font-family="monospace" font-size="11"><text x="19" y="43">AI / ML</text><text x="480" y="55" text-anchor="end">IT/OT Cybersecurity</text><text x="18" y="408">GEO/ GIS/ AEROSPACE</text><text x="346" y="416">DIGITAL TWINS</text></g><g stroke="var(--line)" fill="none"><path d="M77 46h55l32 39M360 60h-34l-22 35M155 397v-16l35-39M340 408h-30l-22-35"/></g><circle cx="250" cy="225" r="4" fill="var(--green)"/></svg><div class="visualbottom"><span>●</span></div></div>`}
+  const description = tx(
+    'Illustration der Erde mit einem Satelliten auf einer geneigten Umlaufbahn.',
+    'Illustration of Earth with a satellite in an inclined orbit.',
+  );
+  return `<div class="hero-visual">
+    <div class="visualtop"><b>KS / RESEARCH PORTFOLIO</b></div>
+    <orbit-scene role="img" aria-label="${description}">
+      <img class="orbit-poster" src="/assets/globe/orbit-poster.webp" width="500" height="450" alt="" loading="lazy" decoding="async" aria-hidden="true">
+      <canvas class="orbit-canvas" width="500" height="450" aria-hidden="true"></canvas>
+      <svg viewBox="0 0 500 450" aria-hidden="true">
+        <g fill="none" stroke="var(--line)">
+          <circle cx="250" cy="225" r="189" stroke-dasharray="1 7" opacity=".52"/>
+          <path d="M250 22v23m0 360v23M24 225h22m408 0h22" opacity=".68"/>
+          <path d="M81 46h37l28 28M317 60h-19l-15 18M163 398v-19l24-27M355 407h-32l-21-26"/>
+        </g>
+        <g fill="var(--cyan)" font-family="var(--font-mono)" font-size="13">
+          <text x="19" y="43">AI / ML</text>
+          <text x="480" y="55" text-anchor="end">IT/OT Cybersecurity</text>
+          <text x="18" y="408">GEO/ GIS/ AEROSPACE</text>
+          <text x="466" y="416" text-anchor="end">DIGITAL TWINS</text>
+        </g>
+      </svg>
+    </orbit-scene>
+    <div class="visualbottom"><span class="orbit-credit">NASA Earth Observatory</span><span aria-hidden="true">●</span></div>
+  </div>`;
+}

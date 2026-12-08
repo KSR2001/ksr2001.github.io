@@ -23,6 +23,12 @@ The local site is runnable. Changes to approved facts, presentation, or media st
 
 Use the [local commands](README.md#run-locally) to preview and verify changes.
 
+### Maintain the hero Earth animation
+
+The globe uses NASA Earth Observatory’s *Blue Marble: Next Generation with Topography and Bathymetry*, July 2004, produced by Reto Stöckli at NASA Goddard Space Flight Center. The local WebP is a resized copy of the global 5400 × 2700 JPEG. The static poster is rendered from the same texture and the portfolio’s generic spacecraft. Keep the **NASA Earth Observatory** credit in the panel. NASA allows reuse of this imagery with credit. [Source imagery](https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/base-topography-bathymetry/#july) · [Data credits](https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/#credits) · [NASA imagery reuse policy](https://science.nasa.gov/earth/faq/)
+
+The local assets are in `public/assets/globe/`. Rotation, orbit duration and path geometry are set in `src/scripts/orbit-scene.ts`. If imagery or geometry changes, regenerate the static poster from the reduced-motion Canvas frame at a 500 × 450 aspect ratio. Keep the equirectangular texture in a 2:1 aspect ratio and export both WebP files without embedded metadata. Check the panel in both languages and theme modes before publishing.
+
 ### Maintain Experience Overviews
 
 1. Find the role by its stable `id` in the `jobs` array in `src/data/portfolio.js`. Its `overview` field points to an entry in `experienceOverviews` in `src/data/experience-overviews.ts`. Edit the short timeline copy in `jobs` and the longer dialog copy in `experienceOverviews`. Keep `date` as `MM/YYYY – MM/YYYY` so the dialog can display localized month names. The dialog also reuses `duration`, `employment` and `org` from the timeline. Set an overview `title` or `organisation` only when the dialog needs a more detailed version.

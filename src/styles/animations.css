@@ -1,19 +1,38 @@
-/* Satellite orbits, project reveal, galaxy layering and reduced motion. */
+/* Hero orbit, project reveal, galaxy layering and reduced motion. */
 
-.orbital {
-  transform-origin: 250px 225px;
-  animation: rotate var(--orbit-duration) linear infinite;
+orbit-scene {
+  display: block;
+  position: relative;
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--line) 32%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--line) 32%, transparent) 1px, transparent 1px);
+  background-size: 6% 6.66667%;
+  pointer-events: none;
 }
 
-.orbital2 {
-  transform-origin: 250px 225px;
-  animation: rotate var(--orbit-reverse-duration) linear infinite reverse;
+orbit-scene svg {
+  position: relative;
 }
 
-@keyframes rotate {
-  to {
-    transform: rotate(360deg);
-  }
+.orbit-poster,.orbit-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.orbit-canvas,orbit-scene[data-ready] .orbit-poster {
+  visibility: hidden;
+}
+
+orbit-scene[data-ready] .orbit-canvas {
+  visibility: visible;
+}
+
+.orbit-credit {
+  margin-inline-end: auto;
+  letter-spacing: 0;
 }
 
 .reveal {
