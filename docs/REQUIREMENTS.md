@@ -79,8 +79,10 @@ Watch Video appears only for an explicitly approved and configured source. Suppo
 ## Research, training, events and blog
 
 - Preserve the research overview cards and dialogs for **AI-Driven Multimodal Anomaly Detection for Space Systems**, **AI-Enabled Space Situational Awareness**, and **Resilient Architectures for LEO Mega-Constellations**. Identify them as independent, non-peer-reviewed manuscripts. Publish only cleared PDFs or public links.
+- Present independent manuscripts and degree coursework in the bilingual Research Library, with category filters, review status, accurate attribution and related portfolio entries. Keep a Published Papers filter for verified formal publications. Open approved, byte-identical originals in a same-origin viewer that loads on visitor action, supports keyboard and mobile use, and releases document resources on close.
 - Keep Hack The Box CPTS preparation at 40% and show its in-progress status. Preserve completed Cisco Networking Academy training as training. Maintain progress in central content and distinguish completed courses, earned credentials, preparation and future goals.
 - Preserve CYSAT (Paris, France), AFCEA (Bonn, Germany), Security Meetup (Bonn, Germany), European Defense Tech Hub (Berlin, Germany) and Berlin Security Conference (Berlin, Germany). All five were on-site. Render attendance inline, e.g. `Paris, France | On-Site` or `Paris, Frankreich | Vor Ort`, and use `Deutschland` in German entries for German cities. Support on-site, online and hybrid for future events.
+- Ground bilingual event overviews in dated primary sources. Describe the public programme and professional relevance without inferring which sessions the owner attended or claiming any speaker or organiser role.
 - Keep the blog and its bilingual empty state until approved articles are ready. Support Markdown or MDX posts on the approved technical subjects. Preserve Connect with LinkedIn and the approved city, and the footer links and Back to top action.
 
 ## Cross-cutting acceptance

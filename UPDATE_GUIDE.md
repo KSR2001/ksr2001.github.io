@@ -12,6 +12,9 @@ The local site is runnable. Changes to approved facts, presentation, or media st
 | Academic records | `src/data/education-overviews.ts` | Degree cards, degree overviews, academic grades and credits, semester coursework and programme links. |
 | Technical project overviews | `src/data/project-overviews.ts` | Bilingual technical narratives, workflow steps, features, skill tags and evidence notes keyed by project ID. |
 | Experience overviews | `src/data/experience-overviews.ts` | Bilingual professional overviews, contributions, skills, achievements and project references. Each overview is attached to its timeline entry in `src/data/portfolio.js`. |
+| Event overviews | `src/data/event-overviews.ts` | Edition details, programme links, themes and professional relevance, keyed by event ID. |
+| Research library | `src/data/research-library.ts` | Bilingual document overviews, classifications, attribution, category filters and related project or experience IDs. |
+| Original PDFs | `src/data/pdf-publication.ts` and `public/assets/{research,certifications}/` | Document publication status, exact GitHub sources and verified original bytes. |
 | Navigation labels and order | `src/config/navigation.ts` | Stable IDs, English and German labels, section order and header inclusion. The sidebar, compact menu and Up Next use the same registry. |
 | Bilingual interface and section copy | `src/views/sections.js`, `src/views/portfolio.js`, `src/views/education.js`, and the Astro shell components | Shared sections and dialogs. Check both locales after an edit. |
 | Portraits | `public/assets/profile/` | The approved small header and larger introductory images extracted from Version 10. |
@@ -93,31 +96,48 @@ For one repository under the existing GitHub account, set `repo: 'repository-nam
 4. Open the sharing link in a private browser window while signed out of Google and try playback. Run `npm run dev` and open `http://127.0.0.1:4321/#projects` in that window. **Watch Video** opens and loads the player immediately. Use the player's controls to start playback. Check the embed separately from the sharing link because Drive or browser restrictions can affect embedding. The portfolio footer's **Video privacy** notice explains the third-party connection.
 5. Run `npm run check` and `npm run build`. Once the footage and access are approved, manually commit and push to `main`, then dispatch the existing Pages workflow. [Manual publication instructions](docs/FINAL_SECURITY_REPORT.md#manual-publication)
 
-### Add or replace a research PDF link
+### Maintain event overviews
 
-1. In `src/data/portfolio.js`, find the manuscript in `papers` by its existing `n` value. Set `publication.directory` to the approved directory on the `main` branch of `KSR2001/Aerospace-Cybersecurity-and-Resilience`, and `publication.pdfFilename` to the exact PDF filename within it. For example:
+Find the event by its stable `id` in `src/data/portfolio.js`. Keep the card date, location and attendance type accurate. In `src/data/event-overviews.ts`, use the same ID for its edition, bilingual period, organiser, programme link, overview, themes and professional relevance. Confirm the edition against the organiser's dated programme or archive and record the evidence privately. If the edition or agenda is uncertain, limit the overview to confirmed facts and the event's general format.
 
-   ```js
-   publication: { directory: '01-Space-Cybersecurity', pdfFilename: 'Paper_01_Space_Cybersecurity.pdf' },
-   ```
+### Maintain the Research Library
 
-2. The directory begins with the two-digit paper number and a hyphen. The filename begins with `Paper_`, the same number and an underscore, and ends in `.pdf`. Use hyphen-separated alphanumeric words in the directory and underscore-separated alphanumeric words in the filename. The site builds both HTTPS GitHub links from these fields and shares them between the card and overview. Keep the manuscript PDF in the research repository.
-3. Check both destinations while signed out of GitHub. Preview the card and its overview in English and German after editing.
+1. For an independent manuscript, give the existing card in `papers` a unique two-digit `n` and add a matching `independentOverviews` entry in `src/data/research-library.ts`. The home count follows `papers` automatically. For a coursework document, add an `academicResearch` record with a stable `id`, a verified source title and year where available, a `kind`, `status: 'coursework'`, a degree `level`, categories and accurate authorship.
+2. Provide both languages with `T(german, english)` for the summary, objective, methodology, contribution and relevance. Use existing project and role IDs in `projects` and `experiences` where applicable. Keep group attribution and the distinction between an author's work and a team project's output.
+3. Use `status: 'published'` and `kind: 'published'` for verified formal publications. Supply `publication.authors`, `venue` and `year`. Supply `peerReviewed`, `doi` and `publisherUrl` when verified. The Published Papers filter currently has no entries.
+4. Register reports with unresolved publication questions as `publication: 'awaiting-owner-confirmation'`. Their overview stays visible on the public site. The owner-review preview also opens the exact original for inspection.
 
-### Add a research manuscript
+### Open the local owner-review preview
 
-Append an approved entry to `papers` in `src/data/portfolio.js`. Give it a unique two-digit `n`, the public `title`, the framework `code`, bilingual `desc` and `focus` values via `T(german, english)`, and a `publication` using the fields above. The existing card and overview currently describe independent, non-peer-reviewed literature reviews. Update the home manuscript count in `src/views/sections.js` for the new total, and update the research inventory expectations in `tests/portfolio.test.mjs`.
+Run `npm run review:pdfs` and open [Research on port 4323](http://127.0.0.1:4323/#research) or [Certifications on port 4323](http://127.0.0.1:4323/#training). Keep that terminal running during the review. The command can run alongside the regular dev server on port 4321 and the production preview on port 4322. Press Ctrl+C in the review terminal when finished.
+
+The review server verifies cached originals in `.local/research-document-review/` and serves them through the existing PDF viewer over loopback. Keep the cached originals and private evidence in that directory. The regular dev server and production preview show only PDFs with public approval.
+
+| `publication` in `src/data/pdf-publication.ts` | Where the PDF opens |
+| --- | --- |
+| `'public'` | Owner review and regular site. Place the original in `public` at the registered `path`. |
+| `'local-only'` | Owner review. Set `cacheFile` to the verified original's filename in the ignored review directory. |
+| `'awaiting-owner-confirmation'` | Owner review while privacy or redistribution remains under review. Set `cacheFile` as above and keep the findings in the private evidence register. |
+
+After clearing a document for publication, set its `publication` field to `'public'` and copy the verified original to `public` at its registered `path`. The build verifies public files against their registered checksums and rejects unapproved PDFs in the research and certifications folders. The viewer controls and card actions follow the registry automatically.
+
+### Add or replace an original PDF
+
+1. Use the exact file from the authorised GitHub repository. Record the repository, full commit SHA and case-sensitive path. Use GitHub's download action at that revision to obtain the actual PDF and check its `%PDF-` header. Keep the downloaded original in an ignored review directory. An existing local original can be reused when its size and `git hash-object -- path/to/file.pdf` match the source blob.
+2. Review the visible pages, extracted text, metadata and embedded objects without changing the file. Check for active credentials, confidential information about others, and permission to redistribute figures, screenshots and collaborative material. Record findings by category in the private review notes. The owner decides whether to include their own personal information. Keep a document with unresolved third-party concerns in the ignored review directory. [Privacy policy](docs/PRIVACY_POLICY.md)
+3. Add or update the `documents` entry in `src/data/pdf-publication.ts` under the existing research or training ID. Set `path`, `pages`, `revision` and `sha256` for the verified original. Use the status table above to decide where to store the PDF and how to set `publication`. Compare the checksum and byte size with the source after copying. Remove an obsolete portfolio copy once the replacement has been verified.
+4. Set `source` to the exact GitHub PDF page, with capitalisation and underscores preserved and spaces and apostrophes URL-encoded. The research card and overview link to it in the modes where the PDF is available. The shared viewer supports reading, page navigation, zoom, fullscreen and an **Open on GitHub** link when a source is configured. Keep a branch link only while it points to the reviewed version, or pin the link to the reviewed commit.
+5. Run `npm run check`, `npm run build` and `npm audit`. Start `npm run preview -- --port 4322`, then run `PORTFOLIO_SKIP_VISUAL=1 npm test` in a second terminal. To include owner review in the tests, also start `npm run review:pdfs` and run `PORTFOLIO_OWNER_REVIEW_URL=http://127.0.0.1:4323/ PORTFOLIO_SKIP_VISUAL=1 npm test`. Verify navigation, zoom, fullscreen, focus and both interface languages. Compare the checksum of the PDF served to the viewer with the registered original. [Manual publication instructions](docs/FINAL_SECURITY_REPORT.md#manual-publication)
 
 ### Update CPTS training progress or replace the report
 
 - Find **Hack The Box — CPTS** in the `training` array in `src/data/portfolio.js`. Set `progress.percentage` to the verified overall learning-path percentage from 0 to 100 and `progress.updated` to `T(germanDate, englishDate)` for that measurement. Keep the recorded value and date when a new report shows individual module percentages only.
-- For a replacement report, first review the source privately and prepare a publication copy. Remove account identifiers, contact details, private links, unnecessary metadata and attachments. Verify the copy by extracting its text, inspecting metadata and reviewing every rendered page. Keep the original outside the repository.
-- The CPTS button currently opens the owner-approved `public/assets/certifications/HTB Academy Student Transcript - Kuldeep.pdf`. If a replacement uses a different filename, update `document.path` with the literal filename, including any spaces, and remove the superseded asset. Keep `document.type: 'progress-report'` and set `document.date` to the report's actual date via `T(germanDate, englishDate)`. Omit `document.date` when the report has no verified date.
+- The CPTS button opens the original `public/assets/certifications/HTB Academy Student Transcript - Kuldeep.pdf` in the shared viewer. For a replacement, verify the unmodified GitHub original using the checklist above and update the `htb-cpts` registry entry. Keep `document.id: 'htb-cpts'` and `document.type: 'progress-report'`. Set `document.date` to the verified report date when available.
 
 ### Add a certification or link an approved certificate PDF
 
 - Append an entry to `training` in `src/data/portfolio.js` with `title`, bilingual `description` via `T(german, english)` including the issuer, and `status: 'certified'` for an earned credential. The other statuses are `'completed'` for completed courses and `'in-progress'` for ongoing training. Add `date: T(germanDate, englishDate)` only when the examination or award date is verified. Update the training inventory expectations in `tests/portfolio.test.mjs`.
-- A credential can be listed without a PDF. If you have an approved certificate PDF, inspect and sanitise it using the report steps above, including a review for certificate identifiers and signatures. Place only the approved copy in `public/assets/certifications/`. Start the filename with a letter or digit, and use only ASCII letters, digits, spaces, hyphens or underscores before `.pdf`. Add, for example, `document: { type: 'certificate', path: '/assets/certifications/approved-certificate.pdf' }`. This shows **View Certificate** in English and **Zertifikat ansehen** in German.
+- A credential can be listed without a PDF. Follow the original-PDF checklist for a certificate, including a read-only review of certificate identifiers and signatures. Register the verified original under a unique ID and add, for example, `document: { type: 'certificate', id: 'approved-certificate' }`. This shows **View Certificate** in English and **Zertifikat ansehen** in German.
 - To remove an optional link, delete the record's `document` field. Remove the public file if no other entry references it. Rebuild and confirm that the removed file is absent from `dist/`.
 
 ### Change appearance defaults

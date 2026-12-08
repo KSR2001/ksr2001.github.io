@@ -83,7 +83,7 @@ export const projects = [
   alt:T('QGIS-Karte eines Straßennetzes mit farbigen Linien und Knoten','QGIS map showing a street network with coloured lines and nodes'),
   kind:'screenshot',
 }},
-{id:'zebra',title:T('Zebrafisch-Tracking','Zebrafish Tracking'),sub:T('Computer Vision','Computer vision'),desc:T('Tracking-API für Laborvideos mit Kalman-Filterung, Heatmaps und Trajektorien über die Zeit.','Tracking API for laboratory video with Kalman filtering, heatmaps and trajectory plots over time.'),cat:['ai','dev'],tags:['Computer Vision','Kalman Filter','Python'],repo:'Zebra_fish_tracking_ComVis',art:'track',thumbnail:{
+{id:'zebra',title:T('Zebrafisch-Tracking','Zebrafish Tracking'),sub:T('Computer Vision','Computer vision'),desc:T('Tracking-API für Laborvideos mit Kalman-Filterung, Heatmaps und Trajektorien über die Zeit.','Tracking API for laboratory video with Kalman filtering, heatmaps and trajectory plots over time.'),cat:['ai','dev'],tags:['Computer Vision','Kalman Filter','Python'],repo:'Zebra_fish_tracking_ComVis',art:'track',media:{type:'google-drive',fileId:'1_abGGxXzNIGCLDlmrVaq-lDz9RnFBKnk'},thumbnail:{
   src:'/assets/projects/zebrafish-tracking.webp',
   alt:T('Zebrafischbecken mit farbigen Bewegungsbahnen','Zebrafish tank with colour-coded tracking paths'),
   kind:'screenshot',
@@ -115,12 +115,9 @@ export const projects = [
 }}];
 
 export const papers = [
-  {n:'01',title:'AI-Driven Multimodal Anomaly Detection for Space Systems',code:'MSC-ADF',desc:T('Unsicherheitsbewusste Sensorfusion, Anomalieerkennung und Ursachendifferenzierung.','Uncertainty-aware multimodal fusion, anomaly detection and cause differentiation.'),focus:T('Satellitentelemetrie, Orbitdynamik und RF-Sicherheit','Satellite telemetry, orbital dynamics and radio-frequency security'),
-    publication: { directory: '01-Space-Cybersecurity', pdfFilename: 'Paper_01_Space_Cybersecurity.pdf' }},
-  {n:'02',title:'AI-Enabled Space Situational Awareness',code:'UP-SAF',desc:T('Orbitvorhersage, heterogene Sensorik und Bewertung von Annäherungsrisiken.','Orbital prediction, heterogeneous sensing and proximity-risk assessment.'),focus:T('Weltraumlage, multisensorische Fusion und Annäherungsrisiken','Space situational awareness, multisensor fusion and proximity risk'),
-    publication: { directory: '02-Space-Situational-Awareness', pdfFilename: 'Paper_02_Space_Situational_Awareness.pdf' }},
-  {n:'03',title:'Resilient Architectures for LEO Mega-Constellations',code:'IRA-LEO',desc:T('Temporale Netzwerke, fehlertolerantes Routing und Dienstresilienz.','Temporal networks, fault-tolerant routing and service resilience.'),focus:T('Dynamische Netztopologien und cybersicherheitsbewusste Konnektivität','Dynamic network topologies and cybersecurity-aware connectivity'),
-    publication: { directory: '03-Space-Network-Resilience', pdfFilename: 'Paper_03_Space_Network_Resilience.pdf' }},
+  {n:'01',title:'AI-Driven Multimodal Anomaly Detection for Space Systems',code:'MSC-ADF',desc:T('Unsicherheitsbewusste Sensorfusion, Anomalieerkennung und Ursachendifferenzierung.','Uncertainty-aware multimodal fusion, anomaly detection and cause differentiation.'),focus:T('Satellitentelemetrie, Orbitdynamik und RF-Sicherheit','Satellite telemetry, orbital dynamics and radio-frequency security')},
+  {n:'02',title:'AI-Enabled Space Situational Awareness',code:'UP-SAF',desc:T('Orbitvorhersage, heterogene Sensorik und Bewertung von Annäherungsrisiken.','Orbital prediction, heterogeneous sensing and proximity-risk assessment.'),focus:T('Weltraumlage, multisensorische Fusion und Annäherungsrisiken','Space situational awareness, multisensor fusion and proximity risk')},
+  {n:'03',title:'Resilient Architectures for LEO Mega-Constellations',code:'IRA-LEO',desc:T('Temporale Netzwerke, fehlertolerantes Routing und Dienstresilienz.','Temporal networks, fault-tolerant routing and service resilience.'),focus:T('Dynamische Netztopologien und cybersicherheitsbewusste Konnektivität','Dynamic network topologies and cybersecurity-aware connectivity')},
 ];
 
 /** @type {import('./portfolio-documents').TrainingRecord[]} */
@@ -137,7 +134,7 @@ export const training = [
     },
     document: {
       type: 'progress-report',
-      path: '/assets/certifications/HTB Academy Student Transcript - Kuldeep.pdf',
+      id: 'htb-cpts',
       date: T('23.06.2026', '23 Jun 2026'),
     },
   },
@@ -198,9 +195,9 @@ for (const degree of education) {
 }
 
 export const events = [
-  {name:'CYSAT',city:T('Paris, Frankreich','Paris, France'),date:'05/2026',url:'https://cysat.eu/cysat-paris',attendance:'onsite'},
-  {name:'AFCEA',city:T('Bonn, Deutschland','Bonn, Germany'),date:'05/2026',url:'https://www.afcea.de',attendance:'onsite'},
-  {name:'Security Meetup',city:T('Bonn, Deutschland','Bonn, Germany'),date:'05/2026',url:'https://www.securitymeetup.de/',attendance:'onsite'},
-  {name:'European Defense Tech Hub',city:T('Berlin, Deutschland','Berlin, Germany'),date:'08/2026',url:'https://eurodefense.tech/',attendance:'onsite'},
-  {name:'Berlin Security Conference',city:T('Berlin, Deutschland','Berlin, Germany'),date:'11/2026',url:'https://www.euro-defence.eu/',attendance:'onsite'},
+  {id:'cysat',name:'CYSAT',city:T('Paris, Frankreich','Paris, France'),date:'05/2026',url:'https://cysat.eu/cysat-paris',attendance:'onsite'},
+  {id:'afcea',name:'AFCEA',city:T('Bonn, Deutschland','Bonn, Germany'),date:'05/2026',url:'https://www.afcea.de',attendance:'onsite'},
+  {id:'security-meetup',name:'Security Meetup',city:T('Bonn, Deutschland','Bonn, Germany'),date:'05/2026',url:'https://www.securitymeetup.de/',attendance:'onsite'},
+  {id:'defense-tech',name:'European Defense Tech Hub',city:T('Berlin, Deutschland','Berlin, Germany'),date:'08/2026',url:'https://eurodefense.tech/',attendance:'onsite'},
+  {id:'berlin-security',name:'Berlin Security Conference',city:T('Berlin, Deutschland','Berlin, Germany'),date:'11/2026',url:'https://www.euro-defence.eu/',attendance:'onsite'},
 ];
