@@ -22,6 +22,6 @@ export function globe(tx) {
         </g>
       </svg>
     </orbit-scene>
-    <div class="visualbottom"><span class="orbit-credit">NASA Earth Observatory</span><span aria-hidden="true">●</span></div>
+    <div class="visualbottom"><span aria-hidden="true">●</span></div>
   </div>`;
 }

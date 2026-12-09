@@ -8,13 +8,18 @@ The local site is runnable. Changes to approved facts, presentation, or media st
 | --- | --- | --- |
 | Palette, mode, language, initial galaxy state and persistence | `src/config/appearance.json` | Fresh-load defaults and preference persistence. The four approved palette IDs and swatches are defined in `src/config/appearance.ts`. |
 | Galaxy tuning | `src/config/galaxy.json` | Star density and caps, shooting-star delay range, and light/dark opacities. |
-| Structured portfolio records | `src/data/portfolio.js` | Approved links, language levels and course enrolment, certifications and training, expertise, experience records, project cards, research and events. Keep project IDs and order stable. |
+| Structured portfolio records | `src/data/portfolio.js` | Approved links, language levels and course enrolment, expertise, experience records, project cards, research and event cards. Keep project IDs and order stable. |
 | Academic records | `src/data/education-overviews.ts` | Degree cards, degree overviews, academic grades and credits, semester coursework and programme links. |
 | Technical project overviews | `src/data/project-overviews.ts` | Bilingual technical narratives, workflow steps, features, skill tags and evidence notes keyed by project ID. |
 | Experience overviews | `src/data/experience-overviews.ts` | Bilingual professional overviews, contributions, skills, achievements and project references. Each overview is attached to its timeline entry in `src/data/portfolio.js`. |
+| Certifications and training | `src/data/certifications.ts` | Course and credential records, categories, CPTS progress and evidence references. |
+| Achievements | `src/data/achievements.ts` | Bilingual distinctions, grades, categories and optional evidence references. |
+| Blog | `src/data/blog.ts` | Bilingual article records and draft or published status. |
+| Filter categories | `src/data/categories.ts` | Category IDs and labels for Projects, Research, Certifications, Events, Achievements and Blog. |
+| Original evidence images | `src/data/evidence-images.ts` and `public/assets/{certifications,achievements}/` | Approved local originals, intrinsic dimensions, bilingual descriptions and optional GitHub links. |
 | Event overviews | `src/data/event-overviews.ts` | Edition details, programme links, themes and professional relevance, keyed by event ID. |
 | Research library | `src/data/research-library.ts` | Bilingual document overviews, classifications, attribution, category filters and related project or experience IDs. |
-| Original PDFs | `src/data/pdf-publication.ts` and `public/assets/{research,certifications}/` | Document publication status, exact GitHub sources and verified original bytes. |
+| Original PDFs | `src/data/pdf-publication.ts` and `public/assets/{research,certifications,achievements}/` | Document publication status, exact GitHub sources and verified original bytes. |
 | Navigation labels and order | `src/config/navigation.ts` | Stable IDs, English and German labels, section order and header inclusion. The sidebar, compact menu and Up Next use the same registry. |
 | Bilingual interface and section copy | `src/views/sections.js`, `src/views/portfolio.js`, `src/views/education.js`, and the Astro shell components | Shared sections and dialogs. Check both locales after an edit. |
 | Portraits | `public/assets/profile/` | The approved small header and larger introductory images extracted from Version 10. |
@@ -25,7 +30,7 @@ Use the [local commands](README.md#run-locally) to preview and verify changes.
 
 ### Maintain the hero Earth animation
 
-The globe uses NASA Earth Observatory’s *Blue Marble: Next Generation with Topography and Bathymetry*, July 2004, produced by Reto Stöckli at NASA Goddard Space Flight Center. The local WebP is a resized copy of the global 5400 × 2700 JPEG. The static poster is rendered from the same texture and the portfolio’s generic spacecraft. Keep the **NASA Earth Observatory** credit in the panel. NASA allows reuse of this imagery with credit. [Source imagery](https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/base-topography-bathymetry/#july) · [Data credits](https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/#credits) · [NASA imagery reuse policy](https://science.nasa.gov/earth/faq/)
+The globe uses NASA Earth Observatory’s *Blue Marble: Next Generation with Topography and Bathymetry*, July 2004, produced by Reto Stöckli at NASA Goddard Space Flight Center. The local WebP is a resized copy of the global 5400 × 2700 JPEG. The static poster is rendered from the same texture and the portfolio’s generic spacecraft. Keep the **NASA Earth Observatory** credit in the footer’s **Image Credits** dialog. NASA allows reuse of this imagery with credit. [Source imagery](https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/base-topography-bathymetry/#july) · [Data credits](https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/#credits) · [NASA imagery reuse policy](https://science.nasa.gov/earth/faq/)
 
 The local assets are in `public/assets/globe/`. Rotation, orbit duration and path geometry are set in `src/scripts/orbit-scene.ts`. If imagery or geometry changes, regenerate the static poster from the reduced-motion Canvas frame at a 500 × 450 aspect ratio. Keep the equirectangular texture in a 2:1 aspect ratio and export both WebP files without embedded metadata. Check the panel in both languages and theme modes before publishing.
 
@@ -51,7 +56,7 @@ For one repository under the existing GitHub account, set `repo: 'repository-nam
 1. In `src/data/education-overviews.ts`, find `education` entries `master` and `bachelor`. Update `degree`, `cardTitle`, `date`, `institution`, `institute`, `location` and `summary` there. The master’s record also has `mode` and `intake`. Use `academicGrades` for shared grade values, `masterCredits` for the overall ECTS total and `bachelorCgpa` for the original Indian CGPA. Edit degree-specific distinctions in the relevant `achievements` or named constants.
 2. Edit the consecutive `semesters` records. A semester's `modules` array uses `T(german, english)` for each historical course. Supply `credits` only for documented semester totals. The build compares their sum with the degree's `credits`. Add an existing `projectId` for a related project. For a practical semester, use `placement` with `experienceId`, bilingual `title` and `description`, and an optional `projectId` or `location`. Placement grades and the thesis title come from the corresponding experience and shared grade records.
 3. Set `programmeUrl` to the approved HTTPS programme page, including its full query string where required. The same link appears in the card and dialog.
-4. In `src/data/portfolio.js`, update `profile.languages[].level` for verified proficiency and `enrolment` via `T(german, english)` for current coursework. The German entry displays both fields. The Goethe credential has its own record in `training`.
+4. In `src/data/portfolio.js`, update `profile.languages[].level` for verified proficiency and `enrolment` via `T(german, english)` for current coursework. The German entry displays both fields. The Goethe credential has its own record in `src/data/certifications.ts`.
 
 ### Maintain structured project descriptions
 
@@ -102,9 +107,11 @@ For one repository under the existing GitHub account, set `repo: 'repository-nam
 4. Open the sharing link in a private browser window while signed out of Google and try playback. Run `npm run dev` and open `http://127.0.0.1:4321/#projects` in that window. **Watch Video** opens and loads the player immediately. Use the player's controls to start playback. Check the embed separately from the sharing link because Drive or browser restrictions can affect embedding. The portfolio footer's **Video privacy** notice explains the third-party connection.
 5. Run `npm run check` and `npm run build`. Once the footage and access are approved, manually commit and push to `main`, then dispatch the existing Pages workflow. [Manual publication instructions](docs/FINAL_SECURITY_REPORT.md#manual-publication)
 
-### Maintain event overviews
+### Add an event or edit its overview
 
-Find the event by its stable `id` in `src/data/portfolio.js`. Keep the card date, location and attendance type accurate. In `src/data/event-overviews.ts`, use the same ID for its edition, bilingual period, organiser, programme link, overview, themes and professional relevance. Confirm the edition against the organiser's dated programme or archive and record the evidence privately. If the edition or agenda is uncertain, limit the overview to confirmed facts and the event's general format.
+1. Add a record to `events` in `src/data/portfolio.js` with a stable `id`, `name`, bilingual `city`, confirmed attendance `date`, official HTTPS `url`, `attendance` and a list of `categories` from `filterGroups.events` in `src/data/categories.ts`.
+2. Add the same ID to `eventOverviews` in `src/data/event-overviews.ts` with a bilingual `period`, `organiser`, `programme` URL, `overview` paragraphs, `themes` and `relevance`. Optional fields include `edition`, `venue`, `type`, `conferencePeriod` and a custom `resourceLabel`.
+3. Verify dates and locations against the organiser’s archive. Use the actual attendance period for the card or leave `date` unset to use the bilingual `period` from the overview. Describe separately any wider conference dates and the owner’s attendance.
 
 ### Maintain the Research Library
 
@@ -125,26 +132,40 @@ The review server verifies cached originals in `.local/research-document-review/
 | `'local-only'` | Owner review. Set `cacheFile` to the verified original's filename in the ignored review directory. |
 | `'awaiting-owner-confirmation'` | Owner review while privacy or redistribution remains under review. Set `cacheFile` as above and keep the findings in the private evidence register. |
 
-After clearing a document for publication, set its `publication` field to `'public'` and copy the verified original to `public` at its registered `path`. The build verifies public files against their registered checksums and rejects unapproved PDFs in the research and certifications folders. The viewer controls and card actions follow the registry automatically.
+After clearing a document for publication, set its `publication` field to `'public'` and copy the verified original to `public` at its registered `path`. The build verifies public files against their registered checksums and rejects unapproved PDFs in the research, certifications and achievements folders. The viewer controls and card actions follow the registry automatically.
 
 ### Add or replace an original PDF
 
 1. Use the exact file from the authorised GitHub repository. Record the repository, full commit SHA and case-sensitive path. Use GitHub's download action at that revision to obtain the actual PDF and check its `%PDF-` header. Keep the downloaded original in an ignored review directory. An existing local original can be reused when its size and `git hash-object -- path/to/file.pdf` match the source blob.
 2. Review the visible pages, extracted text, metadata and embedded objects without changing the file. Check for active credentials, confidential information about others, and permission to redistribute figures, screenshots and collaborative material. Record findings by category in the private review notes. The owner decides whether to include their own personal information. Keep a document with unresolved third-party concerns in the ignored review directory. [Privacy policy](docs/PRIVACY_POLICY.md)
-3. Add or update the `documents` entry in `src/data/pdf-publication.ts` under the existing research or training ID. Set `path`, `pages`, `revision` and `sha256` for the verified original. Use the status table above to decide where to store the PDF and how to set `publication`. Compare the checksum and byte size with the source after copying. Remove an obsolete portfolio copy once the replacement has been verified.
+3. Add or update the `documents` entry in `src/data/pdf-publication.ts` under the matching research, training or achievement evidence ID. Set `path`, `pages`, `revision` and `sha256` for the verified original. Use the status table above to decide where to store the PDF and how to set `publication`. Compare the checksum and byte size with the source after copying. Remove an obsolete portfolio copy once the replacement has been verified.
 4. Set `source` to the exact GitHub PDF page, with capitalisation and underscores preserved and spaces and apostrophes URL-encoded. The research card and overview link to it in the modes where the PDF is available. The shared viewer supports reading, page navigation, zoom, fullscreen and an **Open on GitHub** link when a source is configured. Keep a branch link only while it points to the reviewed version, or pin the link to the reviewed commit.
 5. Run `npm run check`, `npm run build` and `npm audit`. Start `npm run preview -- --port 4322`, then run `PORTFOLIO_SKIP_VISUAL=1 npm test` in a second terminal. To include owner review in the tests, also start `npm run review:pdfs` and run `PORTFOLIO_OWNER_REVIEW_URL=http://127.0.0.1:4323/ PORTFOLIO_SKIP_VISUAL=1 npm test`. Verify navigation, zoom, fullscreen, focus and both interface languages. Compare the checksum of the PDF served to the viewer with the registered original. [Manual publication instructions](docs/FINAL_SECURITY_REPORT.md#manual-publication)
 
+The Amity Product Development certificate has an owner-approved public copy with both signature marks removed. Leave the signed original in the ignored evidence archive. The public registry entry hashes the redacted copy, and its course record sets `document.signaturesRedacted: true`. Keep the original GitHub link out of that public entry. For any future authorised derivative, record original and public-copy checksums separately and verify the intended edits before publishing.
+
 ### Update CPTS training progress or replace the report
 
-- Find **Hack The Box — CPTS** in the `training` array in `src/data/portfolio.js`. Set `progress.percentage` to the verified overall learning-path percentage from 0 to 100 and `progress.updated` to `T(germanDate, englishDate)` for that measurement. Keep the recorded value and date when a new report shows individual module percentages only.
+- Find **Hack The Box — CPTS** in the `training` array in `src/data/certifications.ts`. Set `progress.percentage` to the verified overall learning-path percentage from 0 to 100 and `progress.updated` to `T(germanDate, englishDate)` for that measurement. Keep the recorded value and date when a new report shows individual module percentages only.
 - The CPTS button opens the original `public/assets/certifications/HTB Academy Student Transcript - Kuldeep.pdf` in the shared viewer. For a replacement, verify the unmodified GitHub original using the checklist above and update the `htb-cpts` registry entry. Keep `document.id: 'htb-cpts'` and `document.type: 'progress-report'`. Set `document.date` to the verified report date when available.
 
-### Add a certification or link an approved certificate PDF
+### Add a certification or training record
 
-- Append an entry to `training` in `src/data/portfolio.js` with `title`, bilingual `description` via `T(german, english)` including the issuer, and `status: 'certified'` for an earned credential. The other statuses are `'completed'` for completed courses and `'in-progress'` for ongoing training. Add `date: T(germanDate, englishDate)` only when the examination or award date is verified. Update the training inventory expectations in `tests/portfolio.test.mjs`.
-- A credential can be listed without a PDF. Follow the original-PDF checklist for a certificate, including a read-only review of certificate identifiers and signatures. Register the verified original under a unique ID and add, for example, `document: { type: 'certificate', id: 'approved-certificate' }`. This shows **View Certificate** in English and **Zertifikat ansehen** in German.
-- To remove an optional link, delete the record's `document` field. Remove the public file if no other entry references it. Rebuild and confirm that the removed file is absent from `dist/`.
+1. Add a record to `training` in `src/data/certifications.ts` with a stable `id`, `title`, `issuer`, bilingual `description` and `overview`. Set `status` to `'certified'` for an earned certification, `'completed'` for a completed course and `'in-progress'` for continuing training. Add verified `date`, `duration`, `evidenceType`, `instructor` and `skills` where available. In this file, `t(english, german)` creates bilingual values.
+2. Assign one or more category IDs from `filterGroups.training` in `src/data/categories.ts`. The **All** filter lists every record automatically.
+3. For an approved PDF, follow the original-PDF checklist above. Register it in `src/data/pdf-publication.ts`, copy it under `public/assets/certifications/` and set `document: { type: 'certificate', id: 'your-registry-id' }`. Use the publication controls for any unresolved third-party concerns. A restricted PDF’s view and source actions are absent from production.
+4. For an approved JPG, JPEG, PNG or WebP, follow the evidence-image checklist and set `imageId` to the registered ID. A listing can also have a course overview without a supporting document.
+
+### Add an achievement or evidence image
+
+1. Add a record to `achievements` in `src/data/achievements.ts` with `id`, bilingual `title`, `context`, `description`, `overview` and IDs from `filterGroups.achievements`. Optional `facts` contain bilingual label and value pairs. Reuse an existing academic grade or distinction where available.
+2. For PDF evidence, use the same PDF checklist and registry. Place the cleared original under `public/assets/achievements/` and set `pdfId` to its registry ID. For image evidence, set `imageId` to a matching entry in `src/data/evidence-images.ts`.
+3. For certificate and achievement images, verify the authorised GitHub original in read-only mode, including visible content and metadata. Record the source commit, source path, byte size and SHA-256. Copy the original bytes to `public/assets/certifications/` or `public/assets/achievements/` and compare the checksum of the local file and the built asset. Keep the source cache and inspection notes outside `public/`.
+4. Register the image in `src/data/evidence-images.ts` with an approved local `path`, true pixel `width` and `height`, bilingual `alt` and an optional GitHub blob `source`. Verify fit, zoom, fullscreen, focus return and loading on demand in the production preview.
+
+### Add a future blog article
+
+Add an entry to `articles` in `src/data/blog.ts` with a unique `id`, bilingual `title`, `summary` and `content` paragraphs, an ISO `date`, a positive `readingMinutes`, `tags` and IDs from `filterGroups.blog`. Optional fields are bilingual `references` with HTTPS destinations, existing `relatedProjects` and `relatedResearch` IDs, and a `thumbnail` under `/assets/blog/` with bilingual `alt`. Set `status: 'draft'` during review and `status: 'published'` after owner approval. The page renders only published records, and article prose is treated as plain text.
 
 ### Change appearance defaults
 
@@ -184,5 +205,7 @@ Invalid values fail the build with the setting name. Test approved changes with 
 ## Verify and publish updates
 
 The owner interrupted the Phase 6 content migration. The current files above provide the data used by the build. When updating a professional fact, check the related summary and detail copy in both languages and review any changed links or media metadata. Run the local checks and review the generated files before publication.
+
+Run `npm run check`, `npm run build` and `npm audit`. Start `npm run preview -- --port 4322` and open [the production preview](http://127.0.0.1:4322/). Run `PORTFOLIO_SKIP_VISUAL=1 npm test` in another terminal. Verify the approved asset inventory under `dist/assets/` and compare SHA-256 values with the source record.
 
 The existing `KSR2001/ksr2001.github.io` repository serves `https://ksr2001.github.io` through GitHub Pages. Only the owner may stage, commit, push or dispatch the Pages workflow. The workflow runs on manual request from `main`. For the first release, review the entire repository and its history for public exposure before changing visibility. [Release checklist](docs/RELEASE_CHECKLIST.md) · [Manual publication instructions](docs/FINAL_SECURITY_REPORT.md#manual-publication)

@@ -16,8 +16,9 @@ const definitions = [
   { id: 'research', order: 5, label: { en: 'Research', de: 'Forschung' }, showInHeader: true },
   { id: 'training', order: 6, label: { en: 'Certifications', de: 'Zertifikate' }, showInHeader: true },
   { id: 'events', order: 7, label: { en: 'Events', de: 'Events' }, showInHeader: true },
-  { id: 'blog', order: 8, label: { en: 'Blog', de: 'Blog' }, showInHeader: true },
-  { id: 'contact', order: 9, label: { en: 'Connect', de: 'Kontakt' }, showInHeader: true },
+  { id: 'achievements', order: 8, label: { en: 'Achievements', de: 'Erfolge' }, showInHeader: true },
+  { id: 'blog', order: 9, label: { en: 'Blog', de: 'Blog' }, showInHeader: true },
+  { id: 'contact', order: 10, label: { en: 'Connect', de: 'Kontakt' }, showInHeader: true },
 ] as const satisfies readonly SectionDefinition[];
 
 export type SectionId = typeof definitions[number]['id'];

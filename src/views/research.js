@@ -1,4 +1,4 @@
-import { cats, jobs, papers, projects } from '../data/portfolio.js';
+import { jobs, papers, projects } from '../data/portfolio.js';
 import { visiblePdf } from '../data/visible-pdf-documents';
 import { academicResearch, independentOverviews } from '../data/research-library';
 
@@ -91,17 +91,6 @@ export function createResearchView({ tr, tx, esc, link, tags }) {
     }).join('');
   }
 
-  function researchFilters(active) {
-    const choices = [
-      ['all', tx('Alle', 'All')],
-      ...cats.map((category) => [category.id, tr(category.title)]),
-      ['published', tx('Veröffentlichte Fachartikel', 'Published Papers')],
-    ];
-    return `<div class="filters" role="group" aria-label="${tx('Forschungsarbeiten filtern', 'Filter research documents')}">
-      ${choices.map(([id, label]) => `<button type="button" class="filter" data-research-filter="${esc(id)}" aria-pressed="${active === id}">${esc(label)}</button>`).join('')}
-    </div>`;
-  }
-
   function relatedResearch(key, id) {
     const related = records.filter((record) => record[key]?.includes(id));
     if (!related.length) return '';
@@ -168,7 +157,7 @@ export function createResearchView({ tr, tx, esc, link, tags }) {
     </div>`;
   }
 
-  return { researchCards, researchFilters, researchDetail, relatedResearch };
+  return { researchCards, researchDetail, relatedResearch };
 }
 
 export function researchTitle(id) {

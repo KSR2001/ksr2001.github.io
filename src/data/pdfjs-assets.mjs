@@ -24,7 +24,7 @@ async function verifiedPdf(url, { path, sha256 }) {
 
 async function validatePublishedPdfs(publicDir) {
   const allowed = new Set(publicPdfs.map(({ path }) => path));
-  for (const folder of ['research', 'certifications']) {
+  for (const folder of ['research', 'certifications', 'achievements']) {
     const root = new URL(`./assets/${folder}/`, publicDir);
     const entries = await readdir(root, { withFileTypes: true, recursive: true }).catch((error) => {
       if (error.code === 'ENOENT') return [];

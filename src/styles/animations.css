@@ -30,11 +30,6 @@ orbit-scene[data-ready] .orbit-canvas {
   visibility: visible;
 }
 
-.orbit-credit {
-  margin-inline-end: auto;
-  letter-spacing: 0;
-}
-
 .reveal {
   animation: appear var(--reveal-duration) both;
 }
