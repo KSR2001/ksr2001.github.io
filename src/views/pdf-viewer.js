@@ -1,4 +1,4 @@
-export function renderPdfViewer({ tr, tx, esc, link }, title, pdf, back) {
+export function renderPdfViewer({ tr, tx, esc, link }, title, pdf, backLabel, note = '') {
   const toolbarButton = (action, label, content = label, extra = '') =>
     `<button class="btn" type="button" data-pdf-action="${action}" aria-label="${esc(label)}"${extra}>${esc(content)}</button>`;
   const page = tx('Seite', 'Page');
@@ -10,11 +10,12 @@ export function renderPdfViewer({ tr, tx, esc, link }, title, pdf, back) {
     ? loadError + ' ' + tx('Öffnen Sie das Original auf GitHub.', 'Open the original on GitHub.')
     : loadError;
   const sourceLink = pdf.source ? link(pdf.source, tx('Auf GitHub öffnen', 'Open on GitHub')) : '';
-  const backButton = back
-    ? `<button type="button" class="textbtn" data-pdf-return>${tx('Zurück zum Forschungsüberblick', 'Back to Research Overview')}</button>`
+  const backButton = backLabel
+    ? `<button type="button" class="textbtn" data-pdf-return>${esc(backLabel)}</button>`
     : '';
   return `<div class="pdf-viewer">
     <h2 id="detail-title">${esc(tr(title))}</h2>
+    ${note ? `<p class="pdf-note">${esc(note)}</p>` : ''}
     <div class="pdf-toolbar">
       <fieldset class="pdf-controls" disabled aria-label="${tx('PDF-Steuerung', 'PDF controls')}">
         ${toolbarButton('prev', tx('Vorherige Seite', 'Previous page'), '←')}

@@ -1,4 +1,4 @@
-import { isDocumentPdfPath, isGitHubPdfSource, researchPublicationUrls } from './portfolio-documents.ts';
+import { academicSource, certificationSource, isDocumentPdfPath, isGitHubPdfSource, researchPublicationUrls } from './portfolio-documents.ts';
 import type { PdfDocument, ResearchPublication } from './portfolio-documents.ts';
 
 type Publication = 'public' | 'local-only' | 'awaiting-owner-confirmation';
@@ -13,7 +13,7 @@ type OriginalPdf = PdfDocument & {
 
 const aerospaceRevision = 'e7f25a48a2af13d92201ab31151ea0b80479c586';
 const academicRevision = 'e9606994be850b333674e8693de0356543112493';
-const academicRepository = 'https://github.com/KSR2001/M.Sc_and_Bachelor-s_Research_Reports';
+const certificationRevision = 'f415e5423c63000a0a18715451d06cb12e7bbba4';
 const masters = 'M.Sc_Muenster_Reports';
 const bachelors = "Bachelor's_Reports";
 
@@ -24,11 +24,6 @@ function manuscript(id: string, publication: ResearchPublication, pages: number,
     publication: 'public', path: '/assets/research/aerospace-' + id + '.pdf',
     revision: aerospaceRevision, source: urls.pdf, pages, sha256,
   };
-}
-
-function academicSource(directory: string, filename: string) {
-  const segment = (part: string) => encodeURIComponent(part).replaceAll("'", '%27');
-  return `${academicRepository}/blob/main/${segment(directory)}/${segment(filename)}`;
 }
 
 // Keep the cached originals under .local/research-document-review/. Only
@@ -105,10 +100,28 @@ const documents: Record<string, OriginalPdf> = {
     sha256: '54cba26a6790744eabe3e4adef721559bd2945b7cfccc5ef1ba45b813f8d8ddf',
     source: academicSource(bachelors, 'kuldeep_Internship_SEO CONTENT WRITING.pdf'),
   },
+  'cisco-cyber': {
+    publication: 'public', path: '/assets/certifications/cisco-introduction-to-cybersecurity.pdf',
+    pages: 1, revision: certificationRevision,
+    sha256: '5525a73e3d19bda2a677be79abbc1d108f24beeb85d23fd98e840f5656277c4c',
+    source: certificationSource('INTRO TO CYBER SECURITY - certi.pdf'),
+  },
+  'cisco-iot': {
+    publication: 'public', path: '/assets/certifications/cisco-introduction-to-iot.pdf',
+    pages: 1, revision: certificationRevision,
+    sha256: '36e9c0b7db6966abdda02b419e600a0099c90ed22b4d4d2690ac47a4262ff34a',
+    source: certificationSource('Intro to iot - certi.pdf'),
+  },
+  'product-development': {
+    // This public copy was authorised with the two signatures removed.
+    publication: 'public',
+    path: '/assets/certifications/amity-product-development.pdf', pages: 1, revision: certificationRevision,
+    sha256: '42fdd1c8e5bf498b7441adbaa6a4d09cdb7a80b97971759f6c9d2cc09ab68677',
+  },
   'htb-cpts': {
     publication: 'public', path: '/assets/certifications/HTB Academy Student Transcript - Kuldeep.pdf',
     pages: 3, revision: academicRevision, sha256: 'beb6c3ad5c3a06c464863fdebafe9882fe7e556271ce2e9d4d64e7a49b8b19e9',
-    source: academicSource('Other_Certifications', 'HTB Academy Student Transcript - Kuldeep.pdf'),
+    source: certificationSource('HTB Academy Student Transcript - Kuldeep.pdf'),
   },
 };
 

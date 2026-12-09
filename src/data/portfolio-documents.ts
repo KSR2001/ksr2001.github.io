@@ -6,15 +6,25 @@ export type TrainingDocument = {
   type: 'progress-report' | 'certificate';
   id: string;
   date?: BilingualText;
+  signaturesRedacted?: boolean;
 };
 
 export type TrainingRecord = {
+  id: string;
+  categories: readonly string[];
   title: string | BilingualText;
   status: 'in-progress' | 'completed' | 'certified';
   description: string | BilingualText;
   date?: BilingualText;
   progress?: { label: string; percentage: number; updated: BilingualText; note: BilingualText };
   document?: TrainingDocument;
+  imageId?: string;
+  issuer: string;
+  evidenceType?: BilingualText;
+  instructor?: string;
+  duration?: BilingualText;
+  overview?: BilingualText;
+  skills?: readonly (string | BilingualText)[];
 };
 
 const researchRepository = 'https://github.com/KSR2001/Aerospace-Cybersecurity-and-Resilience';
@@ -39,10 +49,10 @@ export function isCertificationPdfPath(path: unknown): path is string {
 
 export function isDocumentPdfPath(path: unknown): path is string {
   return isCertificationPdfPath(path) ||
-    (typeof path === 'string' && /^\/assets\/research\/[a-z0-9][a-z0-9_-]*\.pdf$/.test(path));
+    (typeof path === 'string' && /^\/assets\/(research|achievements)\/[a-z0-9][a-z0-9_-]*\.pdf$/.test(path));
 }
 
-export function isGitHubPdfSource(value: string) {
+export function isGitHubDocumentSource(value: string, format: RegExp) {
   const url = URL.parse(value);
   if (!url || url.origin !== 'https://github.com' || url.username || url.password || url.search || url.hash) return false;
   const parts = url.pathname.split('/').slice(1);
@@ -54,10 +64,23 @@ export function isGitHubPdfSource(value: string) {
       } catch {
         return false;
       }
-    }) && parts.at(-1)?.endsWith('.pdf') === true;
+    }) && format.test(parts.at(-1) ?? '');
 }
 
 export type PdfDocument = {
   path: string;
   source?: string;
 };
+
+export function isGitHubPdfSource(value: string) {
+  return isGitHubDocumentSource(value, /\.pdf$/);
+}
+
+const academicRepository = 'https://github.com/KSR2001/M.Sc_and_Bachelor-s_Research_Reports';
+
+export function academicSource(directory: string, filename: string) {
+  const segment = (part: string) => encodeURIComponent(part).replaceAll("'", '%27');
+  return `${academicRepository}/blob/main/${segment(directory)}/${segment(filename)}`;
+}
+
+export const certificationSource = (filename: string) => academicSource('Other_Certifications', filename);

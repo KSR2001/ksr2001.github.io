@@ -25,7 +25,7 @@ const referenceUrl = 'http://127.0.0.1/version-10-reference.html';
 const referenceFile = new URL('../../portfolio_reference/portfolio-v10.html', import.meta.url);
 const artifacts = resolve(process.env.PORTFOLIO_VISUAL_ARTIFACTS ?? 'test-results/phase-05');
 const viewports = [[1920, 1080], [1440, 900], [1280, 800], [1024, 768], [768, 1024], [390, 844]];
-const anchors = ['home', 'expertise', 'experience', 'education', 'projects', 'research', 'training', 'events', 'blog', 'contact'];
+const anchors = ['home', 'expertise', 'experience', 'education', 'projects', 'research', 'training', 'events', 'achievements', 'blog', 'contact'];
 const projectIds = ['bhs', 'satellite', 'iot', 'sensebox-interpolation', 'tinysat', 'street', 'zebra', 'dashboard', 'school', 'breeze', 'spockly', 'racing'];
 const bsiRepositories = [
   'https://github.com/KSR2001/BSI_BHS_Thesis_Aviation',
@@ -246,7 +246,7 @@ test('direct fragments, refresh, unsafe input as inert text, and native links wi
   await page.goto(new URL('#%3Csvg%20onload%3D%22%22%3E%ZZ', preview).href);
   await expectSection(page, 'home');
   assert.equal(await page.locator('svg[onload]').count(), 0);
-  assert.equal(await page.locator('main > [id]').count(), 10);
+  assert.equal(await page.locator('main > [id]').count(), anchors.length);
   assert.deepEqual(outsideRequests, []);
   assert.deepEqual(errors, []);
 
@@ -374,7 +374,7 @@ test('keyboard disclosures, viewport transitions, and pinned navigation through 
   assert.equal(await page.locator('.project').count(), 6);
   await expectProgress(page);
   assert.deepEqual(await page.evaluate(() => window.navigationTestState.counts), initialListeners);
-  assert.equal(await page.evaluate(() => window.navigationTestState.observed.size), 10);
+  assert.equal(await page.evaluate(() => window.navigationTestState.observed.size), anchors.length);
   assert.deepEqual(outsideRequests, []);
   assert.deepEqual(errors, []);
 });
@@ -519,10 +519,10 @@ test('content inventory, desktop navigation, project filters and detail dialogs'
   assert.match(await page.locator('#education').textContent(), /8\.97\/10.*1,6/s);
   assert.deepEqual(await page.locator('.langrow').allTextContents(), ['GermanB1', 'EnglishC1', 'HindiNative']);
   assert.equal(await page.locator('#research [data-paper]').count(), 14);
-  assert.equal(await page.locator('#training article').count(), 3);
+  assert.equal(await page.locator('#training article').count(), 7);
   assert.equal(await page.locator('#training [role=progressbar]').getAttribute('aria-valuenow'), '40');
-  assert.deepEqual(await page.locator('.attendance').allTextContents(), Array(5).fill('On-Site'));
-  assert.match(await page.locator('#blog .empty').textContent(), /No articles published yet/);
+  assert.deepEqual(await page.locator('.attendance').allTextContents(), Array(6).fill('On-Site'));
+  assert.match(await page.locator('#blog .empty').textContent(), /No articles published in this category yet/);
   assert.match(await page.locator('#contact').textContent(), /Münster, Germany/);
   assert.match(await page.locator('#contact .linkedin').getAttribute('href'), /^https:\/\/www\.linkedin\.com\/in\//);
   assert.equal(await page.locator('.project a[href^="https://github.com/"]').count(), 13);
@@ -863,7 +863,7 @@ async function expectPdfToolbar(dialog, source, back = false) {
   assert.equal(await toolbar.evaluate((element) => element.scrollWidth <= element.clientWidth + 1), true);
 }
 
-test('owner review opens all fifteen original PDFs in the portfolio', async (t) => {
+test('owner review opens registered PDFs in the portfolio', async (t) => {
   if (!ownerPreview) {
     t.skip('Start npm run review:pdfs and set PORTFOLIO_OWNER_REVIEW_URL to test the private preview.');
     return;
@@ -891,7 +891,7 @@ test('owner review opens all fifteen original PDFs in the portfolio', async (t) 
       await page.locator('#language').click();
     }
     for (const [id, pdf] of pdfPublicationEntries(true)) {
-      if (id === 'htb-cpts') continue;
+      if (!pdf.path.startsWith('/assets/research/')) continue;
       const card = cards.filter({ has: page.locator(`[data-paper="${id}"]`) });
       assert.equal(await card.getByRole('button', { name: label }).getAttribute('data-pdf'), id);
       assert.equal(await card.getByRole('link', { name: 'GitHub ↗' }).getAttribute('href'), pdf.source);
@@ -922,7 +922,7 @@ test('owner review opens all fifteen original PDFs in the portfolio', async (t) 
     }
     assert.equal(await dialog.locator('[data-pdf-total]').textContent(), String(pdf.pages));
     assert.deepEqual([...new Set(requests.slice(offset))], [encodeURI(pdf.path)]);
-    assert.equal(await dialog.getByRole('link', { name: 'Auf GitHub öffnen ↗' }).getAttribute('href'), pdf.source);
+    if (pdf.source) assert.equal(await dialog.getByRole('link', { name: 'Auf GitHub öffnen ↗' }).getAttribute('href'), pdf.source);
     await expectPdfToolbar(dialog, pdf.source, fromOverview);
     assert.equal(createHash('sha256').update(await (await pdfResponse).body()).digest('hex'), pdf.sha256);
     if (id === 'fish') {
@@ -978,6 +978,7 @@ test('bilingual events and research filters preserve inventory, labels and priva
     ['Security Meetup', 'https://www.securitymeetup.de/', 'Bonn'],
     ['European Defense Tech Hub', 'https://eurodefense.tech/', 'Berlin'],
     ['Berlin Security Conference', 'https://www.euro-defence.eu/', 'Berlin'],
+    ['FOSSGIS 2025 — #ifgiHACK25', 'https://www.fossgis-konferenz.de/2025/', 'Münster'],
   ];
   for (const language of ['en', 'de']) {
     const de = language === 'de';
@@ -1033,7 +1034,7 @@ test('bilingual events and research filters preserve inventory, labels and priva
     await page.keyboard.press('Escape');
     await details.waitFor({ state: 'hidden' });
 
-    assert.equal(await eventCards.count(), 5);
+    assert.equal(await eventCards.count(), 6);
     for (const [index, [name, url, city]] of originalEvents.entries()) {
       const card = eventCards.nth(index);
       const eventLabel = de ? 'Veranstaltungsübersicht →' : 'Event Overview →';
@@ -1048,13 +1049,111 @@ test('bilingual events and research filters preserve inventory, labels and priva
       await details.waitFor({ state: 'hidden' });
     }
 
-    assert.equal(await page.locator('#training article').count(), 3);
+    assert.equal(await page.locator('#training article').count(), 7);
     assert.equal(await page.locator('#training [role=progressbar]').getAttribute('aria-valuenow'), '40');
     assert.equal(await page.locator('#training [data-pdf="htb-cpts"]').textContent(), de ? 'Lernfortschritt ansehen →' : 'View Progress Report →');
     assert.match(await page.locator('#training article').first().textContent(), de ? /23\.06\.2026/ : /23 Jun 2026/);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true);
   }
   assert.equal(requested.some((path) => /\.pdf$|pdf-viewer|pdf\.worker|\/assets\/pdfjs\//.test(path)), false);
+  assert.deepEqual(outsideRequests, []);
+  assert.deepEqual(errors, []);
+});
+
+test('independent section filters and original evidence image viewers work in production', async (t) => {
+  const { page, outsideRequests, errors } = await openPage(t, { reducedMotion: 'reduce' });
+  const imagePaths = {
+    'udemy-data-science': ['/assets/certifications/udemy-data-science.jpg', '4cfbd7bd285d5cf4f2d1923ee1146fb19afc312916e4ae51568ffcd64a747c56'],
+    'udemy-mathematics': ['/assets/certifications/udemy-mathematics.jpg', '060f35da22ffdfef96fe1fbaeeb695be82da944ef04d1eb88e527b9bfe0e72bf'],
+    'silver-medal': ['/assets/achievements/silver_medal.jpeg', 'a1cb94a5e473ff19ed54297a21e88f2d710f9d31cfe89872945c18f3f4dae222'],
+  };
+  const requests = [];
+  page.on('request', (request) => requests.push(new URL(request.url()).pathname));
+  await page.goto(preview.href);
+  const filters = (group) => page.locator(`[data-filter-group="${group}"] [data-filter-value]`);
+  const select = (group, value) => filters(group).and(page.locator(`[data-filter-value="${value}"]`)).click();
+  const dialog = page.locator('#detail');
+  const close = async () => {
+    await page.keyboard.press('Escape');
+    await dialog.locator('#detail-title').waitFor({ state: 'detached' });
+  };
+
+  assert.deepEqual(await page.locator('#expertise .icon').allTextContents(), ['⌘', '◎', '✳', '◈', '◇', '⟨/⟩']);
+  assert.equal(await page.locator('#home .visualbottom').getByText('NASA Earth Observatory').count(), 0);
+  await page.getByRole('button', { name: 'Image Credits' }).click();
+  assert.match(await dialog.textContent(), /NASA Earth Observatory.*Reto Stöckli/s);
+  await close();
+
+  for (const [group, count] of [['training', 9], ['events', 8], ['achievements', 6], ['blog', 9]]) {
+    assert.equal(await filters(group).count(), count);
+  }
+  assert.equal(await page.locator('#achievements article').count(), 3);
+  assert.equal(await page.locator('#blog article').count(), 0);
+  assert.equal(await page.locator('img[src*="/assets/logos/"]').count(), 0);
+
+  const active = { projects: 'space', research: 'ai', training: 'twin', events: 'open-source', achievements: 'awards', blog: 'career' };
+  for (const [group, value] of Object.entries(active)) await select(group, value);
+  await page.locator('#language').click();
+  for (const [group, value] of Object.entries(active)) {
+    assert.equal(await filters(group).and(page.locator('[aria-pressed="true"]')).getAttribute('data-filter-value'), value);
+  }
+  assert.equal(await page.locator('#training article').count(), 1);
+  assert.equal(await page.locator('#events article').count(), 1);
+  await page.locator('[data-event="fossgis"]').click();
+  assert.match(await dialog.textContent(), /24\.–25\. März 2025.*26\.–29\. März 2025/s);
+  assert.equal(await dialog.locator('a').last().getAttribute('href'), 'https://fossgis-konferenz.de/2025/socialevents/ifgiHACK.php');
+  await close();
+  assert.equal(await page.locator('#achievements [data-achievement-card]').getAttribute('data-achievement-card'), 'silver-medal');
+  await select('achievements', 'academic');
+  assert.deepEqual(await page.locator('#achievements [data-achievement-card]').evaluateAll((cards) =>
+    cards.map((card) => card.dataset.achievementCard)), ['silver-medal', 'class-x']);
+  await select('achievements', 'scholarships');
+  assert.equal(await page.locator('#achievements article').count(), 1);
+  assert.equal(await page.locator('#achievements [data-image], #achievements [data-pdf]').count(), 0);
+  assert.match(await page.locator('#blog .empty').textContent(), /In dieser Kategorie wurden bisher keine Artikel veröffentlicht/);
+
+  await select('training', 'all');
+  await select('achievements', 'all');
+  assert.equal(await page.locator('[data-training-card="goethe-a1"]').locator('[data-image], [data-pdf], a').count(), 0);
+  const amity = page.locator('[data-training-card="product-development"]');
+  assert.equal(await amity.locator('a').count(), 0);
+  assert.equal(await amity.locator('[data-pdf="product-development"]').count(), 1);
+  assert.match(await amity.textContent(), /17\.–21\. Oktober 2020/);
+  assert.equal(requests.some((path) => Object.values(imagePaths).some(([imagePath]) => path === imagePath)), false);
+  assert.equal(requests.some((path) => /image-viewer.*\.js$/.test(path)), false);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const [id, [path, sha256]] of Object.entries(imagePaths)) {
+    const trigger = page.locator(id === 'silver-medal' ? '[data-achievement="silver-medal"]' : `[data-course="${id}"]`);
+    await trigger.click();
+    const viewImage = dialog.locator(`[data-image="${id}"]`);
+    const response = page.waitForResponse(new URL(path, preview).href);
+    await viewImage.click();
+    const image = dialog.locator('.image-scroll img');
+    await image.waitFor();
+    assert.equal(createHash('sha256').update(await (await response).body()).digest('hex'), sha256);
+    assert.ok(await image.getAttribute('alt'));
+    assert.equal(await dialog.locator('[download]').count(), 0);
+    assert.equal(await dialog.evaluate((modal) => modal.scrollWidth <= modal.clientWidth), true);
+    const zoom = (action) => dialog.locator(`[data-image-action="${action}"]`);
+    const scale = dialog.locator('[data-image-scale]');
+    await zoom('plus').click();
+    assert.equal(await scale.textContent(), '125%');
+    await zoom('minus').click();
+    assert.equal(await scale.textContent(), '100%');
+    await zoom('plus').click();
+    await zoom('reset').click();
+    assert.equal(await scale.textContent(), '100%');
+    await dialog.evaluate((modal) => { modal.requestFullscreen = () => Promise.reject(new Error('Unavailable in test')); });
+    await zoom('expand').click();
+    await page.waitForFunction(() => document.querySelector('#detail').classList.contains('image-expanded'));
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => !document.querySelector('#detail').classList.contains('image-expanded'));
+    await dialog.locator('[data-evidence-return]').click();
+    assert.equal(await viewImage.evaluate((button) => button === document.activeElement), true);
+    await close();
+    assert.equal(await trigger.evaluate((button) => button === document.activeElement), true);
+  }
   assert.deepEqual(outsideRequests, []);
   assert.deepEqual(errors, []);
 });
@@ -1083,8 +1182,15 @@ test('same-origin PDF viewer renders every approved copy with navigation, back a
     assert.deepEqual([...new Set(requests.slice(offset).filter((entry) => entry.endsWith('.pdf')))], [publicUrl]);
     await expectPdfToolbar(dialog, pdf.source);
     assert.equal(createHash('sha256').update(await (await pdfResponse).body()).digest('hex'), pdf.sha256);
-    assert.equal(await dialog.locator('a[target="_blank"]').getAttribute('href'), pdf.source);
-    assert.equal(await dialog.locator('a[target="_blank"]').getAttribute('rel'), 'noopener noreferrer');
+    if (pdf.source) {
+      assert.equal(await dialog.locator('a[target="_blank"]').getAttribute('href'), pdf.source);
+      assert.equal(await dialog.locator('a[target="_blank"]').getAttribute('rel'), 'noopener noreferrer');
+    }
+    if (id === 'product-development') {
+      assert.match(await dialog.locator('.pdf-note').textContent(), /signatures removed/);
+      assert.equal(await dialog.locator('a').count(), 0);
+      assert.equal((await fetch(new URL('/assets/certifications/product%20dev%20-%20certi.pdf', preview))).status, 404);
+    }
     await dialog.locator('.textLayer span').first().waitFor();
     if (id === '01') {
       assert.equal(await pageNumber.inputValue(), '1');
@@ -1512,7 +1618,7 @@ test('isolated builds validate configuration and use alternate defaults at rende
   await rejectsBuild(/Unknown related project for experience student-research: missing-project/);
   await writeFile(experiencesFile, overviews);
   const navigationFile = resolve(fixture, 'src/config/navigation.ts');
-  const configuration = (await readFile(navigationFile, 'utf8')).replace('] as const satisfies', "  { id: 'test-section', order: 10, label: { en: 'Test', de: 'Test' }, showInHeader: true },\n] as const satisfies");
+  const configuration = (await readFile(navigationFile, 'utf8')).replace('] as const satisfies', `  { id: 'test-section', order: ${anchors.length}, label: { en: 'Test', de: 'Test' }, showInHeader: true },\n] as const satisfies`);
   await writeFile(navigationFile, configuration);
   await rejectsBuild(/Registered section has no renderer: test-section/);
 });
@@ -1727,7 +1833,7 @@ test('deterministic visual evidence at six viewports against the verified standa
   assert.equal(createHash('sha256').update(referenceData).digest('hex'), '5899eb8dc78517c6a65d496c8606c69e54dae1e4d7fe80354fe41c2957070bff');
   const metrics = [];
   const paletteMetrics = { reference: {}, astro: {} };
-  const targets = ['expertise', 'experience', 'education', 'projects', 'research', 'training', 'events', 'blog', 'contact'];
+  const targets = ['expertise', 'experience', 'education', 'projects', 'research', 'training', 'events', 'achievements', 'blog', 'contact'];
   const screenshotStyle = '#galaxy-sky { visibility: hidden !important; }';
   const roles = ['bg', 'surface', 'surface2', 'text', 'muted', 'line', 'cyan', 'green', 'accentbg', 'shadow'];
 

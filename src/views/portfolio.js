@@ -1,4 +1,10 @@
-import { cats, events, githubBase, jobs, profile, projects, training } from '../data/portfolio.js';
+import { achievements } from '../data/achievements';
+import { matchesCategory } from '../data/categories';
+import { training } from '../data/certifications';
+import { evidenceImage } from '../data/evidence-images';
+import { createAdditionalSections } from './additional-sections.js';
+import { renderImageViewer } from './image-viewer.js';
+import { cats, events, githubBase, jobs, profile, projects } from '../data/portfolio.js';
 import { relatedExperienceProjectIds } from '../data/experience-overviews';
 import { visiblePdf } from '../data/visible-pdf-documents';
 import { eventOverviews } from '../data/event-overviews';
@@ -45,7 +51,7 @@ export function createPortfolioView(language) {
   const tx = (de, en) => language === 'de' ? de : en;
   const tr = (value) => typeof value === 'string' ? value : value[language];
   const { degreeCards, degreeDetail } = createEducationView({ tr, tx, esc, link, language });
-  const { researchCards, researchFilters, researchDetail, relatedResearch } = createResearchView({ tr, tx, esc, link, tags });
+  const { researchCards, researchDetail, relatedResearch } = createResearchView({ tr, tx, esc, link, tags });
   const title = 'Kuldeep Singh — ' + tx('Forschung & Engineering', 'Research & Engineering');
   const description = tx(
     'Kuldeep Singh — Cybersicherheit, KI, Geodatenwissenschaft und digitale Zwillinge. Forschungs- und Engineering-Portfolio.',
@@ -53,6 +59,14 @@ export function createPortfolioView(language) {
   );
   function attendanceLabel(mode) {
     return { onsite: tx('Vor Ort', 'On-Site'), online: 'Online', hybrid: 'Hybrid' }[mode] ?? '';
+  }
+
+  const additional = createAdditionalSections({ tr, tx, esc, link, tags, attendanceLabel, language });
+
+  function cards(group, active) {
+    if (group === 'projects') return projectCards(active);
+    if (group === 'research') return researchCards(active);
+    return additional.cards(group, active);
   }
 
   function projectGraphic(project, id, lazy = false) {
@@ -71,7 +85,7 @@ export function createPortfolioView(language) {
   }
 
   function projectCards(filter) {
-    const matches = filter === 'all' ? projects : projects.filter((project) => project.cat.includes(filter));
+    const matches = projects.filter((project) => matchesCategory(project.cat, filter));
     return matches.map((project) => `<article class="card project reveal">
       ${projectGraphic(project, project.id, true)}
       <div class="pad">
@@ -158,21 +172,22 @@ export function createPortfolioView(language) {
     </div>`;
   }
 
-  function trainingDocument(document) {
-    if (!visiblePdf(document.id)) return '';
-    const label = {
-      'progress-report': tx('Lernfortschritt ansehen', 'View Progress Report'),
-      certificate: tx('Zertifikat ansehen', 'View Certificate'),
-    }[document.type];
-    if (!label) return '';
-    return `<div class="links"><button type="button" class="textbtn" data-pdf="${esc(document.id)}">${label} →</button>
-      ${document.date ? `<small>${esc(tr(document.date))}</small>` : ''}</div>`;
-  }
-
   function pdfDetail(id, back) {
     const pdf = visiblePdf(id);
-    const title = researchTitle(id) ?? training.find((entry) => entry.document?.id === id)?.title;
-    return pdf && title ? renderPdfViewer({ tr, tx, esc, link }, title, pdf, back) : '';
+    const record = training.find((entry) => entry.document?.id === id);
+    const title = researchTitle(id) ?? record?.title ??
+      achievements.find((entry) => entry.pdfId === id)?.title;
+    const note = record?.document?.signaturesRedacted
+      ? tx('Öffentliche Kopie mit entfernten Unterschriften.', 'Public copy with signatures removed.')
+      : '';
+    return pdf && title ? renderPdfViewer({ tr, tx, esc, link }, title, pdf, back, note) : '';
+  }
+
+  function imageDetail(id, back) {
+    const image = evidenceImage(id);
+    const title = training.find((entry) => entry.imageId === id)?.title ??
+      achievements.find((entry) => entry.imageId === id)?.title;
+    return image && title ? renderImageViewer({ tr, tx, esc, link }, title, image, back) : '';
   }
 
   function eventDetail(id) {
@@ -184,10 +199,14 @@ export function createPortfolioView(language) {
       [tx('Datum', 'Date'), tr(overview.period)],
       [tx('Teilnahme', 'Attendance'), attendanceLabel(event.attendance)],
       [tx('Veranstalter', 'Organiser'), overview.organiser],
+      ...(overview.venue ? [[tx('Veranstaltungsort', 'Venue'), tr(overview.venue)]] : []),
+      ...(overview.type ? [[tx('Format', 'Format'), tr(overview.type)]] : []),
+      ...(overview.conferencePeriod ? [[tx('Hauptkonferenz', 'Main conference'), tr(overview.conferencePeriod)]] : []),
     ];
     return `<div class="long-detail event-detail">
       <h2 id="detail-title">${esc(event.name)}</h2>
       ${overview.edition ? `<p>${esc(overview.edition)}</p>` : ''}
+      ${overview.venue ? `<h3>${tx('Veranstaltungsdaten', 'Event Information')}</h3>` : ''}
       <dl class="experience-facts">${facts.map(([label, value]) => `<div><dt class="label">${esc(label)}</dt><dd>${esc(value)}</dd></div>`).join('')}</dl>
       <h3>${tx('Veranstaltungsübersicht', 'Event Overview')}</h3>
       ${overview.overview.map((text) => `<p>${esc(tr(text))}</p>`).join('')}
@@ -275,11 +294,19 @@ export function createPortfolioView(language) {
       <button type="button" class="btn" data-view-category="${esc(category.id)}">${tx('Projektgalerie filtern', 'Filter project gallery')} →</button>`;
   }
 
+  function imageCredits() {
+    return `<div class="long-detail"><h2 id="detail-title">${tx('Bildnachweise', 'Image Credits')}</h2>
+      <p>${tx('Erdtextur', 'Earth texture')} · Blue Marble: Next Generation with Topography and Bathymetry (${tx('Juli 2004', 'July 2004')}). NASA Earth Observatory, Reto Stöckli (NASA Goddard Space Flight Center).</p>
+      <div class="links">${link('https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/base-topography-bathymetry/', tx('Bildquelle bei der NASA', 'NASA image source'))}
+      ${link('https://science.nasa.gov/earth/faq/', tx('Hinweise zur Nutzung', 'NASA image usage guidance'))}</div></div>`;
+  }
+
   return {
     tx, title, description,
-    sections: (filter = 'all', researchFilter = 'all') => renderSections(
-      { tr, tx, esc, link, head, projectCards, attendanceLabel, researchCards, researchFilters, trainingDocument, degreeCards }, filter, researchFilter),
+    sections: (selected = {}) => renderSections({ tr, tx, esc, link, head, cards, degreeCards }, selected),
     footer: () => renderFooter({ link, tx }),
-    projectCards, projectDetail, projectVideo, videoPrivacy, researchDetail, researchCards, pdfDetail, eventDetail, experienceDetail, categoryDetail, degreeDetail,
+    cards, projectDetail, projectVideo, videoPrivacy, imageCredits, researchDetail, pdfDetail, imageDetail,
+    eventDetail, experienceDetail, categoryDetail, degreeDetail,
+    courseDetail: additional.courseDetail, achievementDetail: additional.achievementDetail, articleDetail: additional.articleDetail,
   };
 }

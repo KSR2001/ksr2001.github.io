@@ -120,39 +120,6 @@ export const papers = [
   {n:'03',title:'Resilient Architectures for LEO Mega-Constellations',code:'IRA-LEO',desc:T('Temporale Netzwerke, fehlertolerantes Routing und Dienstresilienz.','Temporal networks, fault-tolerant routing and service resilience.'),focus:T('Dynamische Netztopologien und cybersicherheitsbewusste Konnektivität','Dynamic network topologies and cybersecurity-aware connectivity')},
 ];
 
-/** @type {import('./portfolio-documents').TrainingRecord[]} */
-export const training = [
-  {
-    title: 'Hack The Box — CPTS',
-    status: 'in-progress',
-    description: T('Penetration-Tester-Lernpfad', 'Penetration tester learning path'),
-    progress: {
-      label: 'CPTS',
-      percentage: 40,
-      updated: T('05.12.2026', '5 Dec 2026'),
-      note: T('Vorbereitung, keine erworbene CPTS-Zertifizierung', 'Preparation, not an earned CPTS certification'),
-    },
-    document: {
-      type: 'progress-report',
-      id: 'htb-cpts',
-      date: T('23.06.2026', '23 Jun 2026'),
-    },
-  },
-  {
-    title: 'Cisco Networking Academy',
-    status: 'completed',
-    description: 'Introduction to Cyber Security & IoT · 01/2021',
-  },
-  {
-    title: 'Goethe-Zertifikat A1: Start Deutsch 1',
-    status: 'certified',
-    description: T(
-      'Deutsch-Sprachzertifikat auf dem GER-Niveau A1, ausgestellt vom Goethe-Institut.',
-      'German language certification at CEFR level A1, issued by the Goethe-Institut.',
-    ),
-  },
-];
-
 /** @type {import('./experience-overviews').Experience[]} */
 export const jobs = [
   {id:'bsi-thesis',grade:'thesis',date:'01/2026 – 07/2026',duration:T('6 Monate','6 Months'),employment:T('Masterarbeit | Vollzeit','Thesis | Full-Time'),title:T('Masterand – ICS/OT-Cybersicherheit & ML','Master’s Thesis Researcher – ICS/OT Cybersecurity & ML'),org:'BSI · Bonn',desc:T(`Kontrollierte BHS-Simulation, Anomalieerkennung und digitaler Zwilling. Note: ${profile.grades.thesis}.`,`Controlled BHS simulation, anomaly detection and digital twin. Grade: ${profile.grades.thesis.replace(',', '.')}.`),project:'bhs',overview:experienceOverviews.bsiThesis},
@@ -195,9 +162,10 @@ for (const degree of education) {
 }
 
 export const events = [
-  {id:'cysat',name:'CYSAT',city:T('Paris, Frankreich','Paris, France'),date:'05/2026',url:'https://cysat.eu/cysat-paris',attendance:'onsite'},
-  {id:'afcea',name:'AFCEA',city:T('Bonn, Deutschland','Bonn, Germany'),date:'05/2026',url:'https://www.afcea.de',attendance:'onsite'},
-  {id:'security-meetup',name:'Security Meetup',city:T('Bonn, Deutschland','Bonn, Germany'),date:'05/2026',url:'https://www.securitymeetup.de/',attendance:'onsite'},
-  {id:'defense-tech',name:'European Defense Tech Hub',city:T('Berlin, Deutschland','Berlin, Germany'),date:'08/2026',url:'https://eurodefense.tech/',attendance:'onsite'},
-  {id:'berlin-security',name:'Berlin Security Conference',city:T('Berlin, Deutschland','Berlin, Germany'),date:'11/2026',url:'https://www.euro-defence.eu/',attendance:'onsite'},
+  {id:'cysat',name:'CYSAT',categories:['cyber', 'space'],city:T('Paris, Frankreich','Paris, France'),date:'05/2026',url:'https://cysat.eu/cysat-paris',attendance:'onsite'},
+  {id:'afcea',name:'AFCEA',categories:['cyber', 'defence', 'emerging'],city:T('Bonn, Deutschland','Bonn, Germany'),date:'05/2026',url:'https://www.afcea.de',attendance:'onsite'},
+  {id:'security-meetup',name:'Security Meetup',categories:['cyber'],city:T('Bonn, Deutschland','Bonn, Germany'),date:'05/2026',url:'https://www.securitymeetup.de/',attendance:'onsite'},
+  {id:'defense-tech',name:'European Defense Tech Hub',categories:['defence', 'emerging'],city:T('Berlin, Deutschland','Berlin, Germany'),date:'08/2026',url:'https://eurodefense.tech/',attendance:'onsite'},
+  {id:'berlin-security',name:'Berlin Security Conference',categories:['defence', 'cyber'],city:T('Berlin, Deutschland','Berlin, Germany'),date:'11/2026',url:'https://www.euro-defence.eu/',attendance:'onsite'},
+  {id:'fossgis',name:'FOSSGIS 2025 — #ifgiHACK25',categories:['gis','twin','open-source'],city:T('Münster, Deutschland','Münster, Germany'),url:'https://www.fossgis-konferenz.de/2025/',attendance:'onsite'},
 ];

@@ -2,6 +2,9 @@ import type { BilingualText } from './portfolio-documents';
 
 type EventOverview = {
   edition?: string;
+  venue?: BilingualText;
+  type?: BilingualText;
+  conferencePeriod?: BilingualText;
   period: BilingualText;
   organiser: string;
   programme: string;
@@ -111,5 +114,27 @@ export const eventOverviews: Record<string, EventOverview> = {
     ],
     relevance: T('Die Themen sind für meine Interessen an Cybersicherheit und Raumfahrtsystemen relevant, weil technische Resilienz auch von Zuständigkeiten und organisationsübergreifender Zusammenarbeit abhängt. Die Konferenz bietet einen politischen und organisatorischen Kontext für diese Forschungsfragen.',
       'The themes are relevant to my interests in cybersecurity and aerospace systems because technical resilience also depends on responsibilities and cooperation across organisations. The conference provides a policy and institutional context for those research questions.'),
+  },
+  fossgis: {
+    venue: T('Institut für Geoinformatik (ifgi), Universität Münster', 'Institute for Geoinformatics (ifgi), University of Münster'),
+    type: T('Konferenzbegleitender Open-Source-Geoinformatik-Hackathon', 'Conference-associated open-source geospatial hackathon'),
+    period: T('24.–25. März 2025', '24–25 March 2025'),
+    conferencePeriod: T('26.–29. März 2025', '26–29 March 2025'),
+    organiser: 'FOSSGIS e.V. / ifgi',
+    programme: 'https://fossgis-konferenz.de/2025/socialevents/ifgiHACK.php',
+    resourceLabel: T('Offizielle Informationen zum Hackathon', 'Official hackathon information'),
+    overview: [
+      T('Ich nahm am #ifgiHACK25 teil, einem Open-Source-Geoinformatik-Hackathon im Vorfeld der FOSSGIS-Konferenz 2025. Die Veranstaltung am Institut für Geoinformatik brachte die Geodaten-Community zusammen, um in Arbeitsgruppen an offenen Software- und Datenaufgaben zu arbeiten.',
+        'I attended #ifgiHACK25, an open-source geospatial hackathon held ahead of the FOSSGIS 2025 conference. The event at the Institute for Geoinformatics invited the community to work in groups on open software and data challenges.'),
+      T('Durch Projekte und Forschungsposter anderer Teilnehmender lernte ich Anwendungen in der Geodatenwissenschaft, der Umweltsensorik und im Internet der Dinge kennen. Die Beiträge gaben mir Einblicke in Geodaten-Workflows und kollaborative, forschungsorientierte Prototypen.',
+        'Exploring projects and research posters by other participants gave me a closer look at applications in geospatial data science, environmental sensing and the Internet of Things. Their work offered insight into spatial-data workflows and collaborative, research-oriented prototyping.'),
+    ],
+    themes: [
+      T('Quelloffene Geoinformationssoftware und offene Geodaten', 'Open-source geospatial software and open geospatial data'),
+      T('Kollaborative Entwicklung und Geodaten-Workflows', 'Collaborative development and spatial-data workflows'),
+      T('Persönlicher Lernschwerpunkt: IoT und Umweltsensorik', 'Personal learning focus: IoT and environmental sensing'),
+    ],
+    relevance: T('Die Veranstaltung ergänzte mein Studium der Geoinformatik und meine Arbeit mit IoT-Sensoren, räumlicher Datenanalyse und digitalen Zwillingen. Sie gab mir einen Einblick, wie die Open-Source-Geodaten-Community praktische räumliche Fragestellungen bearbeitet.',
+      'The hackathon complemented my studies in geoinformatics and my work with IoT sensors, spatial analysis and digital twins. It showed me how the open-source geospatial community approaches practical spatial problems.'),
   },
 };

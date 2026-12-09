@@ -1,24 +1,15 @@
 import { masterCredits } from '../data/education-overviews';
-import { cats, events, jobs, linkedInUrl, papers, profile, projects, training } from '../data/portfolio.js';
+import { cats, jobs, linkedInUrl, papers, profile, projects } from '../data/portfolio.js';
+import { renderFilters } from './filters.js';
 import { globe } from './satellite.js';
 import { sectionHref, sectionNumber, sections } from '../config/navigation';
 
 // The section templates preserve the Version 10 markup and approved bilingual copy.
-export function renderSections({ tr, tx, esc, link, head, projectCards, attendanceLabel, researchCards, researchFilters, trainingDocument, degreeCards }, filter, researchFilter) {
-  function trainingCard(record) {
-    const status = {
-      'in-progress': tx('In Bearbeitung', 'In progress'),
-      completed: tx('Abgeschlossen', 'Completed'),
-      certified: tx('Zertifiziert', 'Certified'),
-    }[record.status];
-    const progress = record.progress;
-    const percentage = progress?.percentage;
-    const showProgress = Number.isFinite(percentage) && percentage >= 0 && percentage <= 100;
-
-    return `<article class="card pad"><div class="label">${esc(status)}</div><h3>${esc(tr(record.title))}</h3>
-      <p>${esc(tr(record.description))}${record.date ? ' · ' + esc(tr(record.date)) : ''}${showProgress ? ' · ' + tx('Stand', 'Updated') + ' ' + esc(tr(progress.updated)) : ''}</p>
-      ${showProgress ? `<div class="progress" role="progressbar" aria-label="${esc(progress.label)}" aria-valuenow="${percentage}" aria-valuemin="0" aria-valuemax="100"><span style="width:${percentage}%"></span></div><strong>${percentage}%</strong><p>${esc(tr(progress.note))}</p>` : ''}
-      ${record.document ? trainingDocument(record.document) : ''}</article>`;
+export function renderSections({ tr, tx, esc, link, head, cards, degreeCards }, selected) {
+  function filtered(group, gridClass, label) {
+    const active = selected[group] ?? 'all';
+    return `${renderFilters({ tr, esc }, group, active, label)}
+      <div id="${group === 'projects' ? 'projectgrid' : group + 'grid'}" class="${gridClass}" data-filter-grid="${group}">${cards(group, active)}</div>`;
   }
 
   const renderers = {
@@ -30,14 +21,18 @@ export function renderSections({ tr, tx, esc, link, head, projectCards, attendan
       ${j.project ? `<button type="button" class="textbtn" data-project="${esc(j.project)}">${tx('Zugehöriges Projekt','Related project')} →</button>` : ''}
     </div>` : ''}</article>`).join('')}</div></div>`,
     education: (_id, number) => `${head(number + ' / EDUCATION',tx('Ausbildung & Sprachen','Education & languages'),tx('Akademischer Werdegang und Sprachkenntnisse.','Academic background and language proficiency.'))}<div class="grid">${degreeCards()}<article class="card edu"><div class="eyebrow">${tx('Sprachen','Languages')}</div>${profile.languages.map(l=>`<div class="langrow"><span>${esc(tr(l.name))}</span><b>${esc(tr(l.level))}</b></div>${l.enrolment ? `<p class="language-enrolment">${esc(tr(l.enrolment))}</p>` : ''}`).join('')}</article></div>`,
-    projects: (_id, number) => `${head(number + ' / PROJECT LAB',tx('Projektlabor','Projects Lab'),tx('Von KI-gestützter Cybersicherheit bis zu interaktiven Simulationen. Wählen Sie ein Fachgebiet oder öffnen Sie ein Projekt.','From AI-enabled cybersecurity to interactive simulations. Filter by domain or open a project to learn more.'))}<div class="filters" id="filters">${[['all',tx('Alle','All')],...cats.map(c=>[c.id,tr(c.title)])].map(([id,t])=>`<button class="filter" data-filter="${esc(id)}" aria-pressed="${filter===id}">${esc(t)}</button>`).join('')}</div><div class="grid" id="projectgrid">${projectCards(filter)}</div>`,
+    projects: (_id, number) => `${head(number + ' / PROJECT LAB',tx('Projektlabor','Projects Lab'),tx('Von KI-gestützter Cybersicherheit bis zu interaktiven Simulationen. Wählen Sie ein Fachgebiet oder öffnen Sie ein Projekt.','From AI-enabled cybersecurity to interactive simulations. Filter by domain or open a project to learn more.'))}
+      ${filtered('projects', 'grid', tx('Projekte filtern', 'Filter projects'))}`,
     research: (_id, number) => `${head(number + ' / RESEARCH LIBRARY',tx('Forschungsbibliothek','Research Library'))}
-      ${researchFilters(researchFilter)}<div id="researchgrid">${researchCards(researchFilter)}</div>`,
-    training: (_id, number) => `${head(number + ' / CERTIFICATIONS',tx('Zertifikate & Weiterbildung','Certifications & training'),tx('Erworbene Zertifikate, abgeschlossene Kurse und laufende Vorbereitung.','Earned certifications, completed courses and ongoing preparation.'))}<div class="grid">${training.map(trainingCard).join('')}</div>`,
-    events: (_id, number) => `${head(number + ' / FIELD NOTES',tx('Konferenzen & Events','Conferences & events'),tx('Teilnahme an Fachveranstaltungen zu Cybersicherheit, Verteidigung und Raumfahrt.','Participation in cybersecurity, defence and space-industry events.'))}<div class="eventgrid">${events.map(e=>`<article class="card event"><div class="eyebrow">${esc(e.date)}</div><h3>${esc(e.name)}</h3><p class="cityline">${esc(tr(e.city))}${e.attendance?` <span aria-hidden="true">|</span> <span class="attendance">${esc(attendanceLabel(e.attendance))}</span>`:''}</p><div class="links">
-      <button type="button" class="textbtn" data-event="${esc(e.id)}">${tx('Veranstaltungsübersicht', 'Event Overview')} →</button>
-      ${link(e.url,tx('Event-Website','Event website'))}</div></article>`).join('')}</div>`,
-    blog: (_id, number) => `${head(number + ' / NOTES',tx('Technischer Blog','Technical blog'),tx('Ein Bereich für technische Artikel, Forschungsnotizen und Projekteinblicke.','A space for technical articles, research notes and project insights.'))}<div class="empty">${tx('Noch keine Artikel veröffentlicht.','No articles published yet.')}</div>`,
+      ${filtered('research', '', tx('Forschungsarbeiten filtern', 'Filter research documents'))}`,
+    training: (_id, number) => `${head(number + ' / CERTIFICATIONS',tx('Zertifikate & Weiterbildung','Certifications & training'),tx('Erworbene Zertifikate, abgeschlossene Kurse und laufende Vorbereitung.','Earned certifications, completed courses and ongoing preparation.'))}
+      ${filtered('training', 'grid', tx('Zertifikate und Weiterbildung filtern', 'Filter certifications and training'))}`,
+    events: (_id, number) => `${head(number + ' / FIELD NOTES',tx('Konferenzen & Events','Conferences & events'),tx('Teilnahme an Fachveranstaltungen zu Cybersicherheit, Verteidigung, Raumfahrt und Geoinformatik.','Participation in cybersecurity, defence, aerospace and geospatial events.'))}
+      ${filtered('events', 'eventgrid', tx('Veranstaltungen filtern', 'Filter events'))}`,
+    achievements: (_id, number) => `${head(number + ' / ACHIEVEMENTS', tx('Akademische und berufliche Erfolge', 'Academic & Professional Achievements'), tx('Akademische Auszeichnungen, Stipendien und besondere Leistungen.', 'Academic distinctions, scholarships and notable achievements.'))}
+      ${filtered('achievements', 'grid', tx('Erfolge filtern', 'Filter achievements'))}`,
+    blog: (_id, number) => `${head(number + ' / NOTES',tx('Technischer Blog','Technical blog'),tx('Ein Bereich für technische Artikel, Forschungsnotizen und Projekteinblicke.','A space for technical articles, research notes and project insights.'))}
+      ${filtered('blog', 'grid', tx('Artikel filtern', 'Filter articles'))}`,
     contact: (_id, number) => `<div class="contact"><div><div class="eyebrow">${number} / CONNECT</div><h2>${tx('Lassen Sie uns vernetzen.','Let’s connect.')}</h2><p>${tx('Für berufliche Möglichkeiten, Forschungskooperationen und fachlichen Austausch.','For career opportunities, research collaboration and technical conversations.')}</p><p>◎ ${tx('Münster, Deutschland','Münster, Germany')}</p></div>${link(linkedInUrl,tx('Auf LinkedIn vernetzen','Connect on LinkedIn'),'btn linkedin')}</div>`,
   };
 

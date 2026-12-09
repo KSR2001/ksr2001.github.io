@@ -1,6 +1,8 @@
 import { appearanceConfig, isLanguage } from '../config/appearance';
 import { initializeAppearance } from './appearance';
 import { readPreference, savePreference } from './preferences';
+import { filterGroups } from '../data/categories';
+import { evidenceImage } from '../data/evidence-images';
 import { projects } from '../data/portfolio.js';
 import { visiblePdf } from '../data/visible-pdf-documents';
 import { createPortfolioView } from '../views/portfolio.js';
@@ -17,11 +19,10 @@ export function initializePortfolio(navigation) {
   const closeButton = document.querySelector('#close');
 
   let language = appearanceConfig.defaultLanguage;
-  let filter = 'all';
-  let researchFilter = 'all';
+  const selected = {};
   let lastTrigger;
   let stopMedia;
-  let pdfBack;
+  let evidenceBack;
 
   if (appearanceConfig.rememberLanguage) {
     const stored = readPreference('ks-lang');
@@ -42,7 +43,7 @@ export function initializePortfolio(navigation) {
     languageButton.textContent = language === 'de' ? 'EN' : 'DE';
     languageButton.setAttribute('aria-label', tx('Switch to English', 'Auf Deutsch wechseln'));
     closeButton.setAttribute('aria-label', tx('Schließen', 'Close'));
-    main.innerHTML = view.sections(filter, researchFilter);
+    main.innerHTML = view.sections(selected);
     footer.innerHTML = view.footer();
     appearance.translate(tx);
 
@@ -51,27 +52,21 @@ export function initializePortfolio(navigation) {
     navigation.restorePosition(position);
   }
 
-  function updateFilter(nextFilter) {
-    filter = nextFilter;
-    for (const button of main.querySelectorAll('[data-filter]')) {
-      button.setAttribute('aria-pressed', String(button.dataset.filter === filter));
+  function updateFilter(group, nextFilter) {
+    if (!Object.hasOwn(filterGroups, group) ||
+        (nextFilter !== 'all' && !filterGroups[group].some(({ id }) => id === nextFilter))) return;
+    selected[group] = nextFilter;
+    for (const button of main.querySelectorAll(`[data-filter-group="${group}"] [data-filter-value]`)) {
+      button.setAttribute('aria-pressed', String(button.dataset.filterValue === nextFilter));
     }
-    main.querySelector('#projectgrid').innerHTML = view.projectCards(filter);
-  }
-
-  function updateResearchFilter(nextFilter) {
-    researchFilter = nextFilter;
-    for (const button of main.querySelectorAll('[data-research-filter]')) {
-      button.setAttribute('aria-pressed', String(button.dataset.researchFilter === researchFilter));
-    }
-    main.querySelector('#researchgrid').innerHTML = view.researchCards(researchFilter);
+    main.querySelector(`[data-filter-grid="${group}"]`).innerHTML = view.cards(group, nextFilter);
   }
 
   function cleanupMedia() {
     stopMedia?.();
     stopMedia = undefined;
-    pdfBack = undefined;
-    dialog.classList.remove('pdf-open', 'pdf-expanded');
+    evidenceBack = undefined;
+    dialog.classList.remove('pdf-open', 'pdf-expanded', 'image-open', 'image-expanded');
   }
 
   function showDetail(content, trigger) {
@@ -84,22 +79,48 @@ export function initializePortfolio(navigation) {
     closeButton.focus({ preventScroll: true });
   }
 
-  function showPdf(id, back, trigger) {
-    const pdf = visiblePdf(id);
-    const content = pdf && view.pdfDetail(id, back);
+  function returnTarget(trigger) {
+    const { tx } = view;
+    const researchId = trigger.dataset.pdfBack;
+    const overview = trigger.closest('[data-overview-kind]');
+    const labels = {
+      researchDetail: tx('Zurück zum Forschungsüberblick', 'Back to Research Overview'),
+      courseDetail: tx('Zurück zur Kursübersicht', 'Back to Course Overview'),
+      achievementDetail: tx('Zurück zur Leistungsübersicht', 'Back to Achievement Overview'),
+    };
+    const kind = researchId ? 'researchDetail' : overview?.dataset.overviewKind;
+    const id = researchId ?? overview?.dataset.overviewId;
+    if (!id || !Object.hasOwn(labels, kind)) return undefined;
+    return {
+      id, kind, label: labels[kind], position: dialog.scrollTop,
+      selector: trigger.dataset.image ? '[data-image]' : '[data-pdf]',
+    };
+  }
+
+  function showEvidence(id, trigger, type) {
+    const isPdf = type === 'pdf';
+    const evidence = isPdf ? visiblePdf(id) : evidenceImage(id);
+    const back = returnTarget(trigger);
+    const content = evidence && (isPdf ? view.pdfDetail(id, back?.label) : view.imageDetail(id, back?.label));
     if (!content) return;
-    const position = dialog.scrollTop;
     showDetail(content, trigger);
-    dialog.classList.add('pdf-open');
-    pdfBack = back ? { id: back, position } : undefined;
-    const viewer = dialogContent.querySelector('.pdf-viewer');
+    dialog.classList.add(type + '-open');
+    evidenceBack = back;
+    const viewer = dialogContent.querySelector('.' + type + '-viewer');
     const controller = new AbortController();
+    const { signal } = controller;
+    const viewerLanguage = language;
     stopMedia = () => controller.abort();
-    void import('./pdf-viewer').then(({ mountPdfViewer }) => {
-      if (!controller.signal.aborted) return mountPdfViewer(viewer, pdf.path, controller.signal);
-    }).catch(() => {
-      if (controller.signal.aborted) return;
-      const status = viewer.querySelector('.pdf-status');
+    const mount = isPdf
+      ? import('./pdf-viewer').then(({ mountPdfViewer }) => {
+        if (!signal.aborted) return mountPdfViewer(viewer, evidence.path, signal);
+      })
+      : import('./image-viewer').then(({ mountImageViewer }) => {
+        if (!signal.aborted) mountImageViewer(viewer, evidence, viewerLanguage, signal);
+      });
+    void mount.catch(() => {
+      if (signal.aborted) return;
+      const status = viewer.querySelector('.' + type + '-status');
       status.textContent = status.dataset.error;
     });
   }
@@ -123,10 +144,8 @@ export function initializePortfolio(navigation) {
       if (appearanceConfig.rememberLanguage) savePreference('ks-lang', language);
       view = createPortfolioView(language);
       applyLanguage();
-    } else if (action.filter) {
-      updateFilter(action.filter);
-    } else if (action.researchFilter) {
-      updateResearchFilter(action.researchFilter);
+    } else if (action.filterValue) {
+      updateFilter(button.closest('[data-filter-group]')?.dataset.filterGroup, action.filterValue);
     } else if (action.experience) {
       showDetail(view.experienceDetail(action.experience), button);
     } else if (action.degree) {
@@ -137,17 +156,23 @@ export function initializePortfolio(navigation) {
       showDetail(view.researchDetail(action.paper), button);
     } else if (action.event) {
       showDetail(view.eventDetail(action.event), button);
-    } else if (action.pdf && event.isTrusted) {
-      showPdf(action.pdf, action.pdfBack, button);
-    } else if ('pdfReturn' in action && pdfBack) {
-      const { id, position } = pdfBack;
-      showDetail(view.researchDetail(id), button);
+    } else if (action.course) {
+      showDetail(view.courseDetail(action.course), button);
+    } else if (action.achievement) {
+      showDetail(view.achievementDetail(action.achievement), button);
+    } else if (action.article) {
+      showDetail(view.articleDetail(action.article), button);
+    } else if ((action.pdf || action.image) && event.isTrusted) {
+      showEvidence(action.pdf ?? action.image, button, action.pdf ? 'pdf' : 'image');
+    } else if (('pdfReturn' in action || 'evidenceReturn' in action) && evidenceBack) {
+      const { id, kind, position, selector } = evidenceBack;
+      showDetail(view[kind](id), button);
       dialog.scrollTop = position;
-      dialogContent.querySelector('[data-pdf-back]')?.focus({ preventScroll: true });
+      dialogContent.querySelector(selector)?.focus({ preventScroll: true });
     } else if (action.cat) {
       showDetail(view.categoryDetail(action.cat), button);
     } else if (action.viewCategory) {
-      updateFilter(action.viewCategory);
+      updateFilter('projects', action.viewCategory);
       dialog.close();
       lastTrigger = null;
       navigation.goTo('projects');
@@ -159,6 +184,8 @@ export function initializePortfolio(navigation) {
       stopMedia = mountVideoPlayer(dialogContent.querySelector('.video-player'), media, dialogContent.querySelector('h2').textContent);
     } else if ('videoPrivacy' in action) {
       showDetail(view.videoPrivacy(), button);
+    } else if ('imageCredits' in action) {
+      showDetail(view.imageCredits(), button);
     } else if (button === closeButton) {
       dialog.close();
     }
@@ -177,9 +204,9 @@ export function initializePortfolio(navigation) {
         event.clientY < bounds.top || event.clientY > bounds.bottom) dialog.close();
   });
   dialog.addEventListener('cancel', (event) => {
-    if (dialog.classList.contains('pdf-expanded') || document.fullscreenElement === dialog) {
+    if (dialog.matches('.pdf-expanded, .image-expanded') || document.fullscreenElement === dialog) {
       event.preventDefault();
-      dialogContent.querySelector('[data-pdf-action="expand"]')?.click();
+      dialogContent.querySelector('[data-pdf-action="expand"], [data-image-action="expand"]')?.click();
     }
   });
   dialog.addEventListener('close', () => {
