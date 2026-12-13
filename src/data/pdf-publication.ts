@@ -7,7 +7,7 @@ type OriginalPdf = PdfDocument & {
   publication: Publication;
   cacheFile?: string;
   pages: number;
-  revision: string;
+  revision?: string;
   sha256: string;
 };
 
@@ -128,7 +128,8 @@ const documents: Record<string, OriginalPdf> = {
 const paths = new Set<string>();
 for (const [id, pdf] of Object.entries(documents)) {
   if (!isDocumentPdfPath(pdf.path) || paths.has(pdf.path) || (pdf.source && !isGitHubPdfSource(pdf.source)) ||
-      !/^[a-f0-9]{64}$/.test(pdf.sha256) || !/^[a-f0-9]{40}$/.test(pdf.revision) ||
+      !/^[a-f0-9]{64}$/.test(pdf.sha256) ||
+      ((pdf.source || pdf.revision !== undefined) && !/^[a-f0-9]{40}$/.test(pdf.revision ?? '')) ||
       !Number.isSafeInteger(pdf.pages) || pdf.pages < 1 ||
       !['public', 'local-only', 'awaiting-owner-confirmation'].includes(pdf.publication) ||
       (pdf.publication !== 'public' && !/^[a-z0-9][a-z0-9_-]*\.pdf$/.test(pdf.cacheFile ?? ''))) {

@@ -8,7 +8,7 @@ import { resolve } from 'node:path';
 import { after, before, test } from 'node:test';
 import { sectionHref, sections, validateSections } from '../src/config/navigation.ts';
 import { projects as portfolioProjects } from '../src/data/portfolio.js';
-import { isCertificationPdfPath, isDocumentPdfPath, isGitHubPdfSource, researchPublicationUrls } from '../src/data/portfolio-documents.ts';
+import { isCertificationPdfPath, isDocumentPdfPath, isGitHubPdfSource, isUdemyCourseUrl, researchPublicationUrls } from '../src/data/portfolio-documents.ts';
 import { pdfPublicationEntries } from '../src/data/pdf-publication.ts';
 import { isGitHubRepositoryUrl } from '../src/data/project-repositories.ts';
 import { isProjectThumbnail } from '../src/data/project-thumbnails.ts';
@@ -519,7 +519,7 @@ test('content inventory, desktop navigation, project filters and detail dialogs'
   assert.match(await page.locator('#education').textContent(), /8\.97\/10.*1,6/s);
   assert.deepEqual(await page.locator('.langrow').allTextContents(), ['GermanB1', 'EnglishC1', 'HindiNative']);
   assert.equal(await page.locator('#research [data-paper]').count(), 14);
-  assert.equal(await page.locator('#training article').count(), 7);
+  assert.equal(await page.locator('#training article').count(), 10);
   assert.equal(await page.locator('#training [role=progressbar]').getAttribute('aria-valuenow'), '40');
   assert.deepEqual(await page.locator('.attendance').allTextContents(), Array(6).fill('On-Site'));
   assert.match(await page.locator('#blog .empty').textContent(), /No articles published in this category yet/);
@@ -1049,7 +1049,7 @@ test('bilingual events and research filters preserve inventory, labels and priva
       await details.waitFor({ state: 'hidden' });
     }
 
-    assert.equal(await page.locator('#training article').count(), 7);
+    assert.equal(await page.locator('#training article').count(), 10);
     assert.equal(await page.locator('#training [role=progressbar]').getAttribute('aria-valuenow'), '40');
     assert.equal(await page.locator('#training [data-pdf="htb-cpts"]').textContent(), de ? 'Lernfortschritt ansehen →' : 'View Progress Report →');
     assert.match(await page.locator('#training article').first().textContent(), de ? /23\.06\.2026/ : /23 Jun 2026/);
@@ -1153,6 +1153,131 @@ test('independent section filters and original evidence image viewers work in pr
     assert.equal(await viewImage.evaluate((button) => button === document.activeElement), true);
     await close();
     assert.equal(await trigger.evaluate((button) => button === document.activeElement), true);
+  }
+  assert.deepEqual(outsideRequests, []);
+  assert.deepEqual(errors, []);
+});
+
+test('Udemy course links accept only the canonical HTTPS course URL', () => {
+  const valid = 'https://www.udemy.com/course/germanwithjohnberlin/';
+  assert.ok(isUdemyCourseUrl(valid));
+  for (const invalid of [
+    valid.replace('https:', 'http:'), valid.replace('www.udemy.com', 'www.udemy.com.example'),
+    valid.replace('www.udemy.com', 'username@www.udemy.com'), valid + '?couponCode=test', valid + '#reviews', valid + '?', valid + '#',
+    valid.replace('/course/', '/user/'), valid.replace('germanwithjohnberlin/', 'foo%2Fbar/'),
+    valid + '\n', 'javascript:void(0)',
+  ]) {
+    assert.equal(isUdemyCourseUrl(invalid), false, invalid);
+  }
+});
+
+test('five Udemy course dialogs expose sourced bilingual coverage and open their registered evidence', async (t) => {
+  const { page, outsideRequests, errors } = await openPage(t, { reducedMotion: 'reduce' });
+  const expected = [
+    ['udemy-data-science', 'complete-machine-learning-nlp-bootcamp-mlops-deployment', 5, 22, 'udemy-data-science.jpg', true, '2 January 2025', '2. Januar 2025', '91.5 total hours', '91,5 Stunden insgesamt'],
+    ['udemy-mathematics', 'mathematics-basics-to-advanced-for-data-science-and-ml', 4, 12, 'udemy-mathematics.jpg', true, '1 June 2025', '1. Juni 2025', '23 total hours', '23 Stunden insgesamt'],
+    ['udemy-claude-code-cowork', 'claude-aiagents-cowork-masterclass', 11, 20, 'udemy-claude-code-cowork-masterclass.jpg', false, '14 December 2026', '14. Dezember 2026', '33.5 total hours', '33,5 Stunden insgesamt'],
+    ['udemy-mlops', 'complete-mlops-bootcamp-with-10-end-to-end-ml-projects', 5, 17, 'udemy-mlops-bootcamp.jpg', false, '14 December 2026', '14. Dezember 2026', '51 total hours', '51 Stunden insgesamt'],
+    ['udemy-german-a1-b1', 'germanwithjohnberlin', 4, 11, 'udemy-german-a1-b1.jpg', false, '24 May 2024', '24. Mai 2024', '33 total hours', '33 Stunden insgesamt'],
+  ];
+  const requests = [];
+  page.on('request', (request) => requests.push(new URL(request.url()).pathname));
+  await page.goto(new URL('#training', preview).href);
+  const dialog = page.locator('#detail');
+  const filter = (value) => page.locator(`#training [data-filter-value="${value}"]`);
+  const cards = page.locator('#training [data-training-card]');
+  const checkLink = async (container, slug, german) => {
+    const link = container.getByRole('link', { name: german ? 'Udemy-Kurs ↗' : 'Udemy Course ↗' });
+    assert.equal(await link.getAttribute('href'), 'https://www.udemy.com/course/' + slug + '/');
+    assert.equal(await link.getAttribute('target'), '_blank');
+    assert.equal(await link.getAttribute('rel'), 'noopener noreferrer');
+  };
+
+  assert.equal(await cards.count(), 10);
+  assert.deepEqual(await cards.evaluateAll((items) => items.slice(0, 3).map((item) => item.dataset.trainingCard)),
+    ['htb-cpts', 'udemy-claude-code-cowork', 'cisco-cyber']);
+  const [htb, claude] = await Promise.all([cards.nth(0).boundingBox(), cards.nth(1).boundingBox()]);
+  assert.ok(claude.x >= htb.x + htb.width && Math.abs(claude.y - htb.y) < 1);
+  assert.equal(await cards.locator('a[href^="https://www.udemy.com/course/"]').count(), 5);
+  assert.equal(await page.locator('#training [data-filter-value]').count(), 9);
+  for (const [category, ids] of [
+    ['ai', expected.slice(0, 4).map(([id]) => id)],
+    ['dev', ['udemy-claude-code-cowork', 'udemy-mlops']],
+    ['languages', ['goethe-a1', 'udemy-german-a1-b1']],
+  ]) {
+    await filter(category).click();
+    assert.deepEqual(await cards.evaluateAll((items) => items.map((item) => item.dataset.trainingCard)), ids);
+  }
+  assert.match(await cards.first().textContent(), /Certified/);
+  await filter('all').click();
+  assert.equal(await cards.first().locator('[role=progressbar]').getAttribute('aria-valuenow'), '40');
+
+  for (const german of [false, true]) {
+    if (german) {
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.locator('#language').click();
+      assert.match(await page.locator('#education .langrow').first().textContent(), /DeutschB1/);
+      assert.match(await page.locator('#education .language-enrolment').textContent(), /B2-Kurs/);
+    }
+    const headings = german
+      ? ['Kursinformationen', 'Kursübersicht', 'Lernziele', 'Behandelte Kompetenzen und Technologien',
+        'Inhaltliche Schwerpunkte', 'Berufliche Relevanz', 'Kursressourcen']
+      : ['Course Information', 'Course Overview', 'Learning Outcomes', 'Skills & Technologies Covered',
+        'Curriculum Highlights', 'Professional Relevance', 'Course Resources'];
+    for (const [id, slug, outcomes, skills, filename, hasGitHubSource, englishDate, germanDate, englishHours, germanHours] of expected) {
+      const card = cards.and(page.locator(`[data-training-card="${id}"]`));
+      const cardTitle = await card.locator('h3').textContent();
+      const cardEvidence = card.locator(`[data-image="${id}"]`);
+      const trigger = card.locator('[data-course]');
+      await checkLink(card, slug, german);
+      assert.equal(await cardEvidence.count(), 1);
+      const offset = requests.length;
+      await trigger.click();
+      assert.equal(await dialog.locator('h2').textContent(), cardTitle);
+      assert.deepEqual(await dialog.locator('h3').allTextContents(), headings);
+      assert.equal(await dialog.locator('[data-course-section="outcomes"] li').count(), outcomes);
+      assert.equal(await dialog.locator('[data-course-section="skills"] .tag').count(), skills);
+      assert.equal(await dialog.locator('[data-course-section="curriculum"] h4').count(), 3);
+      assert.ok(await dialog.getByText(german ? 'Aktuell offiziell aufgeführte Kursinhalte' : 'Current officially listed course coverage', { exact: true }).isVisible());
+      assert.ok(await dialog.getByText(german ? germanDate : englishDate, { exact: true }).isVisible());
+      assert.ok(await dialog.getByText(german ? germanHours : englishHours, { exact: true }).isVisible());
+      assert.equal(await dialog.locator('a[href^="https://github.com/"]').count(), hasGitHubSource ? 1 : 0);
+      assert.equal(await dialog.evaluate((modal) => modal.scrollWidth <= modal.clientWidth), true);
+      await checkLink(dialog, slug, german);
+      assert.deepEqual(requests.slice(offset).filter((path) => /\/assets\/certifications\//.test(path)), []);
+      const detailEvidence = dialog.locator(`[data-image="${id}"]`);
+      const assetUrl = new URL('/assets/certifications/' + filename, preview).href;
+      // The repeat view may reuse the image already decoded by the browser.
+      const response = german ? undefined : page.waitForResponse(assetUrl);
+      await detailEvidence.click();
+      const rendered = dialog.locator('.image-scroll img');
+      await rendered.waitFor();
+      if (response) {
+        const imageResponse = await response;
+        assert.equal(imageResponse.ok(), true, id);
+        assert.equal(imageResponse.headers()['content-type'], 'image/jpeg');
+      }
+      assert.equal(await rendered.evaluate((image) => image.currentSrc), assetUrl);
+      assert.equal(await dialog.locator('.pdf-viewer').count(), 0);
+      assert.equal(await dialog.locator('[download]').count(), 0);
+      assert.doesNotMatch(await dialog.textContent(), /Download (PDF|Image)|(?:PDF|Bild) herunterladen/i);
+      await dialog.locator('[data-evidence-return]').click();
+      assert.ok(await detailEvidence.evaluate((button) => button === document.activeElement));
+      await page.keyboard.press('Escape');
+      await dialog.waitFor({ state: 'hidden' });
+      assert.ok(await trigger.evaluate((button) => button === document.activeElement));
+      if (!german && !hasGitHubSource) {
+        assert.equal(await card.locator('[data-pdf]').count(), 0);
+        const pdfUrl = assetUrl.replace(/\.jpg$/, '.pdf');
+        assert.equal((await fetch(pdfUrl, { method: 'HEAD' })).status, 404);
+        await cardEvidence.click();
+        await rendered.waitFor();
+        assert.equal(await rendered.evaluate((image) => image.currentSrc), assetUrl);
+        await page.keyboard.press('Escape');
+        await dialog.waitFor({ state: 'hidden' });
+      }
+    }
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true);
   }
   assert.deepEqual(outsideRequests, []);
   assert.deepEqual(errors, []);

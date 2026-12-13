@@ -12,7 +12,15 @@ export const profile = {grades:{...academicGrades,internshipProject:internshipPr
 export const cats = [
   {id:'cyber',icon:'⌘',title:T('Cybersicherheit','Cybersecurity'),desc:T('ICS/OT, KI-Sicherheit und kritische Infrastrukturen','ICS/OT, AI security and critical infrastructure'),skills:['ICS/OT','AI Red Teaming','ML anomaly detection','Linux','Networking','Web penetration testing','ISO 27001 / GRC']},
   {id:'space',icon:'◎',title:T('Luft- & Raumfahrt','Aerospace & Space'),desc:T('Satellitensicherheit, Weltraumlage und resiliente Netze','Satellite security, space situational awareness and resilient networks'),skills:['Satellite telemetry research','RF security research','Orbital observations','LEO resilience','Remote sensing']},
-  {id:'ai',icon:'✳',title:T('KI & Machine Learning','AI & Machine Learning'),desc:T('Deep Learning, Computer Vision und Zeitreihen','Deep learning, computer vision and time series'),skills:['Python','PyTorch','TensorFlow','scikit-learn','Computer Vision','R','Agentic AI']},
+  {
+    id: 'ai', icon: '✳', title: T('KI & Machine Learning', 'AI & Machine Learning'),
+    desc: T('Deep Learning, Computer Vision und Zeitreihen', 'Deep learning, computer vision and time series'),
+    skills: ['Python', 'PyTorch', 'TensorFlow', 'scikit-learn', 'Computer Vision', 'R', 'Agentic AI'],
+    courseworkSkills: [
+      'Claude Code', 'Claude Cowork', 'Prompt Engineering', 'Model Context Protocol (MCP)',
+      'MLOps', 'MLflow', 'DVC', 'Docker', 'Apache Airflow', T('Modellüberwachung', 'Model Monitoring'),
+    ],
+  },
   {id:'gis',icon:'◈',title:T('Geodatenwissenschaft','Geospatial Data Science'),desc:T('GIS, Fernerkundung und räumliche Netzwerkanalyse','GIS, remote sensing and spatial network analysis'),skills:['QGIS','ArcGIS','GeoPandas','PostGIS','PostgreSQL','NetworkX','OSMnx','Cesium']},
   {id:'twin',icon:'◇',title:T('Digitale Zwillinge & IoT','Digital Twins & IoT'),desc:T('3D-Simulation, Sensorintegration und virtuelle Umgebungen','3D simulation, sensor integration and virtual environments'),skills:['Unity','C#','ESP32','Arduino','senseBox','NavMesh','BIM','NVIDIA Omniverse']},
   {id:'dev',icon:'⟨/⟩',title:T('Softwareentwicklung','Software Engineering'),desc:T('Forschungssoftware, Webentwicklung und APIs','Research software, web development and APIs'),skills:['Python','JavaScript','HTML','CSS','Flask','R Shiny','Git','Docker','SQL','Codex','Claude']},
