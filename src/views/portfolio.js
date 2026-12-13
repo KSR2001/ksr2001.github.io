@@ -285,10 +285,12 @@ export function createPortfolioView(language) {
     const category = cats.find((entry) => entry.id === id);
     if (!category) return '';
     const related = projects.filter((project) => project.cat.includes(id));
+    const skillList = (skills) => `<div class="skills">${skills.map((skill) => `<span>${esc(tr(skill))}</span>`).join('')}</div>`;
     return `<div class="eyebrow">EXPERTISE</div>
       <h2 id="detail-title">${esc(tr(category.title))}</h2><p>${esc(tr(category.desc))}</p>
       <h3>${tx('Technologien & Forschungsthemen', 'Technologies & research topics')}</h3>
-      <div class="skills">${category.skills.map((skill) => `<span>${esc(skill)}</span>`).join('')}</div>
+      ${skillList(category.skills)}
+      ${category.courseworkSkills?.length ? `<h4>${tx('Kenntnisse aus aktuellen Kursen', 'Skills covered in recent coursework')}</h4>${skillList(category.courseworkSkills)}` : ''}
       <h3>${tx('Zugehörige Projekte', 'Related projects')}</h3>
       <div class="stack">${related.map((project) => `<button type="button" class="textbtn" data-project="${esc(project.id)}">${esc(tr(project.title))} →</button>`).join('')}</div>
       <button type="button" class="btn" data-view-category="${esc(category.id)}">${tx('Projektgalerie filtern', 'Filter project gallery')} →</button>`;

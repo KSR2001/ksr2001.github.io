@@ -1,3 +1,5 @@
+import { claudeDetails, dataScienceDetails, germanDetails, mathematicsDetails, mlopsDetails } from './udemy-overviews.ts';
+import { isUdemyCourseUrl } from './portfolio-documents.ts';
 import type { BilingualText, TrainingRecord } from './portfolio-documents.ts';
 
 const t = (en: string, de: string): BilingualText => ({ en, de });
@@ -54,9 +56,7 @@ export const training: readonly TrainingRecord[] = [
     duration: t('91.5 total hours', '91,5 Stunden insgesamt'),
     description: t('Coursework in data science, machine learning, deep learning and natural language processing.',
       'Kurs zu Data Science, maschinellem Lernen, Deep Learning und Verarbeitung natürlicher Sprache.'),
-    overview: t('The bootcamp brought together statistical foundations, machine learning, neural networks and text analysis. It developed practical foundations for working with structured data and natural language.',
-      'Das Bootcamp verband statistische Grundlagen, maschinelles Lernen, neuronale Netze und Textanalyse. Es vermittelte praktische Grundlagen für die Arbeit mit strukturierten Daten und natürlicher Sprache.'),
-    skills: [t('Data science', 'Data Science'), t('Machine learning', 'Maschinelles Lernen'), 'Deep Learning', t('Natural language processing', 'Verarbeitung natürlicher Sprache')],
+    course: dataScienceDetails,
     imageId: 'udemy-data-science',
   },
   {
@@ -67,10 +67,30 @@ export const training: readonly TrainingRecord[] = [
     duration: t('23 total hours', '23 Stunden insgesamt'),
     description: t('Mathematical foundations for data science, machine learning and generative AI.',
       'Mathematische Grundlagen für Data Science, maschinelles Lernen und generative KI.'),
-    overview: t('The course covered linear algebra, descriptive and inferential statistics, and differential calculus. It related these foundations to machine learning and neural networks.',
-      'Der Kurs behandelte lineare Algebra, deskriptive und schließende Statistik sowie Differentialrechnung. Er verband diese Grundlagen mit maschinellem Lernen und neuronalen Netzen.'),
-    skills: [t('Linear algebra', 'Lineare Algebra'), t('Statistics', 'Statistik'), t('Differential calculus', 'Differentialrechnung')],
+    course: mathematicsDetails,
     imageId: 'udemy-mathematics',
+  },
+  {
+    id: 'udemy-claude-code-cowork', categories: ['ai', 'dev'],
+    title: 'The Complete Claude Code & Claude Cowork Masterclass [2026]',
+    status: 'completed', issuer: 'Udemy', instructor: 'Prof. Ryan Ahmed, PhD, MBA / Stemplicity Inc.',
+    evidenceType: completion, date: t('14 December 2026', '14. Dezember 2026'),
+    duration: t('33.5 total hours', '33,5 Stunden insgesamt'),
+    description: t('AI-assisted development and workflow automation with Claude Code, Claude Cowork and agent teams.',
+      'KI-gestützte Entwicklung und Automatisierung von Arbeitsabläufen mit Claude Code, Claude Cowork und Agententeams.'),
+    course: claudeDetails,
+    imageId: 'udemy-claude-code-cowork',
+  },
+  {
+    id: 'udemy-mlops', categories: ['ai', 'dev'],
+    title: 'Complete MLOps Bootcamp With 10+ End To End ML Projects',
+    status: 'completed', issuer: 'Udemy', instructor: udemyInstructor,
+    evidenceType: completion, date: t('14 December 2026', '14. Dezember 2026'),
+    duration: t('51 total hours', '51 Stunden insgesamt'),
+    description: t('Reproducible machine learning workflows, from experiment tracking and versioning to automated deployment and monitoring.',
+      'Reproduzierbare ML-Workflows von der Versuchsprotokollierung und Versionierung bis zur automatisierten Bereitstellung und Überwachung.'),
+    course: mlopsDetails,
+    imageId: 'udemy-mlops',
   },
   {
     id: 'product-development', categories: ['business'],
@@ -96,4 +116,21 @@ export const training: readonly TrainingRecord[] = [
     overview: t('The Goethe-Institut awarded this certificate at A1 level. See Education & Languages for my current German proficiency and course enrolment.',
       'Das Goethe-Institut stellte dieses Zertifikat auf dem Niveau A1 aus. Aktuelle Deutschkenntnisse und Kursteilnahme sind unter Ausbildung & Sprachen aufgeführt.'),
   },
+  {
+    id: 'udemy-german-a1-b1', categories: ['languages'],
+    title: 'Learn German with John Berlin A1-B1',
+    status: 'completed', issuer: 'Udemy', instructor: 'John Berlin',
+    evidenceType: completion, date: t('24 May 2024', '24. Mai 2024'),
+    duration: t('33 total hours', '33 Stunden insgesamt'),
+    description: t('German coursework covering A1–B1 grammar, writing, speaking and listening.',
+      'Deutschkurs auf den Stufen A1–B1 mit Grammatik, Schreiben, Sprechen und Hörverstehen.'),
+    course: germanDetails,
+    imageId: 'udemy-german-a1-b1',
+  },
 ];
+
+for (const { id, course } of training) {
+  if (course && !isUdemyCourseUrl(course.url)) {
+    throw new Error('Invalid official Udemy course URL: ' + id);
+  }
+}

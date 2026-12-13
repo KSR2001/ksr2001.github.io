@@ -9,6 +9,15 @@ export type TrainingDocument = {
   signaturesRedacted?: boolean;
 };
 
+export type CourseDetails = {
+  url: string;
+  summary: BilingualText;
+  learningOutcomes: readonly { title: BilingualText; items: readonly BilingualText[] }[];
+  skills: readonly { title: BilingualText; tags: readonly (string | BilingualText)[] }[];
+  curriculumHighlights: readonly { title: BilingualText; text: BilingualText }[];
+  professionalRelevance: BilingualText;
+};
+
 export type TrainingRecord = {
   id: string;
   categories: readonly string[];
@@ -24,6 +33,7 @@ export type TrainingRecord = {
   instructor?: string;
   duration?: BilingualText;
   overview?: BilingualText;
+  course?: CourseDetails;
   skills?: readonly (string | BilingualText)[];
 };
 
@@ -41,6 +51,12 @@ export function researchPublicationUrls(number: string, publication: ResearchPub
     repository: `${researchRepository}/tree/main/${directory}`,
     pdf: `${researchRepository}/blob/main/${directory}/${pdfFilename}`,
   };
+}
+
+export function isUdemyCourseUrl(value: string) {
+  const url = URL.parse(value);
+  return !!url && url.origin === 'https://www.udemy.com' && value === url.origin + url.pathname &&
+    /^\/course\/[a-z0-9]+(?:-[a-z0-9]+)*\/$/.test(url.pathname);
 }
 
 export function isCertificationPdfPath(path: unknown): path is string {

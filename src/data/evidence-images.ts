@@ -22,6 +22,21 @@ const images: Record<string, EvidenceImage> = {
     alt: { en: 'Udemy Certificate of Completion for Mathematics for Data Science and GenAI.',
       de: 'Udemy-Abschlussbescheinigung für Mathematik für Data Science und GenAI.' },
   },
+  'udemy-claude-code-cowork': {
+    path: '/assets/certifications/udemy-claude-code-cowork-masterclass.jpg', width: 2080, height: 1532,
+    alt: { en: 'Udemy Certificate of Completion for The Complete Claude Code & Claude Cowork Masterclass.',
+      de: 'Udemy-Abschlussbescheinigung für The Complete Claude Code & Claude Cowork Masterclass.' },
+  },
+  'udemy-mlops': {
+    path: '/assets/certifications/udemy-mlops-bootcamp.jpg', width: 2080, height: 1532,
+    alt: { en: 'Udemy Certificate of Completion for Complete MLOps Bootcamp With 10+ End To End ML Projects.',
+      de: 'Udemy-Abschlussbescheinigung für Complete MLOps Bootcamp With 10+ End To End ML Projects.' },
+  },
+  'udemy-german-a1-b1': {
+    path: '/assets/certifications/udemy-german-a1-b1.jpg', width: 2079, height: 1532,
+    alt: { en: 'Udemy Certificate of Completion for Learn German with John Berlin A1-B1.',
+      de: 'Udemy-Abschlussbescheinigung für Learn German with John Berlin A1-B1.' },
+  },
   'silver-medal': {
     path: '/assets/achievements/silver_medal.jpeg', width: 600, height: 800,
     source: certificationSource('silver_medal.jpeg'),
