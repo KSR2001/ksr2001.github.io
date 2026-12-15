@@ -514,12 +514,12 @@ test('content inventory, desktop navigation, project filters and detail dialogs'
   assert.deepEqual(await page.locator('.job-employment').allTextContents(), ['Thesis | Full-Time', 'Part-Time', 'Internship | Full-Time', 'Part-Time', 'Internship | Full-Time', 'Internship & Freelancing | Part-Time']);
   assert.match(await page.locator('#experience .time').first().textContent(), /Master’s Thesis Researcher – ICS\/OT Cybersecurity & ML/);
   assert.equal(await page.locator('.stat').count(), 4);
-  assert.match(await page.locator('.statbar').textContent(), /120 ECTS.*1,7.*1,5.*12Technical projects.*03Research manuscripts/s);
+  assert.match(await page.locator('.statbar').textContent(), /120 ECTS.*1,8.*1,5.*12Technical projects.*03Research manuscripts/s);
   assert.equal(await page.locator('#education .edu h3').count(), 2);
   assert.match(await page.locator('#education').textContent(), /8\.97\/10.*1,6/s);
   assert.deepEqual(await page.locator('.langrow').allTextContents(), ['GermanB1', 'EnglishC1', 'HindiNative']);
   assert.equal(await page.locator('#research [data-paper]').count(), 14);
-  assert.equal(await page.locator('#training article').count(), 10);
+  assert.equal(await page.locator('#training article').count(), 11);
   assert.equal(await page.locator('#training [role=progressbar]').getAttribute('aria-valuenow'), '40');
   assert.deepEqual(await page.locator('.attendance').allTextContents(), Array(6).fill('On-Site'));
   assert.match(await page.locator('#blog .empty').textContent(), /No articles published in this category yet/);
@@ -624,7 +624,7 @@ test('degree overviews show the bilingual curriculum, grades and approved destin
     assert.equal(await dialog.getAttribute('aria-labelledby'), 'detail-title');
     const semester = dialog.locator('.academic-semester');
     assert.deepEqual(await semester.locator('h4').allTextContents(), [29, 31, 30, 30].map((value, i) => `Semester ${i + 1} · ${value} ECTS`));
-    assert.deepEqual(await dialog.locator('.academic-grades strong').allTextContents(), [german ? '1,7' : '1.7', german ? '1,5' : '1.5', '120 ECTS', '4']);
+    assert.deepEqual(await dialog.locator('.academic-grades strong').allTextContents(), [german ? '1,8' : '1.8', german ? '1,5' : '1.5', '120 ECTS', '4']);
     assert.deepEqual(await links(dialog), [[masterUrl, '_blank', 'noopener noreferrer']]);
     assert.equal(await semester.nth(0).locator('li').count(), 7);
     assert.equal(await semester.nth(1).locator('li').count(), 7);
@@ -716,7 +716,7 @@ test('experience overviews show bilingual contributions and open related project
   const { page, outsideRequests, errors } = await openPage(t, { reducedMotion: 'reduce' });
   const roles = [
     {
-      id: 'bsi-thesis', contributions: 5, skills: 15, related: ['bhs'], grades: ['1,5', '1,7'],
+      id: 'bsi-thesis', contributions: 5, skills: 15, related: ['bhs'], grades: ['1,5', '1,8'],
       title: ['Master’s Thesis Researcher — ICS/OT Cybersecurity & Machine Learning', 'Masterand — ICS/OT-Cybersicherheit und maschinelles Lernen'],
       period: ['January 2026 – July 2026', 'Januar 2026 – Juli 2026'],
       overview: [/Completed my master’s thesis in collaboration/, /Meine Masterarbeit wurde in Zusammenarbeit/],
@@ -748,8 +748,8 @@ test('experience overviews show bilingual contributions and open related project
     assert.equal(await experience.locator('.time').count(), 6);
     assert.equal(await experience.getByRole('button', { name: overviewLabel, exact: true }).count(), 3);
     assert.equal(await experience.locator('[data-project="bhs"]').count(), 1);
-    assert.equal(await page.locator('#main > .statbar .stat strong').nth(1).textContent(), '1,7');
-    assert.match(await page.locator('#education .edu').first().textContent(), language === 'en' ? /Overall grade 1,7/ : /Gesamtnote 1,7/);
+    assert.equal(await page.locator('#main > .statbar .stat strong').nth(1).textContent(), '1,8');
+    assert.match(await page.locator('#education .edu').first().textContent(), language === 'en' ? /Overall grade 1,8/ : /Gesamtnote 1,8/);
     for (const role of roles) {
       const trigger = experience.locator(`[data-experience="${role.id}"]`);
       await trigger.scrollIntoViewIfNeeded();
@@ -1049,7 +1049,7 @@ test('bilingual events and research filters preserve inventory, labels and priva
       await details.waitFor({ state: 'hidden' });
     }
 
-    assert.equal(await page.locator('#training article').count(), 10);
+    assert.equal(await page.locator('#training article').count(), 11);
     assert.equal(await page.locator('#training [role=progressbar]').getAttribute('aria-valuenow'), '40');
     assert.equal(await page.locator('#training [data-pdf="htb-cpts"]').textContent(), de ? 'Lernfortschritt ansehen →' : 'View Progress Report →');
     assert.match(await page.locator('#training article').first().textContent(), de ? /23\.06\.2026/ : /23 Jun 2026/);
@@ -1063,6 +1063,7 @@ test('bilingual events and research filters preserve inventory, labels and priva
 test('independent section filters and original evidence image viewers work in production', async (t) => {
   const { page, outsideRequests, errors } = await openPage(t, { reducedMotion: 'reduce' });
   const imagePaths = {
+    'google-cybersecurity': ['/assets/certifications/google-cybersecurity.jpg', '5f3fb293cc65644bdf945b00da11cb08493fbfe362e9bb4be82bdde8a3aaad18'],
     'udemy-data-science': ['/assets/certifications/udemy-data-science.jpg', '4cfbd7bd285d5cf4f2d1923ee1146fb19afc312916e4ae51568ffcd64a747c56'],
     'udemy-mathematics': ['/assets/certifications/udemy-mathematics.jpg', '060f35da22ffdfef96fe1fbaeeb695be82da944ef04d1eb88e527b9bfe0e72bf'],
     'silver-medal': ['/assets/achievements/silver_medal.jpeg', 'a1cb94a5e473ff19ed54297a21e88f2d710f9d31cfe89872945c18f3f4dae222'],
@@ -1193,22 +1194,26 @@ test('five Udemy course dialogs expose sourced bilingual coverage and open their
     assert.equal(await link.getAttribute('rel'), 'noopener noreferrer');
   };
 
-  assert.equal(await cards.count(), 10);
-  assert.deepEqual(await cards.evaluateAll((items) => items.slice(0, 3).map((item) => item.dataset.trainingCard)),
-    ['htb-cpts', 'udemy-claude-code-cowork', 'cisco-cyber']);
-  const [htb, claude] = await Promise.all([cards.nth(0).boundingBox(), cards.nth(1).boundingBox()]);
-  assert.ok(claude.x >= htb.x + htb.width && Math.abs(claude.y - htb.y) < 1);
+  assert.equal(await cards.count(), 11);
+  assert.deepEqual(await cards.evaluateAll((items) => items.map((item) => item.dataset.trainingCard)), [
+    'htb-cpts', 'google-cybersecurity', 'udemy-claude-code-cowork', 'udemy-mlops', 'udemy-mathematics',
+    'udemy-data-science', 'udemy-german-a1-b1', 'cisco-cyber', 'cisco-iot', 'product-development', 'goethe-a1',
+  ]);
+  const [htb, google] = await Promise.all([cards.nth(0).boundingBox(), cards.nth(1).boundingBox()]);
+  assert.ok(google.x >= htb.x + htb.width && Math.abs(google.y - htb.y) < 1);
+  assert.match(await cards.nth(1).textContent(), /15 December 2026/);
   assert.equal(await cards.locator('a[href^="https://www.udemy.com/course/"]').count(), 5);
   assert.equal(await page.locator('#training [data-filter-value]').count(), 9);
   for (const [category, ids] of [
-    ['ai', expected.slice(0, 4).map(([id]) => id)],
+    ['cyber', ['htb-cpts', 'google-cybersecurity', 'cisco-cyber']],
+    ['ai', ['udemy-claude-code-cowork', 'udemy-mlops', 'udemy-mathematics', 'udemy-data-science']],
     ['dev', ['udemy-claude-code-cowork', 'udemy-mlops']],
-    ['languages', ['goethe-a1', 'udemy-german-a1-b1']],
+    ['languages', ['udemy-german-a1-b1', 'goethe-a1']],
   ]) {
     await filter(category).click();
     assert.deepEqual(await cards.evaluateAll((items) => items.map((item) => item.dataset.trainingCard)), ids);
   }
-  assert.match(await cards.first().textContent(), /Certified/);
+  assert.match(await cards.last().textContent(), /Certified/);
   await filter('all').click();
   assert.equal(await cards.first().locator('[role=progressbar]').getAttribute('aria-valuenow'), '40');
 

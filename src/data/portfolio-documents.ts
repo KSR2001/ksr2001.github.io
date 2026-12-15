@@ -24,7 +24,8 @@ export type TrainingRecord = {
   title: string | BilingualText;
   status: 'in-progress' | 'completed' | 'certified';
   description: string | BilingualText;
-  date?: BilingualText;
+  completedOn?: string;
+  dateLabel?: BilingualText;
   progress?: { label: string; percentage: number; updated: BilingualText; note: BilingualText };
   document?: TrainingDocument;
   imageId?: string;

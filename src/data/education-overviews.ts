@@ -28,7 +28,7 @@ type Degree = {
 const T = (de: string, en: string): Text => ({ de, en });
 const germanGrade = (value: string) => T(value, value.replace(',', '.'));
 
-export const academicGrades = { master: '1,7', thesis: '1,5', bachelor: '1,6', webInternship: '1,0' };
+export const academicGrades = { master: '1,8', thesis: '1,5', bachelor: '1,6', webInternship: '1,0' };
 export const masterCredits = 120;
 export const bachelorCgpa = T('8,97/10', '8.97/10');
 export const bachelorDistinction = T('Silbermedaille', 'Silver Medal');

@@ -36,6 +36,14 @@ export function createAdditionalSections({ tr, tx, esc, link, tags, attendanceLa
   const categoryLabels = (group, { categories }) => filterGroups[group]
     .filter(({ id }) => categories.includes(id)).map(({ title }) => tr(title));
   const categoryTags = (group, record) => tags(categoryLabels(group, record));
+  const certificateDate = new Intl.DateTimeFormat(language === 'de' ? 'de-DE' : 'en-GB', {
+    day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC',
+  });
+
+  function trainingDate(record) {
+    if (record.dateLabel) return tr(record.dateLabel);
+    return record.completedOn ? certificateDate.format(new Date(record.completedOn)) : '';
+  }
 
   function trainingResources(record) {
     const document = record.document;
@@ -58,7 +66,7 @@ export function createAdditionalSections({ tr, tx, esc, link, tags, attendanceLa
     const progress = record.progress;
     const percentage = progress?.percentage;
     const hasProgress = Number.isFinite(percentage) && percentage >= 0 && percentage <= 100;
-    const summary = [record.issuer, record.date && tr(record.date), record.duration && tr(record.duration)].filter(Boolean);
+    const summary = [record.issuer, trainingDate(record), record.duration && tr(record.duration)].filter(Boolean);
     return `<article class="card pad" data-training-card="${esc(record.id)}">
       <div class="label">${esc(labels[record.status])}</div><h3>${esc(tr(record.title))}</h3>
       <p>${esc(summary.join(' · '))}</p><p>${esc(tr(record.description))}${hasProgress ? ' · ' + tx('Stand', 'Updated') + ' ' + esc(tr(progress.updated)) : ''}</p>
@@ -99,7 +107,7 @@ export function createAdditionalSections({ tr, tx, esc, link, tags, attendanceLa
       [course ? tx('Anbieter', 'Provider') : tx('Anbieter', 'Issuer'), record.issuer],
       [tx('Status', 'Status'), labels[record.status]],
       [tx('Nachweis', 'Evidence type'), record.evidenceType],
-      [course ? tx('Abschlussdatum laut Bescheinigung', 'Completion date on certificate') : tx('Datum', 'Date'), record.date],
+      [course ? tx('Abschlussdatum laut Bescheinigung', 'Completion date on certificate') : tx('Datum', 'Date'), trainingDate(record)],
       [course ? tx('Dauer laut Bescheinigung', 'Certificate duration') : tx('Dauer', 'Duration'), record.duration],
       [tx('Kursleitung', 'Instructor'), record.instructor],
       ...(course ? [[tx('Kategorien', 'Categories'), categoryLabels('training', record).join(' · ')]] : []),
@@ -194,13 +202,6 @@ export function createAdditionalSections({ tr, tx, esc, link, tags, attendanceLa
   function cards(group, active) {
     const [records, render, emptyMessage] = grids[group];
     const matches = records.filter(({ categories }) => matchesCategory(categories, active));
-    if (group === 'training' && active === 'all' && matches[0]?.id === 'htb-cpts') {
-      const claudeIndex = matches.findIndex(({ id }) => id === 'udemy-claude-code-cowork');
-      if (claudeIndex > 1) {
-        const [claude] = matches.splice(claudeIndex, 1);
-        matches.splice(1, 0, claude);
-      }
-    }
     return matches.length ? matches.map(render).join('') : empty(emptyMessage);
   }
   return { cards, courseDetail, achievementDetail, articleDetail };
