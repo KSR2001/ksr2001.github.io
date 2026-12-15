@@ -4,11 +4,11 @@ import type { BilingualText, TrainingRecord } from './portfolio-documents.ts';
 
 const t = (en: string, de: string): BilingualText => ({ en, de });
 const cisco = 'Cisco Networking Academy';
-const ciscoDate = t('29 January 2021', '29. Januar 2021');
+const ciscoCompletedOn = '2021-01-29';
 const udemyInstructor = 'Krish Naik / KRISHAI Technologies Private Limited';
 const completion = t('Certificate of Completion', 'Abschlussbescheinigung');
 
-export const training: readonly TrainingRecord[] = [
+const trainingRecords: TrainingRecord[] = [
   {
     id: 'htb-cpts',
     categories: ['cyber'],
@@ -25,9 +25,21 @@ export const training: readonly TrainingRecord[] = [
     document: { type: 'progress-report', id: 'htb-cpts', date: t('23 Jun 2026', '23.06.2026') },
   },
   {
+    id: 'google-cybersecurity', categories: ['cyber'],
+    title: 'Google Cybersecurity Professional Certificate',
+    status: 'certified', issuer: 'Google · Coursera', completedOn: '2026-12-15',
+    evidenceType: t('Professional Certificate', 'Berufszertifikat'),
+    description: t('Nine-course programme in cybersecurity fundamentals, network defence, and incident detection and response.',
+      'Neunteiliges Kursprogramm zu Cybersicherheitsgrundlagen, Netzwerkverteidigung sowie Vorfallerkennung und -reaktion.'),
+    overview: t('The programme covered security risk management, network security, incident detection and response, and introductory automation using Python. Its technical exercises included Linux, SQL and security monitoring tools.',
+      'Das Programm behandelte Sicherheitsrisikomanagement, Netzwerksicherheit, Vorfallerkennung und -reaktion sowie grundlegende Automatisierung mit Python. Die technischen Übungen umfassten Linux, SQL und Werkzeuge zur Sicherheitsüberwachung.'),
+    skills: ['Python', 'Linux', 'SQL', 'SIEM', 'IDS', t('Network security', 'Netzwerksicherheit'), t('Incident response', 'Vorfallsreaktion')],
+    imageId: 'google-cybersecurity',
+  },
+  {
     id: 'cisco-cyber', categories: ['cyber'],
     title: 'Cisco Networking Academy — Introduction to Cybersecurity',
-    status: 'completed', issuer: cisco, date: ciscoDate,
+    status: 'completed', issuer: cisco, completedOn: ciscoCompletedOn,
     evidenceType: t('Certificate of Course Completion', 'Kursabschlussbescheinigung'),
     description: t('Foundations of cyber threats, network vulnerabilities and defensive measures.',
       'Grundlagen zu Cyberbedrohungen, Netzwerkschwachstellen und Schutzmaßnahmen.'),
@@ -39,7 +51,7 @@ export const training: readonly TrainingRecord[] = [
   {
     id: 'cisco-iot', categories: ['twin'],
     title: 'Cisco Networking Academy — Introduction to IoT',
-    status: 'completed', issuer: cisco, date: ciscoDate,
+    status: 'completed', issuer: cisco, completedOn: ciscoCompletedOn,
     evidenceType: t('Certificate of Course Completion', 'Kursabschlussbescheinigung'),
     description: t('The role of connected devices, data and automation in digital transformation.',
       'Die Rolle vernetzter Geräte, Daten und Automatisierung bei der digitalen Transformation.'),
@@ -52,7 +64,7 @@ export const training: readonly TrainingRecord[] = [
     id: 'udemy-data-science', categories: ['ai'],
     title: 'Complete Data Science, Machine Learning, DL, NLP Bootcamp',
     status: 'completed', issuer: 'Udemy', instructor: udemyInstructor,
-    evidenceType: completion, date: t('2 January 2025', '2. Januar 2025'),
+    evidenceType: completion, completedOn: '2025-01-02',
     duration: t('91.5 total hours', '91,5 Stunden insgesamt'),
     description: t('Coursework in data science, machine learning, deep learning and natural language processing.',
       'Kurs zu Data Science, maschinellem Lernen, Deep Learning und Verarbeitung natürlicher Sprache.'),
@@ -63,7 +75,7 @@ export const training: readonly TrainingRecord[] = [
     id: 'udemy-mathematics', categories: ['ai'],
     title: 'Mathematics-Basics to Advanced for Data Science And GenAI',
     status: 'completed', issuer: 'Udemy', instructor: udemyInstructor,
-    evidenceType: completion, date: t('1 June 2025', '1. Juni 2025'),
+    evidenceType: completion, completedOn: '2025-06-01',
     duration: t('23 total hours', '23 Stunden insgesamt'),
     description: t('Mathematical foundations for data science, machine learning and generative AI.',
       'Mathematische Grundlagen für Data Science, maschinelles Lernen und generative KI.'),
@@ -74,7 +86,7 @@ export const training: readonly TrainingRecord[] = [
     id: 'udemy-claude-code-cowork', categories: ['ai', 'dev'],
     title: 'The Complete Claude Code & Claude Cowork Masterclass [2026]',
     status: 'completed', issuer: 'Udemy', instructor: 'Prof. Ryan Ahmed, PhD, MBA / Stemplicity Inc.',
-    evidenceType: completion, date: t('14 December 2026', '14. Dezember 2026'),
+    evidenceType: completion, completedOn: '2026-12-14',
     duration: t('33.5 total hours', '33,5 Stunden insgesamt'),
     description: t('AI-assisted development and workflow automation with Claude Code, Claude Cowork and agent teams.',
       'KI-gestützte Entwicklung und Automatisierung von Arbeitsabläufen mit Claude Code, Claude Cowork und Agententeams.'),
@@ -85,7 +97,7 @@ export const training: readonly TrainingRecord[] = [
     id: 'udemy-mlops', categories: ['ai', 'dev'],
     title: 'Complete MLOps Bootcamp With 10+ End To End ML Projects',
     status: 'completed', issuer: 'Udemy', instructor: udemyInstructor,
-    evidenceType: completion, date: t('14 December 2026', '14. Dezember 2026'),
+    evidenceType: completion, completedOn: '2026-12-14',
     duration: t('51 total hours', '51 Stunden insgesamt'),
     description: t('Reproducible machine learning workflows, from experiment tracking and versioning to automated deployment and monitoring.',
       'Reproduzierbare ML-Workflows von der Versuchsprotokollierung und Versionierung bis zur automatisierten Bereitstellung und Überwachung.'),
@@ -98,7 +110,7 @@ export const training: readonly TrainingRecord[] = [
     status: 'completed',
     issuer: 'Amity Innovation & Design Center and Institution’s Innovation Council, Amity University',
     evidenceType: t('Certificate of Participation', 'Teilnahmebescheinigung'),
-    date: t('17–21 October 2020', '17.–21. Oktober 2020'),
+    completedOn: '2020-10-21', dateLabel: t('17–21 October 2020', '17.–21. Oktober 2020'),
     duration: t('Five days', 'Fünf Tage'),
     description: t('A bootcamp on product ideation and entrepreneurship at Amity University, Noida.',
       'Bootcamp zu Produktideen und Unternehmertum an der Amity University in Noida.'),
@@ -120,7 +132,7 @@ export const training: readonly TrainingRecord[] = [
     id: 'udemy-german-a1-b1', categories: ['languages'],
     title: 'Learn German with John Berlin A1-B1',
     status: 'completed', issuer: 'Udemy', instructor: 'John Berlin',
-    evidenceType: completion, date: t('24 May 2024', '24. Mai 2024'),
+    evidenceType: completion, completedOn: '2024-05-24',
     duration: t('33 total hours', '33 Stunden insgesamt'),
     description: t('German coursework covering A1–B1 grammar, writing, speaking and listening.',
       'Deutschkurs auf den Stufen A1–B1 mit Grammatik, Schreiben, Sprechen und Hörverstehen.'),
@@ -129,8 +141,13 @@ export const training: readonly TrainingRecord[] = [
   },
 ];
 
-for (const { id, course } of training) {
+for (const { id, course } of trainingRecords) {
   if (course && !isUdemyCourseUrl(course.url)) {
     throw new Error('Invalid official Udemy course URL: ' + id);
   }
 }
+
+export const training: readonly TrainingRecord[] = trainingRecords.sort((left, right) => {
+  const progressFirst = Number(right.status === 'in-progress') - Number(left.status === 'in-progress');
+  return progressFirst || (right.completedOn ?? '').localeCompare(left.completedOn ?? '');
+});

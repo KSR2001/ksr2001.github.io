@@ -10,6 +10,11 @@ type EvidenceImage = {
 };
 
 const images: Record<string, EvidenceImage> = {
+  'google-cybersecurity': {
+    path: '/assets/certifications/google-cybersecurity.jpg', width: 2300, height: 1778,
+    alt: { en: 'Google Cybersecurity Professional Certificate issued through Coursera.',
+      de: 'Berufszertifikat Google Cybersecurity, ausgestellt über Coursera.' },
+  },
   'udemy-data-science': {
     path: '/assets/certifications/udemy-data-science.jpg', width: 1072, height: 818,
     source: certificationSource('Data_Science_Certificate_Udemy.jpg'),
