@@ -21,7 +21,7 @@ export const filterGroups = {
   events: [technical('cyber'), technical('space'),
     category('defence', 'Defence & Security', 'Verteidigung & Sicherheit'),
     category('emerging', 'AI & Emerging Technologies', 'KI & neue Technologien'),
-    technical('gis'), technical('twin'),
+    technical('twin'),
     category('open-source', 'Software Engineering & Open Source', 'Softwareentwicklung & Open Source'),
   ],
   achievements: [

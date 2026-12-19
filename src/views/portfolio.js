@@ -86,6 +86,7 @@ export function createPortfolioView(language) {
 
   function projectCards(filter) {
     const matches = projects.filter((project) => matchesCategory(project.cat, filter));
+    if (!matches.length) return `<div class="empty">${tx('In dieser Kategorie sind derzeit keine Projekte aufgeführt.', 'No projects listed in this category yet.')}</div>`;
     return matches.map((project) => `<article class="card project reveal">
       ${projectGraphic(project, project.id, true)}
       <div class="pad">
@@ -286,14 +287,15 @@ export function createPortfolioView(language) {
     if (!category) return '';
     const related = projects.filter((project) => project.cat.includes(id));
     const skillList = (skills) => `<div class="skills">${skills.map((skill) => `<span>${esc(tr(skill))}</span>`).join('')}</div>`;
-    return `<div class="eyebrow">EXPERTISE</div>
-      <h2 id="detail-title">${esc(tr(category.title))}</h2><p>${esc(tr(category.desc))}</p>
+    return `<div data-overview-kind="categoryDetail" data-overview-id="${esc(id)}"><div class="eyebrow">EXPERTISE</div>
+      <h2 id="detail-title" class="expertise-title">${esc(tr(category.title))}</h2><p>${esc(tr(category.desc))}</p>
       <h3>${tx('Technologien & Forschungsthemen', 'Technologies & research topics')}</h3>
       ${skillList(category.skills)}
-      ${category.courseworkSkills?.length ? `<h4>${tx('Kenntnisse aus aktuellen Kursen', 'Skills covered in recent coursework')}</h4>${skillList(category.courseworkSkills)}` : ''}
+      ${category.courseworkSkills?.length ? `<h4>${tx('Kenntnisse aus Kursen und Weiterbildungen', 'Skills covered in coursework & training')}</h4>${skillList(category.courseworkSkills)}` : ''}
+      ${additional.relatedTraining(category.id)}
       <h3>${tx('Zugehörige Projekte', 'Related projects')}</h3>
-      <div class="stack">${related.map((project) => `<button type="button" class="textbtn" data-project="${esc(project.id)}">${esc(tr(project.title))} →</button>`).join('')}</div>
-      <button type="button" class="btn" data-view-category="${esc(category.id)}">${tx('Projektgalerie filtern', 'Filter project gallery')} →</button>`;
+      ${related.length ? `<div class="stack">${related.map((project) => `<button type="button" class="textbtn" data-project="${esc(project.id)}">${esc(tr(project.title))} →</button>`).join('')}</div>` : `<p>${tx('In diesem Fachgebiet sind derzeit keine Projekte aufgeführt.', 'No projects listed in this domain yet.')}</p>`}
+      <button type="button" class="btn" data-view-category="${esc(category.id)}">${tx('Projektgalerie filtern', 'Filter project gallery')} →</button></div>`;
   }
 
   function imageCredits() {

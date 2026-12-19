@@ -11,9 +11,29 @@ type EvidenceImage = {
 
 const images: Record<string, EvidenceImage> = {
   'google-cybersecurity': {
-    path: '/assets/certifications/google-cybersecurity.jpg', width: 2300, height: 1778,
+    path: '/assets/certifications/google-cybersecurity.png', width: 2310, height: 1785,
     alt: { en: 'Google Cybersecurity Professional Certificate issued through Coursera.',
       de: 'Berufszertifikat Google Cybersecurity, ausgestellt über Coursera.' },
+  },
+  'microsoft-cybersecurity-analyst': {
+    path: '/assets/certifications/microsoft-cybersecurity-analyst.png', width: 2310, height: 1785,
+    alt: { en: 'Microsoft Cybersecurity Analyst Professional Certificate issued through Coursera.',
+      de: 'Berufszertifikat Microsoft Cybersecurity Analyst, ausgestellt über Coursera.' },
+  },
+  'aws-cloud-technology-consultant': {
+    path: '/assets/certifications/aws-cloud-technology-consultant.png', width: 2310, height: 1785,
+    alt: { en: 'AWS Cloud Technology Consultant Professional Certificate issued through Coursera.',
+      de: 'Berufszertifikat AWS Cloud Technology Consultant, ausgestellt über Coursera.' },
+  },
+  'google-project-management': {
+    path: '/assets/certifications/google-project-management.png', width: 2310, height: 1785,
+    alt: { en: 'Google Project Management Professional Certificate issued through Coursera.',
+      de: 'Berufszertifikat Google Project Management, ausgestellt über Coursera.' },
+  },
+  'google-ai-essentials': {
+    path: '/assets/certifications/google-ai-essentials.png', width: 2310, height: 1785,
+    alt: { en: 'Google AI Essentials Specialization Certificate issued through Coursera.',
+      de: 'Spezialisierungszertifikat Google AI Essentials, ausgestellt über Coursera.' },
   },
   'udemy-data-science': {
     path: '/assets/certifications/udemy-data-science.jpg', width: 1072, height: 818,

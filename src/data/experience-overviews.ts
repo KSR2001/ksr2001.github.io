@@ -155,10 +155,6 @@ export const experienceOverviews = {
     ],
   },
   studentResearch: {
-    title: T(
-      'Studentische Hilfskraft — IoT, Geodatenwissenschaft, digitale Zwillinge und Deep Learning',
-      'Student Research Assistant — IoT, Geospatial Data Science, Digital Twins & Deep Learning',
-    ),
     location: muenster,
     summary: [
       T(

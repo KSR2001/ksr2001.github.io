@@ -9,7 +9,7 @@ The portfolio presents Kuldeep Singh’s engineering work and independent resear
 **Owner-approved amendment, 2026-12-06.** Production supports Aerospace Blue (`blue`), Emerald Intelligence (`emerald`), Quantum Violet (`violet`) and Executive Gold (`amber`), in that order. The original eight-palette Version 10 reference remains the historical visual baseline.
 
 - Preserve the aerospace and cybersecurity mission-control, premium professional research portfolio and interactive engineering laboratory concepts. Keep the approved typography, hierarchy, spacing, cards, portrait placements, header, button styling and mobile layout. Obtain owner approval for visual changes. [Design system](DESIGN_SYSTEM.md)
-- A fresh load starts in English with Aerospace Blue, dark mode and galaxy enabled. Appearance and language persistence both default to false. The top-right menu independently controls the four palettes, light/dark mode and the galaxy. There are 8 palette/mode combinations, 16 appearance combinations and 32 appearance-and-language combinations. Reset reads the palette, mode and galaxy defaults and preserves the current language. Language, appearance and galaxy changes retain the visitor’s section and browsing context where possible.
+- A fresh load starts in German with Aerospace Blue, dark mode and galaxy enabled. The English language option remains available. Appearance and language persistence both default to false. The top-right menu independently controls the four palettes, light/dark mode and the galaxy. There are 8 palette/mode combinations, 16 appearance combinations and 32 appearance-and-language combinations. Reset reads the palette, mode and galaxy defaults and preserves the current language. Language, appearance and galaxy changes retain the visitor’s section and browsing context where possible.
 - Keep the order below across body, section navigator and applicable header entries. Home is reached through the header brand with the professional portrait and full name, and through the section navigator. Preserve the larger introduction portrait.
 - The typed section registry owns section order, bilingual navigation labels and stable IDs. Desktop navigation shows page position, remaining percentage, passed/current/upcoming sections, clickable anchors and Up Next. Compact navigation preserves the same order and the visible current section on smaller screens.
 - Section links use native URL fragments. Keep headings visible below the sticky controls on link activation and allow Back/Forward navigation. Passive scrolling updates indicators without writing history. Language changes keep the current section where practical, and appearance changes preserve navigation state.
@@ -21,9 +21,9 @@ The portfolio presents Kuldeep Singh’s engineering work and independent resear
 | 01 | Expertise | Kompetenzen | `#expertise` |
 | 02 | Experience | Erfahrung | `#experience` |
 | 03 | Education | Ausbildung | `#education` |
-| 04 | Projects Lab | Projektlabor | `#projects` |
-| 05 | Research | Forschung | `#research` |
-| 06 | Certifications | Zertifikate | `#training` |
+| 04 | Certifications | Zertifikate | `#training` |
+| 05 | Projects Lab | Projektlabor | `#projects` |
+| 06 | Research | Forschung | `#research` |
 | 07 | Events | Events | `#events` |
 | 08 | Blog | Blog | `#blog` |
 | 09 | Connect | Kontakt | `#contact` |
@@ -31,7 +31,7 @@ The portfolio presents Kuldeep Singh’s engineering work and independent resear
 ## Home, expertise and education
 
 - Preserve the four homepage stat boxes. They show 120 completed master’s ECTS, the owner-confirmed final overall German master’s grade of 1,8 with the BSI thesis grade of 1,5 in the same box, 12 technical projects and three independent manuscripts.
-- Preserve all six expertise cards, detail dialogs, tags, related project links and category shortcuts. Their domains are cybersecurity and critical infrastructure, aerospace and satellite systems, AI and machine learning, geospatial data science and GIS, digital twins/IoT/3D simulation, and software engineering.
+- Preserve all six expertise cards, detail dialogs, tags, related project links and category shortcuts. The owner-approved maintenance update of 2026-12-19 sets their order to Cybersecurity, Agentic AI & Machine Learning, Aerospace & Geospatial Data Science, Cloud Technology & DevSecOps, Digital Twins & IoT, and Software Engineering & Project Management. The aerospace and geospatial project, research and event memberships are combined in one category. Distinguish skills covered in coursework from applied projects and research. Each expertise dialog links related training overviews and available certificate evidence; returning from the evidence viewer restores the selected expertise dialog and focus to the originating action.
 - Keep the University of Münster M.Sc. in Geoinformatics and Spatial Data Science, completed coursework and thesis, 1,8 overall and 1,5 for the thesis. Keep the Amity University Bachelor of Computer Applications, 8.97/10 Indian CGPA, 1,6 German equivalent and the silver medal for ranking second in academic performance. Claim issuance of official certificates only with owner confirmation.
 - Both degree cards link to their academic overviews and approved programme websites. Use the owner-supplied historical coursework. The master’s overview has four semesters totaling 120 ECTS, and the bachelor’s overview has six semesters.
 - Preserve language proficiency order and use a single editable level record per language across interfaces.
@@ -49,7 +49,7 @@ Keep the six entries in this order. The date range and explicit, localisable dur
 | Position | Organisation | Period | Duration (EN / DE) | Employment type (EN / DE) |
 | --- | --- | --- | --- | --- |
 | Master’s Thesis Researcher – ICS/OT Cybersecurity & ML | BSI, Bonn | January 2026 – July 2026 | 6 Months / 6 Monate | Thesis \| Full-Time / Masterarbeit \| Vollzeit |
-| Student Research Assistant | Spatial Intelligence Lab, University of Münster | October 2025 – September 2026 | 1 Year / 1 Jahr | Part-Time / Teilzeit |
+| Student Research Assistant (Geospatial Data Science) | Spatial Intelligence Lab, University of Münster | October 2025 – September 2026 | 1 Year / 1 Jahr | Part-Time / Teilzeit |
 | Geospatial Data Analyst | Spatial Intelligence Lab, University of Münster | April 2025 – September 2025 | 6 Months / 6 Monate | Internship \| Full-Time / Praktikum \| Vollzeit |
 | Programming Tutor | ZugZwang Academy | April 2023 – March 2024 | 1 Year / 1 Jahr | Part-Time / Teilzeit |
 | Web Developer | Bhawani Bhog Private Limited | January 2023 – July 2023 | 6 Months / 6 Monate | Internship \| Full-Time / Praktikum \| Vollzeit |
@@ -81,6 +81,7 @@ Watch Video appears only for an explicitly approved and configured source. Suppo
 - Preserve the research overview cards and dialogs for **AI-Driven Multimodal Anomaly Detection for Space Systems**, **AI-Enabled Space Situational Awareness**, and **Resilient Architectures for LEO Mega-Constellations**. Identify them as independent, non-peer-reviewed manuscripts. Publish only cleared PDFs or public links.
 - Present independent manuscripts and degree coursework in the bilingual Research Library, with category filters, review status, accurate attribution and related portfolio entries. Keep a Published Papers filter for verified formal publications. Open approved, byte-identical originals in a same-origin viewer that loads on visitor action, supports keyboard and mobile use, and releases document resources on close.
 - Keep Hack The Box CPTS preparation at 40% and show its in-progress status. Preserve completed Cisco Networking Academy training as training. Maintain progress in central content and distinguish completed courses, earned credentials, preparation and future goals.
+- The owner-approved featured training order is Hack The Box CPTS, Google Cybersecurity Professional Certificate, Microsoft Cybersecurity Analyst Professional Certificate, AWS Cloud Technology Consultant Professional Certificate, Google Project Management Professional Certificate and Google AI Essentials Certificate. The five Coursera records use complete, unedited on-demand PNG evidence and omit completion dates from their cards and course overviews. Their course overviews include the ordered module titles as printed on the certificate, with German translations in the German interface. All learning overviews use the owner's first-person voice, with detailed bilingual skills and curriculum grounded in available evidence and the official provider listings. Remaining training follows its existing order.
 - Preserve CYSAT (Paris, France), AFCEA (Bonn, Germany), Security Meetup (Bonn, Germany), European Defense Tech Hub (Berlin, Germany) and Berlin Security Conference (Berlin, Germany). All five were on-site. Render attendance inline, e.g. `Paris, France | On-Site` or `Paris, Frankreich | Vor Ort`, and use `Deutschland` in German entries for German cities. Support on-site, online and hybrid for future events.
 - Ground bilingual event overviews in dated primary sources. Describe the public programme and professional relevance without inferring which sessions the owner attended or claiming any speaker or organiser role.
 - Keep the blog and its bilingual empty state until approved articles are ready. Support Markdown or MDX posts on the approved technical subjects. Preserve Connect with LinkedIn and the approved city, and the footer links and Back to top action.

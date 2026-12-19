@@ -1,6 +1,6 @@
 import type { BilingualText } from './portfolio-documents';
 
-export type ResearchCategory = 'cyber' | 'space' | 'ai' | 'gis' | 'twin' | 'dev';
+export type ResearchCategory = 'cyber' | 'space' | 'ai' | 'cloud' | 'twin' | 'dev';
 export type ResearchKind = 'manuscript' | 'review' | 'proposal' | 'study' | 'technical' | 'internship' | 'presentation' | 'published';
 
 export type ResearchOverview = {
@@ -112,7 +112,7 @@ export const academicResearch: AcademicResearch[] = [
   {
     id: 'breeze-gis', title: T('BreezePlan: Webanwendung für Freizeitaktivitäten', 'BreezePlan Web Application'),
     sourceTitle: '‘BreezePlan’ Web Application', level: 'masters', kind: 'technical', status: 'coursework', year: 2025,
-    categories: ['gis', 'dev'], authorship: teamReport, projects: ['breeze'],
+    categories: ['space', 'dev'], authorship: teamReport, projects: ['breeze'],
     summary: T('Bericht aus Geoinformation in der Gesellschaft über die Konzeption einer wetterbezogenen Anwendung.', 'Geoinformation in Society report on a weather-aware outdoor activity application.'),
     objective: T('Der Bericht untersucht, wie eine Anwendung Angebote für Freizeitaktivitäten in Münster mit Wetter und individuellen Rahmenbedingungen verbinden kann.', 'The report examines how an application could bring outdoor activity options in Münster together with weather and individual constraints.'),
     methodology: T('Die Gruppe übersetzte Anforderungen an Zeit, Fitness und Wetter in Eingaben für einen Vorschlagsworkflow. Der Bericht stellt geplante Funktionen dem erreichten Stand gegenüber und erläutert Entscheidungen zu Oberfläche, Datenaufbereitung und Tests des Prototyps.',
@@ -126,7 +126,7 @@ export const academicResearch: AcademicResearch[] = [
   {
     id: 'remote-detection', title: T('Objekterkennung in der Fernerkundung', 'Object Detection in Remote Sensing'),
     sourceTitle: '06 Object Detection in Remote Sensing', level: 'masters', kind: 'review', status: 'coursework', year: 2024,
-    categories: ['ai', 'gis'], authorship: individual, projects: ['satellite'],
+    categories: ['ai', 'space'], authorship: individual, projects: ['satellite'],
     summary: T('Literaturbasierte Seminararbeit über Objekterkennung in Luft- und Satellitenbildern.', 'Seminar literature review on object detection in aerial and satellite imagery.'),
     objective: T('Die Seminararbeit untersucht, warum Objektgröße, wechselnde Ausrichtung und hohe Dichte die Erkennung in Fernerkundungsbildern erschweren.', 'The seminar paper examines why object scale, orientation and density complicate detection in remote-sensing images.'),
     methodology: T('Sie vergleicht merkmalsbasierte Verfahren mit Deep-Learning-Architekturen und fasst veröffentlichte Studien zu gerichteten Begrenzungsrahmen, YOLO-Varianten und mehrskaligen Merkmalen zusammen. Die Arbeit erläutert außerdem, wie Überlappungs- und Präzisionsmaße in diesen Studien verwendet werden.',
@@ -140,7 +140,7 @@ export const academicResearch: AcademicResearch[] = [
   {
     id: 'lbs', title: T('Persuasive Technologien für nachhaltige urbane Mobilität', 'The Role of Persuasive Technologies in Sustainable Urban Mobility'),
     sourceTitle: 'A Review - The Role of Persuasive Technologies in Sustainable Urban Mobility',
-    level: 'masters', kind: 'review', status: 'coursework', year: 2024, categories: ['gis'], authorship: individual,
+    level: 'masters', kind: 'review', status: 'coursework', year: 2024, categories: ['space'], authorship: individual,
     summary: T('Literaturübersicht zu digitalen Ansätzen, die nachhaltige Verkehrsmittelwahl unterstützen sollen.', 'Literature review of digital interventions intended to encourage sustainable travel choices.'),
     objective: T('Die Arbeit fragt, welche digitalen Strategien nachhaltige Verkehrsmittelwahl unterstützen sollen und wie die Wirksamkeit dieser Strategien untersucht wurde.',
       'The review asks which digital strategies aim to encourage sustainable travel choices and how researchers have evaluated them.'),
@@ -155,7 +155,7 @@ export const academicResearch: AcademicResearch[] = [
   {
     id: 'internship-report', title: T('Praxissemester am Spatial Intelligence Lab', 'Spatial Intelligence Lab: External Semester Report'),
     sourceTitle: 'External Semester Report', level: 'masters', kind: 'internship', status: 'coursework', year: 2025,
-    categories: ['gis', 'twin', 'dev'], authorship: teamReport, projects: ['dashboard','spockly','iot','sensebox-interpolation'], experiences: ['geospatial-internship'],
+    categories: ['space', 'twin', 'dev'], authorship: teamReport, projects: ['dashboard','spockly','iot','sensebox-interpolation'], experiences: ['geospatial-internship'],
     summary: T('Praktikumsbericht zu Geodatenanalyse, visueller Programmierung und Umweltmessung.', 'Internship report on geospatial analysis, visual programming and environmental monitoring.'),
     objective: T('Der Bericht erläutert Aufgaben aus dem sechsmonatigen Praxissemester am Spatial Intelligence Lab. Drei Arbeitsstränge verbinden Geodaten, Softwareentwicklung und die technische Darstellung von Messwerten.',
       'The report describes work from the six-month placement at the Spatial Intelligence Lab. Three workstreams connect spatial data, software development and visualisation of measurements.'),
@@ -186,7 +186,7 @@ export const academicResearch: AcademicResearch[] = [
   {
     id: 'routes', title: T('Ein heuristisches Modell begrenzter Routenwahl im Stadtraum', 'A Heuristic Model of Bounded Route Choice in Urban Areas'),
     sourceTitle: 'A heuristic model of bounded route choice in urban areas (Manley 2015)',
-    level: 'masters', kind: 'presentation', status: 'coursework', year: 2024, categories: ['gis'], authorship: individual,
+    level: 'masters', kind: 'presentation', status: 'coursework', year: 2024, categories: ['space'], authorship: individual,
     summary: T('Kurspräsentation zu einer veröffentlichten Studie über räumliche Entscheidungsfindung.', 'Course presentation on a published study of spatial decision-making.'),
     objective: T('Die Präsentation erläutert, wie Menschen Routen unter begrenzter Ortskenntnis planen können.', 'The presentation explains how people may plan routes with incomplete knowledge of a city.'),
     methodology: T('Sie fasst Manleys Modell mit Regionen, Entscheidungsknoten und Straßen zusammen. Zunächst werden ungeeignete Regionen ausgeschlossen. Anschließend wird unter den verbliebenen Möglichkeiten anhand priorisierter Hinweise eine Route gewählt.',
@@ -199,7 +199,7 @@ export const academicResearch: AcademicResearch[] = [
   {
     id: 'sii', title: T('Datenintegration für ein System zur Empfehlung von Freizeitaktivitäten', 'Data Integration to Outdoor Activity Suggestion System'),
     sourceTitle: 'Data Integration to Outdoor Activity Suggestion System',
-    level: 'masters', kind: 'technical', status: 'coursework', year: 2025, categories: ['gis', 'dev'], authorship: teamReport, projects: ['breeze'],
+    level: 'masters', kind: 'technical', status: 'coursework', year: 2025, categories: ['space', 'dev'], authorship: teamReport, projects: ['breeze'],
     summary: T('Technischer Kursbericht zur Integration von Wetter-, Standort- und Aktivitätsdaten.', 'Technical coursework report on integrating weather, location and activity data.'),
     objective: T('Der Bericht untersucht die Datenintegration hinter einer ortsbezogenen Aktivitätsempfehlung. Das System soll verfügbare Aktivitäten mit Wetter, Standort und Zeitbudget verknüpfen.',
       'The report examines the data integration behind a location-aware activity recommendation. It aims to combine an activity catalogue with weather, location and time constraints.'),
