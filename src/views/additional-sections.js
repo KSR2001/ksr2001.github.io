@@ -45,6 +45,13 @@ export function createAdditionalSections({ tr, tx, esc, link, tags, attendanceLa
     return record.completedOn ? certificateDate.format(new Date(record.completedOn)) : '';
   }
 
+  function trainingDuration(record) {
+    if (record.estimatedHours !== undefined) {
+      return tx(`${record.estimatedHours} Stunden`, `${record.estimatedHours} hours`);
+    }
+    return record.duration ? tr(record.duration) : '';
+  }
+
   function trainingResources(record) {
     const document = record.document;
     if (document?.type === 'progress-report') {
@@ -55,10 +62,11 @@ export function createAdditionalSections({ tr, tx, esc, link, tags, attendanceLa
         ${pdf.source ? link(pdf.source, tx('Auf GitHub öffnen', 'Open on GitHub')) : ''}</div>`;
     }
     const label = tx('Zertifikat ansehen', 'View Certificate');
+    const courseLabel = record.issuer.endsWith('· Coursera') ? tx('Coursera-Kurs', 'Coursera Course') : tx('Udemy-Kurs', 'Udemy Course');
     return [
       document && pdfActions(document.id, label),
       imageActions(record.imageId, label),
-      record.course && link(record.course.url, tx('Udemy-Kurs', 'Udemy Course')),
+      record.course && link(record.course.url, courseLabel),
     ].filter(Boolean).join('');
   }
 
@@ -66,7 +74,9 @@ export function createAdditionalSections({ tr, tx, esc, link, tags, attendanceLa
     const progress = record.progress;
     const percentage = progress?.percentage;
     const hasProgress = Number.isFinite(percentage) && percentage >= 0 && percentage <= 100;
-    const summary = [record.issuer, trainingDate(record), record.duration && tr(record.duration)].filter(Boolean);
+    const duration = trainingDuration(record);
+    const summary = [record.issuer, trainingDate(record), record.estimatedHours === undefined
+      ? duration : tx(`ca. ${duration}`, `Estimated ${duration}`)].filter(Boolean);
     return `<article class="card pad" data-training-card="${esc(record.id)}">
       <div class="label">${esc(labels[record.status])}</div><h3>${esc(tr(record.title))}</h3>
       <p>${esc(summary.join(' · '))}</p><p>${esc(tr(record.description))}${hasProgress ? ' · ' + tx('Stand', 'Updated') + ' ' + esc(tr(progress.updated)) : ''}</p>
@@ -79,15 +89,19 @@ export function createAdditionalSections({ tr, tx, esc, link, tags, attendanceLa
   function renderCourseCoverage(course) {
     return `
       <h3>${overviewLabels.training}</h3>
-      <p class="label">${tx('Aktuell offiziell aufgeführte Kursinhalte', 'Current officially listed course coverage')}</p>
+      <p class="label">${tx('Meine Lernerfahrungen', 'My Learning Experience')}</p>
       <p>${esc(tr(course.summary))}</p>
+      ${course.modules?.length ? `<div data-course-section="modules">
+        <h3>${tx('Kursmodule (laut Zertifikat)', 'Course Modules (as listed on certificate)')}</h3>
+        <ol>${course.modules.map((module) => `<li><span lang="en">${esc(module.en)}</span>${language === 'de' ? ` <small>(${esc(module.de)})</small>` : ''}</li>`).join('')}</ol>
+      </div>` : ''}
       <div data-course-section="outcomes">
-        <h3>${tx('Lernziele', 'Learning Outcomes')}</h3>
+        <h3>${tx('Was ich gelernt habe', 'What I Learned')}</h3>
         ${course.learningOutcomes.map(({ title, items }) => `<h4>${esc(tr(title))}</h4>
           <ul>${items.map((item) => `<li>${esc(tr(item))}</li>`).join('')}</ul>`).join('')}
       </div>
       <div data-course-section="skills">
-        <h3>${tx('Behandelte Kompetenzen und Technologien', 'Skills & Technologies Covered')}</h3>
+        <h3>${tx('Meine Kompetenzen und Technologien', 'My Skills & Technologies')}</h3>
         ${course.skills.map((group) => `<h4>${esc(tr(group.title))}</h4>${tags(group.tags.map(tr))}`).join('')}
       </div>
       <div data-course-section="curriculum">
@@ -108,7 +122,8 @@ export function createAdditionalSections({ tr, tx, esc, link, tags, attendanceLa
       [tx('Status', 'Status'), labels[record.status]],
       [tx('Nachweis', 'Evidence type'), record.evidenceType],
       [course ? tx('Abschlussdatum laut Bescheinigung', 'Completion date on certificate') : tx('Datum', 'Date'), trainingDate(record)],
-      [course ? tx('Dauer laut Bescheinigung', 'Certificate duration') : tx('Dauer', 'Duration'), record.duration],
+      [record.estimatedHours !== undefined ? tx('Geschätzte Kursdauer', 'Estimated course duration')
+        : course ? tx('Dauer laut Bescheinigung', 'Certificate duration') : tx('Dauer', 'Duration'), trainingDuration(record)],
       [tx('Kursleitung', 'Instructor'), record.instructor],
       ...(course ? [[tx('Kategorien', 'Categories'), categoryLabels('training', record).join(' · ')]] : []),
     ].filter(([, value]) => value);
@@ -121,6 +136,26 @@ export function createAdditionalSections({ tr, tx, esc, link, tags, attendanceLa
       ${course ? `<h3>${tx('Kursressourcen', 'Course Resources')}</h3>` : ''}
       <div class="links">${trainingResources(record)}</div>
     </div>`;
+  }
+
+  function relatedTraining(categoryId) {
+    const records = training.filter((record) => record.categories.includes(categoryId) && (record.overview || record.course));
+    if (!records.length) return '';
+    return `<h3>${tx('Zugehörige Zertifikate & Weiterbildungen', 'Related Certifications & Training')}</h3>
+      <div class="stack" data-related-training>${records.map((record) => {
+        const document = record.document;
+        const viewCertificate = tx('Zertifikat ansehen', 'View Certificate');
+        const evidence = record.imageId && evidenceImage(record.imageId)
+          ? button('image', record.imageId, viewCertificate)
+          : document && visiblePdf(document.id)
+            ? button('pdf', document.id, document.type === 'progress-report'
+              ? tx('Lernfortschritt ansehen', 'View Progress Report') : viewCertificate)
+            : '';
+        return `<div class="related-training-item" role="group" aria-label="${esc(tr(record.title))}">
+          ${button('course', record.id, tr(record.title))}
+          ${evidence ? `<div class="links">${evidence}</div>` : ''}
+        </div>`;
+      }).join('')}</div>`;
   }
 
   function eventCard(event) {
@@ -204,5 +239,5 @@ export function createAdditionalSections({ tr, tx, esc, link, tags, attendanceLa
     const matches = records.filter(({ categories }) => matchesCategory(categories, active));
     return matches.length ? matches.map(render).join('') : empty(emptyMessage);
   }
-  return { cards, courseDetail, achievementDetail, articleDetail };
+  return { cards, courseDetail, relatedTraining, achievementDetail, articleDetail };
 }

@@ -24,7 +24,8 @@ const copy = navigationCopy(defaultLanguage);
       {headerSections.map(({ id, label }) => <a href={sectionHref(id)} data-section-link={id}>{label[defaultLanguage]}</a>)}
     </nav>
     <div class="controls">
-      <button id="language" type="button" aria-label={tx('Switch to English', 'Auf Deutsch wechseln')}>
+      <button id="language" type="button" lang={defaultLanguage === 'de' ? 'en' : 'de'}
+        aria-label={tx('Switch to English', 'Auf Deutsch wechseln')} title={tx('Switch to English', 'Auf Deutsch wechseln')}>
         {defaultLanguage === 'de' ? 'EN' : 'DE'}
       </button>
       <AppearanceMenu tx={tx} />

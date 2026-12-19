@@ -173,10 +173,21 @@ export function initializeNavigation() {
     invalidateGeometry();
   }
 
+  function readingItems(section: HTMLElement) {
+    return [...section.querySelectorAll<HTMLElement>('article, button[data-cat]')];
+  }
+
   function capturePosition() {
     const { scroll, active } = currentPosition();
+    // Translated cards keep their order but can change height, especially on mobile.
+    const items = readingItems(targets[active]!);
+    const itemIndex = items.findIndex((item) => {
+      const bounds = item.getBoundingClientRect();
+      return bounds.top <= activationInset && bounds.bottom > activationInset;
+    });
+    const itemOffset = itemIndex < 0 ? 0 : activationInset - items[itemIndex]!.getBoundingClientRect().top;
     return { edge: scroll.position === 0 ? 'top' : scroll.atBottom ? 'bottom' : undefined,
-      section: active, offset: scroll.position - starts[active]! };
+      section: active, offset: scroll.position - starts[active]!, itemIndex, itemOffset };
   }
 
   function restorePosition(bookmark: ReturnType<typeof capturePosition>) {
@@ -186,9 +197,15 @@ export function initializeNavigation() {
     else if (!bookmark.edge) {
       const start = starts[bookmark.section]!;
       const next = starts[bookmark.section + 1];
+      const item = readingItems(targets[bookmark.section]!)[bookmark.itemIndex];
+      position = start + bookmark.offset;
+      if (item) {
+        const bounds = item.getBoundingClientRect();
+        position = scroller.scrollTop + bounds.top + Math.min(bookmark.itemOffset, bounds.height - 1) - activationInset;
+      }
       // Keep the reading line in the same section if the translated copy is shorter.
       const limit = next === undefined ? maxScroll : next - activationInset - 1;
-      position = Math.min(limit, Math.max(start - activationInset, start + bookmark.offset));
+      position = Math.min(limit, Math.max(start - activationInset, position));
     }
     window.scrollTo({ top: Math.min(maxScroll, Math.max(0, position)), behavior: 'instant' });
     queue();

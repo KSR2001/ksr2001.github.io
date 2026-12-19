@@ -40,8 +40,12 @@ export function initializePortfolio(navigation) {
     document.title = view.title;
     document.querySelector('meta[name="description"]').content = view.description;
     document.querySelector('#skip').textContent = tx('Zum Inhalt', 'Skip to content');
-    languageButton.textContent = language === 'de' ? 'EN' : 'DE';
-    languageButton.setAttribute('aria-label', tx('Switch to English', 'Auf Deutsch wechseln'));
+    const destinationLanguage = language === 'de' ? 'en' : 'de';
+    const languageLabel = tx('Switch to English', 'Auf Deutsch wechseln');
+    languageButton.lang = destinationLanguage;
+    languageButton.textContent = destinationLanguage.toUpperCase();
+    languageButton.title = languageLabel;
+    languageButton.setAttribute('aria-label', languageLabel);
     closeButton.setAttribute('aria-label', tx('Schließen', 'Close'));
     main.innerHTML = view.sections(selected);
     footer.innerHTML = view.footer();
@@ -87,13 +91,15 @@ export function initializePortfolio(navigation) {
       researchDetail: tx('Zurück zum Forschungsüberblick', 'Back to Research Overview'),
       courseDetail: tx('Zurück zur Kursübersicht', 'Back to Course Overview'),
       achievementDetail: tx('Zurück zur Leistungsübersicht', 'Back to Achievement Overview'),
+      categoryDetail: tx('Zurück zum Fachgebiet', 'Back to Expertise'),
     };
     const kind = researchId ? 'researchDetail' : overview?.dataset.overviewKind;
     const id = researchId ?? overview?.dataset.overviewId;
     if (!id || !Object.hasOwn(labels, kind)) return undefined;
     return {
       id, kind, label: labels[kind], position: dialog.scrollTop,
-      selector: trigger.dataset.image ? '[data-image]' : '[data-pdf]',
+      selector: trigger.dataset.image ? `[data-image="${CSS.escape(trigger.dataset.image)}"]`
+        : `[data-pdf="${CSS.escape(trigger.dataset.pdf)}"]`,
     };
   }
 

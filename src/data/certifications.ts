@@ -1,5 +1,6 @@
+import { awsCloudDetails, googleAiDetails, googleCybersecurityDetails, googleProjectDetails, microsoftCybersecurityDetails } from './coursera-overviews.ts';
 import { claudeDetails, dataScienceDetails, germanDetails, mathematicsDetails, mlopsDetails } from './udemy-overviews.ts';
-import { isUdemyCourseUrl } from './portfolio-documents.ts';
+import { isCourseraCourseUrl, isUdemyCourseUrl } from './portfolio-documents.ts';
 import type { BilingualText, TrainingRecord } from './portfolio-documents.ts';
 
 const t = (en: string, de: string): BilingualText => ({ en, de });
@@ -7,8 +8,9 @@ const cisco = 'Cisco Networking Academy';
 const ciscoCompletedOn = '2021-01-29';
 const udemyInstructor = 'Krish Naik / KRISHAI Technologies Private Limited';
 const completion = t('Certificate of Completion', 'Abschlussbescheinigung');
+const professionalCertificate = t('Professional Certificate', 'Berufszertifikat');
 
-const trainingRecords: TrainingRecord[] = [
+const featuredTraining: TrainingRecord[] = [
   {
     id: 'htb-cpts',
     categories: ['cyber'],
@@ -16,6 +18,9 @@ const trainingRecords: TrainingRecord[] = [
     issuer: 'Hack The Box',
     status: 'in-progress',
     description: t('Penetration tester learning path', 'Penetration-Tester-Lernpfad'),
+    overview: t('During my ongoing CPTS preparation, I have strengthened my foundations in Linux, Windows, network protocols and the penetration testing process. I have worked through network enumeration with Nmap, web reconnaissance and HTTP requests, footprinting, vulnerability assessments, file transfer techniques and introductory shells and payloads in authorised training environments. I am developing a systematic approach to documenting findings and understanding their impact, while continuing to study the remaining penetration testing modules in preparation for the certification.',
+      'Während meiner laufenden CPTS-Vorbereitung habe ich meine Grundlagen in Linux, Windows, Netzwerkprotokollen und dem Penetrationstest-Prozess vertieft. Ich habe Netzwerkerkundung mit Nmap, Web-Reconnaissance und HTTP-Anfragen, Footprinting, Schwachstellenbewertung, Dateiübertragungstechniken sowie grundlegende Shells und Payloads in autorisierten Lernumgebungen bearbeitet. Ich entwickle einen systematischen Ansatz zur Dokumentation von Ergebnissen und zur Bewertung ihrer Auswirkungen, während ich die verbleibenden Penetrationstest-Module zur Vorbereitung auf die Zertifizierung weiter erarbeite.'),
+    skills: ['Linux', 'Windows', 'Nmap', 'HTTP', t('Network enumeration', 'Netzwerkerkundung'), t('Web reconnaissance', 'Web-Reconnaissance'), t('Vulnerability assessment', 'Schwachstellenbewertung'), t('Shells and payloads', 'Shells und Payloads'), t('Penetration testing methodology', 'Penetrationstest-Methodik')],
     progress: {
       label: 'CPTS',
       percentage: 40,
@@ -27,15 +32,56 @@ const trainingRecords: TrainingRecord[] = [
   {
     id: 'google-cybersecurity', categories: ['cyber'],
     title: 'Google Cybersecurity Professional Certificate',
-    status: 'certified', issuer: 'Google · Coursera', completedOn: '2026-12-15',
-    evidenceType: t('Professional Certificate', 'Berufszertifikat'),
+    status: 'certified', issuer: 'Google · Coursera',
+    evidenceType: professionalCertificate,
+    estimatedHours: 133,
     description: t('Nine-course programme in cybersecurity fundamentals, network defence, and incident detection and response.',
       'Neunteiliges Kursprogramm zu Cybersicherheitsgrundlagen, Netzwerkverteidigung sowie Vorfallerkennung und -reaktion.'),
-    overview: t('The programme covered security risk management, network security, incident detection and response, and introductory automation using Python. Its technical exercises included Linux, SQL and security monitoring tools.',
-      'Das Programm behandelte Sicherheitsrisikomanagement, Netzwerksicherheit, Vorfallerkennung und -reaktion sowie grundlegende Automatisierung mit Python. Die technischen Übungen umfassten Linux, SQL und Werkzeuge zur Sicherheitsüberwachung.'),
-    skills: ['Python', 'Linux', 'SQL', 'SIEM', 'IDS', t('Network security', 'Netzwerksicherheit'), t('Incident response', 'Vorfallsreaktion')],
+    course: googleCybersecurityDetails,
     imageId: 'google-cybersecurity',
   },
+  {
+    id: 'microsoft-cybersecurity-analyst', categories: ['cyber', 'cloud'],
+    title: 'Microsoft Cybersecurity Analyst Professional Certificate',
+    status: 'certified', issuer: 'Microsoft · Coursera', evidenceType: professionalCertificate,
+    estimatedHours: 190,
+    description: t('Nine-course professional programme in enterprise cybersecurity, cloud security, identity and access management, and threat mitigation.',
+      'Neunteiliges Berufszertifikatsprogramm zu Unternehmens- und Cloud-Sicherheit, Identitäts- und Zugriffsmanagement sowie Bedrohungsabwehr.'),
+    course: microsoftCybersecurityDetails,
+    imageId: 'microsoft-cybersecurity-analyst',
+  },
+  {
+    id: 'aws-cloud-technology-consultant', categories: ['cloud', 'dev'],
+    title: 'AWS Cloud Technology Consultant Professional Certificate',
+    status: 'certified', issuer: 'Amazon Web Services · Coursera', evidenceType: professionalCertificate,
+    estimatedHours: 91,
+    description: t('Nine-course professional programme in AWS cloud architecture, application development, workload support, automation and DevOps.',
+      'Neunteiliges Berufszertifikatsprogramm zu AWS-Cloud-Architektur, Anwendungsentwicklung, Workload-Support, Automatisierung und DevOps.'),
+    course: awsCloudDetails,
+    imageId: 'aws-cloud-technology-consultant',
+  },
+  {
+    id: 'google-project-management', categories: ['dev', 'business'],
+    title: 'Google Project Management Professional Certificate',
+    status: 'certified', issuer: 'Google · Coursera', evidenceType: professionalCertificate,
+    estimatedHours: 143,
+    description: t('Seven-course programme in project initiation, planning, execution and agile project management.',
+      'Siebenteiliges Programm zu Projektinitiierung, Planung, Durchführung und agilem Projektmanagement.'),
+    course: googleProjectDetails,
+    imageId: 'google-project-management',
+  },
+  {
+    id: 'google-ai-essentials', categories: ['ai'],
+    title: 'Google AI Essentials Certificate',
+    status: 'completed', issuer: 'Google · Coursera', evidenceType: t('Specialization Certificate', 'Spezialisierungszertifikat'),
+    description: t('Five-course specialization in AI fundamentals, prompt engineering, productivity and responsible use of AI tools.',
+      'Fünfteilige Spezialisierung zu KI-Grundlagen, Prompt Engineering, Produktivität und verantwortungsvoller KI-Nutzung.'),
+    course: googleAiDetails,
+    imageId: 'google-ai-essentials',
+  },
+];
+
+const trainingRecords: TrainingRecord[] = [
   {
     id: 'cisco-cyber', categories: ['cyber'],
     title: 'Cisco Networking Academy — Introduction to Cybersecurity',
@@ -43,9 +89,9 @@ const trainingRecords: TrainingRecord[] = [
     evidenceType: t('Certificate of Course Completion', 'Kursabschlussbescheinigung'),
     description: t('Foundations of cyber threats, network vulnerabilities and defensive measures.',
       'Grundlagen zu Cyberbedrohungen, Netzwerkschwachstellen und Schutzmaßnahmen.'),
-    overview: t('The course introduced the impact of cyber incidents across industries, common network weaknesses, and Cisco’s approach to threat detection and defence. It provided a foundation for my later work in cybersecurity.',
-      'Der Kurs behandelte die Folgen von Cybervorfällen in verschiedenen Branchen, typische Netzwerkschwachstellen und den Ansatz von Cisco zur Bedrohungserkennung und Abwehr. Er legte eine Grundlage für meine spätere Arbeit in der Cybersicherheit.'),
-    skills: [t('Cybersecurity fundamentals', 'Grundlagen der Cybersicherheit'), t('Network security awareness', 'Bewusstsein für Netzwerksicherheit'), t('Threat detection concepts', 'Konzepte der Bedrohungserkennung')],
+    overview: t('I developed an introductory understanding of cybersecurity and how digital threats affect individuals and organisations. I studied common attack methods, malware, network weaknesses and consequences for business operations. I learned why personal data protection, secure online practices, defensive controls, detection and response matter. These concepts gave me a starting point for my later cybersecurity coursework, penetration testing preparation and research on resilient systems.',
+      'Ich habe ein grundlegendes Verständnis der Cybersicherheit entwickelt und gelernt, wie digitale Bedrohungen Einzelpersonen und Organisationen betreffen. Ich habe typische Angriffsmethoden, Schadsoftware, Netzwerkschwachstellen und Folgen für Geschäftsabläufe untersucht. Ich habe gelernt, warum der Schutz personenbezogener Daten, sichere Online-Praktiken, Abwehrmaßnahmen, Erkennung und Reaktion wichtig sind. Diese Konzepte bildeten einen Ausgangspunkt für meine späteren Cybersicherheitskurse, meine Penetrationstestvorbereitung und meine Forschung zu resilienten Systemen.'),
+    skills: [t('Cybersecurity fundamentals', 'Grundlagen der Cybersicherheit'), t('Network security awareness', 'Bewusstsein für Netzwerksicherheit'), t('Threat detection concepts', 'Konzepte der Bedrohungserkennung'), t('Malware and attack awareness', 'Bewusstsein für Schadsoftware und Angriffe'), t('Online privacy', 'Online-Datenschutz'), t('Defensive security concepts', 'Defensive Sicherheitskonzepte')],
     document: { id: 'cisco-cyber', type: 'certificate' },
   },
   {
@@ -55,13 +101,13 @@ const trainingRecords: TrainingRecord[] = [
     evidenceType: t('Certificate of Course Completion', 'Kursabschlussbescheinigung'),
     description: t('The role of connected devices, data and automation in digital transformation.',
       'Die Rolle vernetzter Geräte, Daten und Automatisierung bei der digitalen Transformation.'),
-    overview: t('The course explained how software, data, automation and security support connected systems and digital transformation. These foundations informed my later work integrating sensors and data into digital-twin projects.',
-      'Der Kurs erläuterte, wie Software, Daten, Automatisierung und Sicherheit vernetzte Systeme und die digitale Transformation unterstützen. Diese Grundlagen flossen später in meine Arbeit zur Integration von Sensoren und Daten in digitale Zwillinge ein.'),
-    skills: [t('IoT fundamentals', 'IoT-Grundlagen'), t('Digital transformation', 'Digitale Transformation'), t('Data and automation', 'Daten und Automatisierung')],
+    overview: t('I learned how connected devices, communications, software and data support the Internet of Things. I explored how device programming, data collection and analysis, and automation contribute to digital transformation. I also studied why security and privacy are important when physical devices are connected to information systems. These foundations informed my later work with ESP32 sensors, environmental measurements and interactive digital twins.',
+      'Ich habe gelernt, wie vernetzte Geräte, Kommunikation, Software und Daten das Internet der Dinge unterstützen. Ich habe untersucht, wie Geräteprogrammierung, Datenerfassung und -analyse sowie Automatisierung zur digitalen Transformation beitragen. Außerdem habe ich gelernt, warum Sicherheit und Datenschutz wichtig sind, wenn physische Geräte mit Informationssystemen verbunden werden. Diese Grundlagen flossen später in meine Arbeit mit ESP32-Sensoren, Umweltmessungen und interaktiven digitalen Zwillingen ein.'),
+    skills: [t('IoT fundamentals', 'IoT-Grundlagen'), t('Connected devices', 'Vernetzte Geräte'), t('Digital transformation', 'Digitale Transformation'), t('Device programming concepts', 'Konzepte der Geräteprogrammierung'), t('Data collection and analysis', 'Datenerfassung und -analyse'), t('Automation', 'Automatisierung'), t('IoT security awareness', 'Bewusstsein für IoT-Sicherheit')],
     document: { id: 'cisco-iot', type: 'certificate' },
   },
   {
-    id: 'udemy-data-science', categories: ['ai'],
+    id: 'udemy-data-science', categories: ['ai', 'space'],
     title: 'Complete Data Science, Machine Learning, DL, NLP Bootcamp',
     status: 'completed', issuer: 'Udemy', instructor: udemyInstructor,
     evidenceType: completion, completedOn: '2025-01-02',
@@ -72,7 +118,7 @@ const trainingRecords: TrainingRecord[] = [
     imageId: 'udemy-data-science',
   },
   {
-    id: 'udemy-mathematics', categories: ['ai'],
+    id: 'udemy-mathematics', categories: ['ai', 'space'],
     title: 'Mathematics-Basics to Advanced for Data Science And GenAI',
     status: 'completed', issuer: 'Udemy', instructor: udemyInstructor,
     evidenceType: completion, completedOn: '2025-06-01',
@@ -94,7 +140,7 @@ const trainingRecords: TrainingRecord[] = [
     imageId: 'udemy-claude-code-cowork',
   },
   {
-    id: 'udemy-mlops', categories: ['ai', 'dev'],
+    id: 'udemy-mlops', categories: ['ai', 'dev', 'cloud'],
     title: 'Complete MLOps Bootcamp With 10+ End To End ML Projects',
     status: 'completed', issuer: 'Udemy', instructor: udemyInstructor,
     evidenceType: completion, completedOn: '2026-12-14',
@@ -105,7 +151,7 @@ const trainingRecords: TrainingRecord[] = [
     imageId: 'udemy-mlops',
   },
   {
-    id: 'product-development', categories: ['business'],
+    id: 'product-development', categories: ['business', 'dev'],
     title: 'Bootcamp on Ideation for Product Development and Entrepreneurship',
     status: 'completed',
     issuer: 'Amity Innovation & Design Center and Institution’s Innovation Council, Amity University',
@@ -114,9 +160,9 @@ const trainingRecords: TrainingRecord[] = [
     duration: t('Five days', 'Fünf Tage'),
     description: t('A bootcamp on product ideation and entrepreneurship at Amity University, Noida.',
       'Bootcamp zu Produktideen und Unternehmertum an der Amity University in Noida.'),
-    overview: t('The bootcamp introduced product ideation in an entrepreneurship setting. This perspective complements my technical work by connecting ideas for products with the decisions involved in developing technology.',
-      'Das Bootcamp führte in die Entwicklung von Produktideen im unternehmerischen Kontext ein. Diese Perspektive ergänzt meine technische Arbeit, indem sie Produktideen mit Entscheidungen bei der Technologieentwicklung verbindet.'),
-    skills: [t('Product ideation', 'Produktideenentwicklung'), t('Product development', 'Produktentwicklung'), t('Entrepreneurship', 'Unternehmertum')],
+    overview: t('I explored product ideation, innovation and entrepreneurship during this five-day bootcamp at Amity University. It encouraged me to think about the relationship between a product idea, the problem it addresses and the technology needed to develop it. I gained an introductory entrepreneurial perspective that complements my software engineering and project management interests, particularly when assessing ideas and considering how technical solutions can create value.',
+      'Während dieses fünftägigen Bootcamps an der Amity University habe ich mich mit Produktideenentwicklung, Innovation und Unternehmertum beschäftigt. Es hat mich dazu angeregt, über die Verbindung zwischen einer Produktidee, dem zugrunde liegenden Problem und der für die Entwicklung erforderlichen Technologie nachzudenken. Ich habe eine grundlegende unternehmerische Perspektive gewonnen, die meine Interessen an Softwareentwicklung und Projektmanagement ergänzt, insbesondere bei der Bewertung von Ideen und der Frage, wie technische Lösungen einen Mehrwert schaffen können.'),
+    skills: [t('Product ideation', 'Produktideenentwicklung'), t('Product development', 'Produktentwicklung'), t('Entrepreneurship', 'Unternehmertum'), t('Innovation', 'Innovation'), t('Problem definition', 'Problemdefinition')],
     document: { id: 'product-development', type: 'certificate', signaturesRedacted: true },
   },
   {
@@ -125,8 +171,9 @@ const trainingRecords: TrainingRecord[] = [
     status: 'certified', issuer: 'Goethe-Institut',
     description: t('German language certification at CEFR level A1, issued by the Goethe-Institut.',
       'Deutsch-Sprachzertifikat auf dem GER-Niveau A1, ausgestellt vom Goethe-Institut.'),
-    overview: t('The Goethe-Institut awarded this certificate at A1 level. See Education & Languages for my current German proficiency and course enrolment.',
-      'Das Goethe-Institut stellte dieses Zertifikat auf dem Niveau A1 aus. Aktuelle Deutschkenntnisse und Kursteilnahme sind unter Ausbildung & Sprachen aufgeführt.'),
+    overview: t('I demonstrated A1-level German through the Goethe-Institut language examination, covering listening, reading, writing and speaking. At this stage I developed the ability to understand simple everyday expressions, introduce myself, exchange basic information and communicate familiar needs in short conversations and written messages. I have continued studying German since then and am currently at B1 with enrolment in a B2 course.',
+      'Ich habe meine Deutschkenntnisse auf A1-Niveau durch die Sprachprüfung des Goethe-Instituts in den Bereichen Hören, Lesen, Schreiben und Sprechen nachgewiesen. Auf dieser Stufe habe ich die Fähigkeit entwickelt, einfache Alltagsausdrücke zu verstehen, mich vorzustellen, grundlegende Informationen auszutauschen und vertraute Anliegen in kurzen Gesprächen und schriftlichen Nachrichten zu kommunizieren. Seitdem habe ich mein Deutschlernen fortgesetzt und bin derzeit auf B1-Niveau mit Teilnahme an einem B2-Kurs.'),
+    skills: [t('Basic German communication', 'Grundlegende Deutschkommunikation'), t('Listening', 'Hören'), t('Reading', 'Lesen'), t('Writing', 'Schreiben'), t('Speaking', 'Sprechen')],
   },
   {
     id: 'udemy-german-a1-b1', categories: ['languages'],
@@ -141,13 +188,13 @@ const trainingRecords: TrainingRecord[] = [
   },
 ];
 
-for (const { id, course } of trainingRecords) {
-  if (course && !isUdemyCourseUrl(course.url)) {
-    throw new Error('Invalid official Udemy course URL: ' + id);
+for (const { id, course } of [...featuredTraining, ...trainingRecords]) {
+  if (course && !isUdemyCourseUrl(course.url) && !isCourseraCourseUrl(course.url)) {
+    throw new Error('Invalid official course URL: ' + id);
   }
 }
 
-export const training: readonly TrainingRecord[] = trainingRecords.sort((left, right) => {
+export const training: readonly TrainingRecord[] = [...featuredTraining, ...trainingRecords.sort((left, right) => {
   const progressFirst = Number(right.status === 'in-progress') - Number(left.status === 'in-progress');
   return progressFirst || (right.completedOn ?? '').localeCompare(left.completedOn ?? '');
-});
+})];

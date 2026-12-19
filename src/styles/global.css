@@ -776,6 +776,15 @@ footer {
   margin: 10px 0 12px;
 }
 
+.dialog .expertise-title {
+  overflow-wrap: anywhere;
+}
+
+.related-training-item {
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+
 .dialog p {
   margin: 12px 0;
 }

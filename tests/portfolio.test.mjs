@@ -8,7 +8,7 @@ import { resolve } from 'node:path';
 import { after, before, test } from 'node:test';
 import { sectionHref, sections, validateSections } from '../src/config/navigation.ts';
 import { projects as portfolioProjects } from '../src/data/portfolio.js';
-import { isCertificationPdfPath, isDocumentPdfPath, isGitHubPdfSource, isUdemyCourseUrl, researchPublicationUrls } from '../src/data/portfolio-documents.ts';
+import { isCertificationPdfPath, isCourseraCourseUrl, isDocumentPdfPath, isGitHubPdfSource, isUdemyCourseUrl, researchPublicationUrls } from '../src/data/portfolio-documents.ts';
 import { pdfPublicationEntries } from '../src/data/pdf-publication.ts';
 import { isGitHubRepositoryUrl } from '../src/data/project-repositories.ts';
 import { isProjectThumbnail } from '../src/data/project-thumbnails.ts';
@@ -25,7 +25,7 @@ const referenceUrl = 'http://127.0.0.1/version-10-reference.html';
 const referenceFile = new URL('../../portfolio_reference/portfolio-v10.html', import.meta.url);
 const artifacts = resolve(process.env.PORTFOLIO_VISUAL_ARTIFACTS ?? 'test-results/phase-05');
 const viewports = [[1920, 1080], [1440, 900], [1280, 800], [1024, 768], [768, 1024], [390, 844]];
-const anchors = ['home', 'expertise', 'experience', 'education', 'projects', 'research', 'training', 'events', 'achievements', 'blog', 'contact'];
+const anchors = ['home', 'expertise', 'experience', 'education', 'training', 'projects', 'research', 'events', 'achievements', 'blog', 'contact'];
 const projectIds = ['bhs', 'satellite', 'iot', 'sensebox-interpolation', 'tinysat', 'street', 'zebra', 'dashboard', 'school', 'breeze', 'spockly', 'racing'];
 const bsiRepositories = [
   'https://github.com/KSR2001/BSI_BHS_Thesis_Aviation',
@@ -82,6 +82,13 @@ async function openPage(t, options = {}, origin = preview.origin) {
   page.on('pageerror', (error) => errors.push(error.message));
   page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()); });
   return { page, outsideRequests, errors };
+}
+
+async function selectLanguage(page, language) {
+  if (await page.locator('html').getAttribute('lang') !== language) {
+    await page.locator('#language').click();
+  }
+  assert.equal(await page.locator('html').getAttribute('lang'), language);
 }
 
 const activeLink = (page) => page.locator('#journey-list a[aria-current="location"]');
@@ -173,6 +180,9 @@ test('desktop native anchors, every Up Next link, progress, and Back and Forward
   const side = page.locator('#journey-list');
   const header = page.locator('#navlinks');
   const next = page.locator('#journey-next');
+  assert.deepEqual(await page.locator('main > [id]').evaluateAll((items) => items.map((item) => item.id)), anchors);
+  assert.deepEqual(await header.locator('a').evaluateAll((items) => items.map((item) => item.hash.slice(1))), anchors.slice(1));
+  assert.deepEqual(await side.locator('a').evaluateAll((items) => items.map((item) => item.hash.slice(1))), anchors);
 
   for (const id of anchors.slice(1)) {
     await header.locator(`[href="#${id}"]`).click();
@@ -182,7 +192,7 @@ test('desktop native anchors, every Up Next link, progress, and Back and Forward
     await expectProgress(page);
   }
   assert.equal(await next.getAttribute('href'), '#home');
-  assert.match(await next.textContent(), /Back to top/);
+  assert.match(await next.textContent(), /Zurück nach oben/);
   await next.click();
   await expectSection(page, 'home');
 
@@ -252,6 +262,8 @@ test('direct fragments, refresh, unsafe input as inert text, and native links wi
 
   const { page: staticPage } = await openPage(t, { javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
   await staticPage.goto(preview.href);
+  assert.equal(await staticPage.locator('html').getAttribute('lang'), 'de');
+  assert.equal(await staticPage.locator('#navlinks [href="#training"]').textContent(), 'Zertifikate');
   for (const link of await staticPage.locator('a[href^="#"]').all()) {
     const id = (await link.getAttribute('href')).slice(1);
     assert.equal(await staticPage.locator('#' + id).count(), 1);
@@ -338,7 +350,7 @@ test('keyboard disclosures, viewport transitions, and pinned navigation through 
   await compactToggle.click();
   await page.locator('#journey-list [href="#projects"]').click();
   await expectSection(page, 'projects');
-  await page.locator('[data-filter="gis"]').click();
+  await page.locator('[data-filter="space"]').click();
   await expectSection(page, 'projects');
   const initialListeners = await page.evaluate(() => window.navigationTestState.counts);
   assert.equal(initialListeners.scroll, 1);
@@ -348,14 +360,14 @@ test('keyboard disclosures, viewport transitions, and pinned navigation through 
     assert.ok(box);
     await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
   };
-  for (const language of ['de', 'en', 'de', 'en']) {
+  for (const language of ['en', 'de', 'en', 'de']) {
     await clickVisible('#language');
     assert.equal(await page.locator('html').getAttribute('lang'), language);
     await expectSection(page, 'projects');
     assert.equal(await activeLink(page).locator('.journey-label').textContent(), language === 'de' ? 'Projektlabor' : 'Projects Lab');
     const nextLabel = language === 'de' ? /^Forschung →$/ : /^Research →$/;
     await page.locator('#journey-next').filter({ hasText: nextLabel }).waitFor({ state: 'attached', timeout: 5000 });
-    assert.equal(await page.locator('[data-filter="gis"]').getAttribute('aria-pressed'), 'true');
+    assert.equal(await page.locator('[data-filter="space"]').getAttribute('aria-pressed'), 'true');
   }
   // Pointer clicks exercise the visible sticky controls without Playwright
   // scrolling them into view before dispatching the click.
@@ -371,10 +383,61 @@ test('keyboard disclosures, viewport transitions, and pinned navigation through 
   assert.equal(await page.locator('html').getAttribute('data-theme'), 'light');
   assert.equal(await page.locator('#galaxy-sky').isVisible(), false);
   assert.equal(new URL(page.url()).hash, hash);
-  assert.equal(await page.locator('.project').count(), 6);
+  assert.equal(await page.locator('.project').count(), 7);
   await expectProgress(page);
   assert.deepEqual(await page.evaluate(() => window.navigationTestState.counts), initialListeners);
   assert.equal(await page.evaluate(() => window.navigationTestState.observed.size), anchors.length);
+  assert.deepEqual(outsideRequests, []);
+  assert.deepEqual(errors, []);
+});
+
+test('language button translates visible content and keeps the current certificate in view', async (t) => {
+  const { page, outsideRequests, errors } = await openPage(t, {
+    viewport: { width: 390, height: 844 }, reducedMotion: 'reduce',
+  });
+  await page.goto(preview.href);
+  const languageButton = page.locator('#language');
+
+  async function expectLanguage(language) {
+    const german = language === 'de';
+    const targetLabel = german ? 'Switch to English' : 'Auf Deutsch wechseln';
+    assert.equal(await page.locator('html').getAttribute('lang'), language);
+    assert.equal((await languageButton.textContent()).trim(), german ? 'EN' : 'DE');
+    assert.equal(await languageButton.getAttribute('lang'), german ? 'en' : 'de');
+    assert.equal(await languageButton.getAttribute('title'), targetLabel);
+    assert.equal(await languageButton.getAttribute('aria-label'), targetLabel);
+    assert.equal(await page.locator('#expertise h2').textContent(), german ? 'Fachgebiete entdecken' : 'Explore my expertise');
+    assert.equal(await page.locator('#experience h2').textContent(), german ? 'Berufserfahrung' : 'Experience');
+    assert.equal(await page.locator('#training h2').textContent(), german ? 'Zertifikate & Weiterbildung' : 'Certifications & training');
+    assert.equal(await page.locator('#navlinks [href="#training"]').textContent(), german ? 'Zertifikate' : 'Certifications');
+    assert.match(await page.title(), german ? /Forschung & Engineering/ : /Research & Engineering/);
+  }
+
+  await expectLanguage('de');
+  for (const id of ['udemy-mathematics', 'cisco-iot', 'goethe-a1']) {
+    const card = page.locator(`[data-training-card="${id}"]`);
+    await card.evaluate((element) => {
+      const stickyBottom = Math.max(document.querySelector('header').getBoundingClientRect().bottom,
+        document.querySelector('#journey').getBoundingClientRect().bottom);
+      window.scrollTo({ top: scrollY + element.getBoundingClientRect().top - stickyBottom - 24, behavior: 'instant' });
+    });
+    await expectSection(page, 'training');
+    const initialTop = await card.evaluate((element) => element.getBoundingClientRect().top);
+    for (const language of ['en', 'de']) {
+      const box = await languageButton.boundingBox();
+      assert.ok(box);
+      await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+      await expectLanguage(language);
+      await expectSection(page, 'training');
+      assert.ok(Math.abs((await card.evaluate((element) => element.getBoundingClientRect().top)) - initialTop) <= 2);
+      assert.match(await card.locator('[data-course]').textContent(), language === 'de' ? /Kursübersicht/ : /Course Overview/);
+    }
+  }
+  await languageButton.focus();
+  await page.keyboard.press('Enter');
+  await expectLanguage('en');
+  await page.reload();
+  await expectLanguage('de');
   assert.deepEqual(outsideRequests, []);
   assert.deepEqual(errors, []);
 });
@@ -385,7 +448,10 @@ test('four palettes, 16 appearances in both languages, keyboard and reset', asyn
   const root = page.locator('html');
   const panel = page.locator('#appearance-panel');
   const canvas = page.locator('#galaxy-sky');
-  assert.equal(await root.getAttribute('lang'), 'en');
+  assert.equal(await root.getAttribute('lang'), 'de');
+  assert.equal((await page.locator('#language').textContent()).trim(), 'EN');
+  assert.equal(await page.locator('#language').getAttribute('aria-label'), 'Switch to English');
+  assert.equal(await page.locator('#navlinks [href="#training"]').textContent(), 'Zertifikate');
   assert.equal(await root.getAttribute('data-palette'), 'blue');
   assert.equal(await root.getAttribute('data-theme'), 'dark');
   assert.equal(await canvas.isVisible(), true);
@@ -446,7 +512,7 @@ test('four palettes, 16 appearances in both languages, keyboard and reset', asyn
   assert.equal(await panel.isVisible(), false);
   assert.equal(await page.locator('#theme').evaluate((el) => el === document.activeElement), true);
 
-  await page.locator('[data-filter="gis"]').click();
+  await page.locator('[data-filter="space"]').click();
   await page.locator('#projects').evaluate((section) => section.scrollIntoView({ behavior: 'instant' }));
   const projectTop = await page.locator('#projects').evaluate((section) => section.getBoundingClientRect().top);
   // Use the visible sticky control without Playwright scrolling it into view first.
@@ -458,13 +524,13 @@ test('four palettes, 16 appearances in both languages, keyboard and reset', asyn
   assert.equal(await root.getAttribute('data-palette'), 'amber');
   assert.equal(await root.getAttribute('data-theme'), 'light');
   assert.equal(await canvas.isVisible(), false);
-  assert.equal(await page.locator('[data-filter="gis"]').getAttribute('aria-pressed'), 'true');
+  assert.equal(await page.locator('[data-filter="space"]').getAttribute('aria-pressed'), 'true');
   assert.ok(Math.abs(await page.locator('#projects').evaluate((section) => section.getBoundingClientRect().top) - projectTop) <= 2);
   assert.deepEqual(await page.locator('.langrow').allTextContents(), ['DeutschB1', 'EnglischC1', 'HindiMuttersprache']);
   assert.match(await page.locator('.event .cityline').first().textContent(), /Paris, Frankreich \| Vor Ort/);
   await page.locator('#language').click();
   assert.equal(await root.getAttribute('lang'), 'en');
-  assert.equal(await page.locator('[data-filter="gis"]').getAttribute('aria-pressed'), 'true');
+  assert.equal(await page.locator('[data-filter="space"]').getAttribute('aria-pressed'), 'true');
   await page.locator('#language').click();
 
   await page.locator('#theme').click();
@@ -473,8 +539,10 @@ test('four palettes, 16 appearances in both languages, keyboard and reset', asyn
   assert.equal(await root.getAttribute('data-theme'), 'dark');
   assert.equal(await root.getAttribute('lang'), 'de');
   assert.equal(await canvas.isVisible(), true);
+  await selectLanguage(page, 'en');
   await page.reload();
-  assert.equal(await root.getAttribute('lang'), 'en');
+  assert.equal(await root.getAttribute('lang'), 'de');
+  assert.equal((await page.locator('#language').textContent()).trim(), 'EN');
   assert.equal(await root.getAttribute('data-palette'), 'blue');
   assert.equal(await root.getAttribute('data-theme'), 'dark');
   assert.equal(await canvas.isVisible(), true);
@@ -486,6 +554,7 @@ test('four palettes, 16 appearances in both languages, keyboard and reset', asyn
 test('content inventory, desktop navigation, project filters and detail dialogs', async (t) => {
   const { page, outsideRequests, errors } = await openPage(t, { reducedMotion: 'reduce' });
   await page.goto(preview.href);
+  await selectLanguage(page, 'en');
   const sectionIds = await page.locator('main > [id]').evaluateAll((sections) => sections.map((section) => section.id));
   assert.deepEqual(sectionIds, anchors);
   assert.deepEqual(await page.locator('#journey-list a').evaluateAll((links) => links.map((link) => link.hash.slice(1))), anchors);
@@ -508,7 +577,10 @@ test('content inventory, desktop navigation, project filters and detail dialogs'
   await page.locator('.brand').click();
   await page.waitForFunction(() => document.querySelector('#journey-pct')?.textContent === '0%');
 
-  assert.equal(await page.locator('#expertise [data-cat]').count(), 6);
+  assert.deepEqual(await page.locator('#expertise [data-cat] h3').allTextContents(), [
+    'Cybersecurity', 'Agentic AI & Machine Learning', 'Aerospace & Geospatial Data Science',
+    'Cloud Technology & DevSecOps', 'Digital Twins & IoT', 'Software Engineering & Project Management',
+  ]);
   assert.equal(await page.locator('#experience .time').count(), 6);
   assert.deepEqual(await page.locator('.job-duration').allTextContents(), ['(6 Months)', '(1 Year)', '(6 Months)', '(1 Year)', '(6 Months)', '(1 Year 8 Months)']);
   assert.deepEqual(await page.locator('.job-employment').allTextContents(), ['Thesis | Full-Time', 'Part-Time', 'Internship | Full-Time', 'Part-Time', 'Internship | Full-Time', 'Internship & Freelancing | Part-Time']);
@@ -519,7 +591,7 @@ test('content inventory, desktop navigation, project filters and detail dialogs'
   assert.match(await page.locator('#education').textContent(), /8\.97\/10.*1,6/s);
   assert.deepEqual(await page.locator('.langrow').allTextContents(), ['GermanB1', 'EnglishC1', 'HindiNative']);
   assert.equal(await page.locator('#research [data-paper]').count(), 14);
-  assert.equal(await page.locator('#training article').count(), 11);
+  assert.equal(await page.locator('#training article').count(), 15);
   assert.equal(await page.locator('#training [role=progressbar]').getAttribute('aria-valuenow'), '40');
   assert.deepEqual(await page.locator('.attendance').allTextContents(), Array(6).fill('On-Site'));
   assert.match(await page.locator('#blog .empty').textContent(), /No articles published in this category yet/);
@@ -530,11 +602,11 @@ test('content inventory, desktop navigation, project filters and detail dialogs'
     ['AI / ML', 'IT/OT Cybersecurity', 'GEO/ GIS/ AEROSPACE', 'DIGITAL TWINS']);
   assert.deepEqual(await page.locator('.project [data-project]').evaluateAll((buttons) => buttons.map((button) => button.dataset.project)), projectIds);
 
-  for (const [id, count] of Object.entries({ cyber: 1, space: 3, ai: 4, gis: 6, twin: 5, dev: 7, all: 12 })) {
+  for (const [id, count] of Object.entries({ cyber: 1, ai: 4, space: 7, cloud: 0, twin: 5, dev: 7, all: 12 })) {
     await page.locator(`[data-filter="${id}"]`).click();
     assert.equal(await page.locator('.project').count(), count);
     assert.equal(await page.locator(`[data-filter="${id}"]`).getAttribute('aria-pressed'), 'true');
-    assert.equal(await page.locator('.project [data-project="sensebox-interpolation"]').count(), ['gis', 'twin', 'all'].includes(id) ? 1 : 0);
+    assert.equal(await page.locator('.project [data-project="sensebox-interpolation"]').count(), ['space', 'twin', 'all'].includes(id) ? 1 : 0);
   }
 
   const detail = page.locator('#detail');
@@ -576,22 +648,22 @@ test('content inventory, desktop navigation, project filters and detail dialogs'
   assert.match(await detail.textContent(), /Independent, non-peer-reviewed manuscript/);
   await detail.locator('#close').click();
   await detail.waitFor({ state: 'hidden' });
-  await page.locator('[data-cat="gis"]').click();
+  await page.locator('[data-cat="space"]').click();
   await detail.locator('[data-project="street"]').click();
   assert.equal(await detail.locator('h2').textContent(), 'GeoGami Street Morphology');
   await page.keyboard.press('Escape');
   await detail.waitFor({ state: 'hidden' });
-  await page.waitForFunction(() => document.activeElement?.dataset.cat === 'gis');
-  await page.locator('[data-cat="gis"]').click();
-  await detail.locator('[data-view-category="gis"]').click();
+  await page.waitForFunction(() => document.activeElement?.dataset.cat === 'space');
+  await page.locator('[data-cat="space"]').click();
+  await detail.locator('[data-view-category="space"]').click();
   await detail.waitFor({ state: 'hidden' });
-  assert.equal(await page.locator('.project').count(), 6);
+  assert.equal(await page.locator('.project').count(), 7);
   assert.equal(new URL(page.url()).hash, '#projects');
   await expectSection(page, 'projects');
   assert.equal(await page.locator('#projects').evaluate((target) => document.activeElement === target), true);
   assert.equal(await page.locator('video, iframe, form, a[href^="mailto:"], a[href^="tel:"]').count(), 0);
   assert.deepEqual(await page.locator('.project [data-watch]').evaluateAll((buttons) => buttons.map((button) => button.dataset.watch)),
-    portfolioProjects.filter(({ cat, media }) => cat.includes('gis') && approvedVideo(media)).map(({ id }) => id));
+    portfolioProjects.filter(({ cat, media }) => cat.includes('space') && approvedVideo(media)).map(({ id }) => id));
   assert.deepEqual(outsideRequests, []);
   assert.deepEqual(errors, []);
 });
@@ -604,6 +676,7 @@ test('degree overviews show the bilingual curriculum, grades and approved destin
     anchors.map(({ href, target, rel }) => [href, target, rel]));
   const dialog = page.locator('#detail');
   await page.goto(preview.href + '#education');
+  await selectLanguage(page, 'en');
 
   for (const language of ['en', 'de']) {
     const german = language === 'de';
@@ -674,6 +747,7 @@ test('all twelve project dialogs render structured bilingual content with origin
   const { page, outsideRequests, errors } = await openPage(t, { reducedMotion: 'reduce' });
   const dialog = page.locator('#detail');
   await page.goto(preview.href + '#projects');
+  await selectLanguage(page, 'en');
   for (const language of ['en', 'de']) {
     const german = language === 'de';
     if (german) {
@@ -723,8 +797,7 @@ test('experience overviews show bilingual contributions and open related project
     },
     {
       id: 'student-research', contributions: 4, skills: 18, related: ['dashboard', 'iot', 'sensebox-interpolation'], grades: [],
-      title: ['Student Research Assistant — IoT, Geospatial Data Science, Digital Twins & Deep Learning',
-        'Studentische Hilfskraft — IoT, Geodatenwissenschaft, digitale Zwillinge und Deep Learning'],
+      title: ['Student Research Assistant (Geospatial Data Science)', 'Studentische Hilfskraft (Geodatenwissenschaft)'],
       period: ['October 2025 – September 2026', 'Oktober 2025 – September 2026'],
       overview: [/Worked as a Student Research Assistant/, /Tätigkeit als studentische Hilfskraft/],
     },
@@ -736,6 +809,7 @@ test('experience overviews show bilingual contributions and open related project
     },
   ];
   await page.goto(preview.href + '#experience');
+  await selectLanguage(page, 'en');
   const dialog = page.getByRole('dialog');
   const close = page.locator('#close');
   const experience = page.locator('#experience');
@@ -752,6 +826,9 @@ test('experience overviews show bilingual contributions and open related project
     assert.match(await page.locator('#education .edu').first().textContent(), language === 'en' ? /Overall grade 1,8/ : /Gesamtnote 1,8/);
     for (const role of roles) {
       const trigger = experience.locator(`[data-experience="${role.id}"]`);
+      if (role.id === 'student-research') {
+        assert.equal(await experience.locator('#experience-student-research h3').textContent(), role.title[locale]);
+      }
       await trigger.scrollIntoViewIfNeeded();
       await trigger.focus();
       const pagePosition = await page.evaluate(() => window.scrollY);
@@ -878,6 +955,7 @@ test('owner review opens registered PDFs in the portfolio', async (t) => {
     if (path.endsWith('.pdf')) requests.push(path);
   });
   await page.goto(new URL('#research', ownerPreview).href);
+  await selectLanguage(page, 'en');
   const dialog = page.locator('#detail');
   const cards = page.locator('#researchgrid article');
   assert.equal(await cards.count(), 14);
@@ -968,6 +1046,7 @@ test('bilingual events and research filters preserve inventory, labels and priva
   const requested = [];
   page.on('request', (request) => requested.push(new URL(request.url()).pathname));
   await page.goto(preview.href + '#research');
+  await selectLanguage(page, 'en');
   const filters = page.locator('#research [data-research-filter]');
   const cards = page.locator('#researchgrid article');
   const groups = page.locator('[data-research-group]');
@@ -993,13 +1072,13 @@ test('bilingual events and research filters preserve inventory, labels and priva
     assert.equal(await cards.locator('[data-pdf]').count(), publishedResearch.length);
     assert.equal(await cards.locator('.research-unavailable').count(), 14 - publishedResearch.length);
     assert.equal(await cards.locator('a').count(), publishedResearch.filter((pdf) => pdf.source).length);
-    await page.locator('#projects [data-filter="gis"]').click();
+    await page.locator('#projects [data-filter="space"]').click();
     await filters.filter({ hasText: de ? 'Veröffentlichte Fachartikel' : 'Published Papers' }).click();
     assert.equal(await cards.count(), 0);
     assert.equal(await page.locator('#researchgrid .empty').textContent(), de
       ? 'Derzeit sind keine formal veröffentlichten wissenschaftlichen Fachartikel aufgeführt.'
       : 'No formally published academic papers listed yet.');
-    assert.equal(await page.locator('#projects [data-filter="gis"]').getAttribute('aria-pressed'), 'true');
+    assert.equal(await page.locator('#projects [data-filter="space"]').getAttribute('aria-pressed'), 'true');
     for (const category of ['ai', 'dev']) {
       await page.locator(`[data-research-filter="${category}"]`).click();
       assert.equal(await cards.locator('[data-paper="fish"]').count(), 1);
@@ -1049,7 +1128,7 @@ test('bilingual events and research filters preserve inventory, labels and priva
       await details.waitFor({ state: 'hidden' });
     }
 
-    assert.equal(await page.locator('#training article').count(), 11);
+    assert.equal(await page.locator('#training article').count(), 15);
     assert.equal(await page.locator('#training [role=progressbar]').getAttribute('aria-valuenow'), '40');
     assert.equal(await page.locator('#training [data-pdf="htb-cpts"]').textContent(), de ? 'Lernfortschritt ansehen →' : 'View Progress Report →');
     assert.match(await page.locator('#training article').first().textContent(), de ? /23\.06\.2026/ : /23 Jun 2026/);
@@ -1063,7 +1142,11 @@ test('bilingual events and research filters preserve inventory, labels and priva
 test('independent section filters and original evidence image viewers work in production', async (t) => {
   const { page, outsideRequests, errors } = await openPage(t, { reducedMotion: 'reduce' });
   const imagePaths = {
-    'google-cybersecurity': ['/assets/certifications/google-cybersecurity.jpg', '5f3fb293cc65644bdf945b00da11cb08493fbfe362e9bb4be82bdde8a3aaad18'],
+    'google-cybersecurity': ['/assets/certifications/google-cybersecurity.png', 'afb08d5590332dc39c3f73412cffb99b6066d97afee6220d8b283d375b685b67'],
+    'microsoft-cybersecurity-analyst': ['/assets/certifications/microsoft-cybersecurity-analyst.png', '38a6c0de8fbe3d38f8144e1e4277022bcd6c0b6e56a877786b4c8b6b15a73d35'],
+    'aws-cloud-technology-consultant': ['/assets/certifications/aws-cloud-technology-consultant.png', 'bd93bff0f0a1bab292010e32a07774f155a7e8c8e12ccd1c5c434af7c85a1b81'],
+    'google-project-management': ['/assets/certifications/google-project-management.png', '6f087771dbd5f092e14587fb33aef7774ff17e907ff07d82670e898bf157a002'],
+    'google-ai-essentials': ['/assets/certifications/google-ai-essentials.png', 'eddb8368d6c56499fa3ea2a82234af9c81040d88c6c5e162ac78b4ed71c03b19'],
     'udemy-data-science': ['/assets/certifications/udemy-data-science.jpg', '4cfbd7bd285d5cf4f2d1923ee1146fb19afc312916e4ae51568ffcd64a747c56'],
     'udemy-mathematics': ['/assets/certifications/udemy-mathematics.jpg', '060f35da22ffdfef96fe1fbaeeb695be82da944ef04d1eb88e527b9bfe0e72bf'],
     'silver-medal': ['/assets/achievements/silver_medal.jpeg', 'a1cb94a5e473ff19ed54297a21e88f2d710f9d31cfe89872945c18f3f4dae222'],
@@ -1071,6 +1154,7 @@ test('independent section filters and original evidence image viewers work in pr
   const requests = [];
   page.on('request', (request) => requests.push(new URL(request.url()).pathname));
   await page.goto(preview.href);
+  await selectLanguage(page, 'en');
   const filters = (group) => page.locator(`[data-filter-group="${group}"] [data-filter-value]`);
   const select = (group, value) => filters(group).and(page.locator(`[data-filter-value="${value}"]`)).click();
   const dialog = page.locator('#detail');
@@ -1079,13 +1163,13 @@ test('independent section filters and original evidence image viewers work in pr
     await dialog.locator('#detail-title').waitFor({ state: 'detached' });
   };
 
-  assert.deepEqual(await page.locator('#expertise .icon').allTextContents(), ['⌘', '◎', '✳', '◈', '◇', '⟨/⟩']);
+  assert.deepEqual(await page.locator('#expertise .icon').allTextContents(), ['⌘', '✳', '◎', '◈', '◇', '⟨/⟩']);
   assert.equal(await page.locator('#home .visualbottom').getByText('NASA Earth Observatory').count(), 0);
   await page.getByRole('button', { name: 'Image Credits' }).click();
   assert.match(await dialog.textContent(), /NASA Earth Observatory.*Reto Stöckli/s);
   await close();
 
-  for (const [group, count] of [['training', 9], ['events', 8], ['achievements', 6], ['blog', 9]]) {
+  for (const [group, count] of [['training', 9], ['events', 7], ['achievements', 6], ['blog', 9]]) {
     assert.equal(await filters(group).count(), count);
   }
   assert.equal(await page.locator('#achievements article').count(), 3);
@@ -1124,16 +1208,32 @@ test('independent section filters and original evidence image viewers work in pr
   assert.equal(requests.some((path) => /image-viewer.*\.js$/.test(path)), false);
 
   await page.setViewportSize({ width: 390, height: 844 });
+  for (const id of ['cyber', 'ai', 'space', 'cloud', 'twin', 'dev']) {
+    await page.locator(`[data-cat="${id}"]`).click();
+    assert.ok(await dialog.locator('.skills span').count() >= 8);
+    assert.equal(await dialog.evaluate((modal) => modal.scrollWidth <= modal.clientWidth), true);
+    await close();
+  }
   for (const [id, [path, sha256]] of Object.entries(imagePaths)) {
     const trigger = page.locator(id === 'silver-medal' ? '[data-achievement="silver-medal"]' : `[data-course="${id}"]`);
     await trigger.click();
     const viewImage = dialog.locator(`[data-image="${id}"]`);
+    if (path.endsWith('.png')) {
+      assert.doesNotMatch(await dialog.textContent(), /2026/);
+      assert.ok(await dialog.locator('.tags .tag').count() >= 8);
+    }
     const response = page.waitForResponse(new URL(path, preview).href);
     await viewImage.click();
     const image = dialog.locator('.image-scroll img');
     await image.waitFor();
     assert.equal(createHash('sha256').update(await (await response).body()).digest('hex'), sha256);
     assert.ok(await image.getAttribute('alt'));
+    if (path.endsWith('.png')) {
+      assert.deepEqual(await image.evaluate(async (element) => {
+        await element.decode();
+        return [element.naturalWidth, element.naturalHeight];
+      }), [2310, 1785]);
+    }
     assert.equal(await dialog.locator('[download]').count(), 0);
     assert.equal(await dialog.evaluate((modal) => modal.scrollWidth <= modal.clientWidth), true);
     const zoom = (action) => dialog.locator(`[data-image-action="${action}"]`);
@@ -1172,7 +1272,18 @@ test('Udemy course links accept only the canonical HTTPS course URL', () => {
   }
 });
 
-test('five Udemy course dialogs expose sourced bilingual coverage and open their registered evidence', async (t) => {
+test('Coursera course links accept only official certificate or specialization URLs', () => {
+  const valid = 'https://www.coursera.org/professional-certificates/google-cybersecurity';
+  assert.ok(isCourseraCourseUrl(valid));
+  assert.ok(isCourseraCourseUrl('https://www.coursera.org/specializations/ai-essentials-google'));
+  for (const invalid of [valid + '?track=1', valid + '#courses', valid.replace('https:', 'http:'),
+    valid.replace('www.coursera.org', 'www.coursera.org.example'), valid.replace('www.coursera.org', 'user@www.coursera.org'),
+    valid.replace('/professional-certificates/', '/user/'), valid.replace('google-cybersecurity', 'x%2Fy')]) {
+    assert.equal(isCourseraCourseUrl(invalid), false);
+  }
+});
+
+test('Coursera and Udemy course dialogs expose sourced bilingual coverage and registered evidence', async (t) => {
   const { page, outsideRequests, errors } = await openPage(t, { reducedMotion: 'reduce' });
   const expected = [
     ['udemy-data-science', 'complete-machine-learning-nlp-bootcamp-mlops-deployment', 5, 22, 'udemy-data-science.jpg', true, '2 January 2025', '2. Januar 2025', '91.5 total hours', '91,5 Stunden insgesamt'],
@@ -1184,6 +1295,7 @@ test('five Udemy course dialogs expose sourced bilingual coverage and open their
   const requests = [];
   page.on('request', (request) => requests.push(new URL(request.url()).pathname));
   await page.goto(new URL('#training', preview).href);
+  await selectLanguage(page, 'en');
   const dialog = page.locator('#detail');
   const filter = (value) => page.locator(`#training [data-filter-value="${value}"]`);
   const cards = page.locator('#training [data-training-card]');
@@ -1194,20 +1306,26 @@ test('five Udemy course dialogs expose sourced bilingual coverage and open their
     assert.equal(await link.getAttribute('rel'), 'noopener noreferrer');
   };
 
-  assert.equal(await cards.count(), 11);
+  assert.equal(await cards.count(), 15);
   assert.deepEqual(await cards.evaluateAll((items) => items.map((item) => item.dataset.trainingCard)), [
-    'htb-cpts', 'google-cybersecurity', 'udemy-claude-code-cowork', 'udemy-mlops', 'udemy-mathematics',
+    'htb-cpts', 'google-cybersecurity', 'microsoft-cybersecurity-analyst', 'aws-cloud-technology-consultant',
+    'google-project-management', 'google-ai-essentials', 'udemy-claude-code-cowork', 'udemy-mlops', 'udemy-mathematics',
     'udemy-data-science', 'udemy-german-a1-b1', 'cisco-cyber', 'cisco-iot', 'product-development', 'goethe-a1',
   ]);
   const [htb, google] = await Promise.all([cards.nth(0).boundingBox(), cards.nth(1).boundingBox()]);
   assert.ok(google.x >= htb.x + htb.width && Math.abs(google.y - htb.y) < 1);
-  assert.match(await cards.nth(1).textContent(), /15 December 2026/);
+  for (const card of (await cards.all()).slice(1, 6)) {
+    assert.doesNotMatch(await card.textContent(), /December 2026/);
+    assert.equal(await card.locator('[data-image]').count(), 1);
+  }
   assert.equal(await cards.locator('a[href^="https://www.udemy.com/course/"]').count(), 5);
   assert.equal(await page.locator('#training [data-filter-value]').count(), 9);
   for (const [category, ids] of [
-    ['cyber', ['htb-cpts', 'google-cybersecurity', 'cisco-cyber']],
-    ['ai', ['udemy-claude-code-cowork', 'udemy-mlops', 'udemy-mathematics', 'udemy-data-science']],
-    ['dev', ['udemy-claude-code-cowork', 'udemy-mlops']],
+    ['cyber', ['htb-cpts', 'google-cybersecurity', 'microsoft-cybersecurity-analyst', 'cisco-cyber']],
+    ['ai', ['google-ai-essentials', 'udemy-claude-code-cowork', 'udemy-mlops', 'udemy-mathematics', 'udemy-data-science']],
+    ['space', ['udemy-mathematics', 'udemy-data-science']],
+    ['dev', ['aws-cloud-technology-consultant', 'google-project-management', 'udemy-claude-code-cowork', 'udemy-mlops', 'product-development']],
+    ['cloud', ['microsoft-cybersecurity-analyst', 'aws-cloud-technology-consultant', 'udemy-mlops']],
     ['languages', ['udemy-german-a1-b1', 'goethe-a1']],
   ]) {
     await filter(category).click();
@@ -1225,10 +1343,71 @@ test('five Udemy course dialogs expose sourced bilingual coverage and open their
       assert.match(await page.locator('#education .language-enrolment').textContent(), /B2-Kurs/);
     }
     const headings = german
-      ? ['Kursinformationen', 'Kursübersicht', 'Lernziele', 'Behandelte Kompetenzen und Technologien',
+      ? ['Kursinformationen', 'Kursübersicht', 'Was ich gelernt habe', 'Meine Kompetenzen und Technologien',
         'Inhaltliche Schwerpunkte', 'Berufliche Relevanz', 'Kursressourcen']
-      : ['Course Information', 'Course Overview', 'Learning Outcomes', 'Skills & Technologies Covered',
+      : ['Course Information', 'Course Overview', 'What I Learned', 'My Skills & Technologies',
         'Curriculum Highlights', 'Professional Relevance', 'Course Resources'];
+    for (const [id, coursePath, title, hours, modules] of [
+      ['google-cybersecurity', 'professional-certificates/google-cybersecurity', 'Google Cybersecurity Professional Certificate', 133, [
+        'Foundations of Cybersecurity', 'Play It Safe: Manage Security Risks', 'Connect and Protect: Networks and Network Security',
+        'Tools of the Trade: Linux and SQL', 'Assets, Threats, and Vulnerabilities', 'Sound the Alarm: Detection and Response',
+        'Automate Cybersecurity Tasks with Python', 'Put It to Work: Prepare for Cybersecurity Jobs', 'Accelerate Your Job Search with AI',
+      ]],
+      ['microsoft-cybersecurity-analyst', 'professional-certificates/microsoft-cybersecurity-analyst', 'Microsoft Cybersecurity Analyst Professional Certificate', 190, [
+        'Introduction to Computers and Operating Systems and Security', 'Introduction to Networking and Cloud Computing',
+        'Cybersecurity Threat Vectors and Mitigation', 'Cybersecurity Identity and Access Solutions using Azure AD',
+        'Cybersecurity Solutions and Microsoft Defender', 'Cybersecurity Tools and Technologies', 'Cybersecurity Management and Compliance',
+        'Advanced Cybersecurity Concepts and Capstone Project', 'Microsoft SC-900 Exam Preparation and Practice',
+      ]],
+      ['aws-cloud-technology-consultant', 'professional-certificates/aws-cloud-technology-consultant', 'AWS Cloud Technology Consultant Professional Certificate', 91, [
+        'Introduction to Information Technology and AWS Cloud', 'AWS Cloud Technical Essentials', 'Providing Technical Support for AWS Workloads',
+        'Developing Applications in Python on AWS', 'Skills for Working as an AWS Cloud Consultant', 'DevOps on AWS and Project Management',
+        'Automation in the AWS Cloud', 'Data Analytics and Databases on AWS', 'Capstone: Following the AWS Well Architected Framework',
+      ]],
+      ['google-project-management', 'professional-certificates/google-project-management', 'Google Project Management Professional Certificate', 143, [
+        'Foundations of Project Management', 'Project Initiation: Starting a Successful Project', 'Project Planning: Putting It All Together',
+        'Project Execution: Running the Project', 'Agile Project Management', 'Capstone: Applying Project Management in the Real World',
+        'Accelerate Your Job Search with AI',
+      ]],
+      ['google-ai-essentials', 'specializations/ai-essentials-google', 'Google AI Essentials Certificate', undefined, [
+        'Introduction to AI', 'Maximize Productivity With AI Tools', 'Discover the Art of Prompting', 'Use AI Responsibly', 'Stay Ahead of the AI Curve',
+      ]],
+    ]) {
+      const card = page.locator(`[data-training-card="${id}"]`);
+      assert.equal(await card.locator('h3').textContent(), title);
+      if (hours !== undefined) {
+        assert.ok((await card.textContent()).includes(german ? `ca. ${hours} Stunden` : `Estimated ${hours} hours`));
+      }
+      await card.locator('[data-course]').click();
+      assert.equal(await dialog.locator('h2').textContent(), title);
+      const duration = dialog.locator('.experience-facts > div').filter({ has: page.getByText(
+        german ? 'Geschätzte Kursdauer' : 'Estimated course duration', { exact: true }) });
+      assert.equal(await duration.count(), hours === undefined ? 0 : 1);
+      if (hours !== undefined) assert.equal(await duration.locator('dd').textContent(), german ? `${hours} Stunden` : `${hours} hours`);
+      assert.deepEqual(await dialog.locator('h3').allTextContents(), [
+        ...headings.slice(0, 2), german ? 'Kursmodule (laut Zertifikat)' : 'Course Modules (as listed on certificate)', ...headings.slice(2),
+      ]);
+      assert.deepEqual(await dialog.locator('[data-course-section="modules"] li span[lang="en"]').allTextContents(), modules);
+      if (german) assert.equal(await dialog.locator('[data-course-section="modules"] li small').count(), modules.length);
+      assert.match(await dialog.locator('[data-course-section="outcomes"] li').first().textContent(), german ? /Ich / : /I /);
+      assert.ok(await dialog.locator('[data-course-section="skills"] .tag').count() >= 12);
+      assert.doesNotMatch(await dialog.textContent(), /2026|Signatures were removed|Unterschriften wurden/);
+      const source = dialog.getByRole('link', { name: german ? 'Coursera-Kurs ↗' : 'Coursera Course ↗' });
+      assert.equal(await source.getAttribute('href'), 'https://www.coursera.org/' + coursePath);
+      assert.equal(await source.getAttribute('rel'), 'noopener noreferrer');
+      assert.equal(await dialog.evaluate((modal) => modal.scrollWidth <= modal.clientWidth), true);
+      await page.keyboard.press('Escape');
+      await dialog.waitFor({ state: 'hidden' });
+      await card.locator('[data-image]').click();
+      const image = dialog.locator('.image-scroll img');
+      assert.deepEqual(await image.evaluate(async (element) => {
+        await element.decode();
+        return [element.naturalWidth, element.naturalHeight];
+      }), [2310, 1785]);
+      assert.equal(await image.evaluate((element) => new URL(element.currentSrc).pathname), '/assets/certifications/' + id + '.png');
+      await page.keyboard.press('Escape');
+      await dialog.waitFor({ state: 'hidden' });
+    }
     for (const [id, slug, outcomes, skills, filename, hasGitHubSource, englishDate, germanDate, englishHours, germanHours] of expected) {
       const card = cards.and(page.locator(`[data-training-card="${id}"]`));
       const cardTitle = await card.locator('h3').textContent();
@@ -1243,7 +1422,7 @@ test('five Udemy course dialogs expose sourced bilingual coverage and open their
       assert.equal(await dialog.locator('[data-course-section="outcomes"] li').count(), outcomes);
       assert.equal(await dialog.locator('[data-course-section="skills"] .tag').count(), skills);
       assert.equal(await dialog.locator('[data-course-section="curriculum"] h4').count(), 3);
-      assert.ok(await dialog.getByText(german ? 'Aktuell offiziell aufgeführte Kursinhalte' : 'Current officially listed course coverage', { exact: true }).isVisible());
+      assert.ok(await dialog.getByText(german ? 'Meine Lernerfahrungen' : 'My Learning Experience', { exact: true }).isVisible());
       assert.ok(await dialog.getByText(german ? germanDate : englishDate, { exact: true }).isVisible());
       assert.ok(await dialog.getByText(german ? germanHours : englishHours, { exact: true }).isVisible());
       assert.equal(await dialog.locator('a[href^="https://github.com/"]').count(), hasGitHubSource ? 1 : 0);
@@ -1288,6 +1467,70 @@ test('five Udemy course dialogs expose sourced bilingual coverage and open their
   assert.deepEqual(errors, []);
 });
 
+test('expertise dialogs link relevant training overviews and return to the exact certificate action', async (t) => {
+  const { page, outsideRequests, errors } = await openPage(t, { reducedMotion: 'reduce' });
+  await page.goto(new URL('#expertise', preview).href);
+  await selectLanguage(page, 'en');
+  const dialog = page.locator('#detail');
+  const expected = {
+    cyber: ['htb-cpts', 'google-cybersecurity', 'microsoft-cybersecurity-analyst', 'cisco-cyber'],
+    ai: ['google-ai-essentials', 'udemy-claude-code-cowork', 'udemy-mlops', 'udemy-mathematics', 'udemy-data-science'],
+    space: ['udemy-mathematics', 'udemy-data-science'],
+    cloud: ['microsoft-cybersecurity-analyst', 'aws-cloud-technology-consultant', 'udemy-mlops'],
+    twin: ['cisco-iot'],
+    dev: ['aws-cloud-technology-consultant', 'google-project-management', 'udemy-claude-code-cowork', 'udemy-mlops', 'product-development'],
+  };
+  for (const german of [false, true]) {
+    if (german) {
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.locator('#language').click();
+    }
+    for (const [category, ids] of Object.entries(expected)) {
+      const card = page.locator(`#expertise [data-cat="${category}"]`);
+      await card.click();
+      assert.equal(await dialog.evaluate((modal) => modal.scrollWidth <= modal.clientWidth), true);
+      assert.deepEqual(await dialog.locator('[data-related-training] [data-course]').evaluateAll((buttons) =>
+        buttons.map((button) => button.dataset.course)), ids);
+      const firstCourse = ids[0];
+      const title = await page.locator(`[data-training-card="${firstCourse}"] h3`).textContent();
+      await dialog.locator(`[data-course="${firstCourse}"]`).click();
+      assert.equal(await dialog.locator('h2').textContent(), title);
+      await page.keyboard.press('Escape');
+      await dialog.waitFor({ state: 'hidden' });
+      assert.ok(await card.evaluate((button) => button === document.activeElement));
+    }
+    const cloud = page.locator('#expertise [data-cat="cloud"]');
+    await cloud.click();
+    const evidence = dialog.locator('[data-image="aws-cloud-technology-consultant"]');
+    await evidence.click();
+    const image = dialog.locator('.image-scroll img');
+    assert.equal(await image.evaluate(async (element) => {
+      await element.decode();
+      return new URL(element.currentSrc).pathname;
+    }), '/assets/certifications/aws-cloud-technology-consultant.png');
+    const back = dialog.locator('[data-evidence-return]');
+    assert.equal(await back.textContent(), german ? 'Zurück zum Fachgebiet' : 'Back to Expertise');
+    await back.click();
+    assert.ok(await evidence.evaluate((button) => button === document.activeElement));
+    await page.keyboard.press('Escape');
+    await dialog.waitFor({ state: 'hidden' });
+    assert.ok(await cloud.evaluate((button) => button === document.activeElement));
+
+    const twin = page.locator('#expertise [data-cat="twin"]');
+    await twin.click();
+    const pdf = dialog.locator('[data-pdf="cisco-iot"]');
+    await pdf.click();
+    const pdfBack = dialog.locator('[data-pdf-return]');
+    assert.equal(await pdfBack.textContent(), german ? 'Zurück zum Fachgebiet' : 'Back to Expertise');
+    await pdfBack.click();
+    assert.ok(await pdf.evaluate((button) => button === document.activeElement));
+    await page.keyboard.press('Escape');
+    await dialog.waitFor({ state: 'hidden' });
+  }
+  assert.deepEqual(outsideRequests, []);
+  assert.deepEqual(errors, []);
+});
+
 test('same-origin PDF viewer renders every approved copy with navigation, back and bounded drawing', async (t) => {
   const { page, outsideRequests, errors } = await openPage(t, { reducedMotion: 'reduce' });
   const requests = [];
@@ -1295,6 +1538,7 @@ test('same-origin PDF viewer renders every approved copy with navigation, back a
   page.on('request', (request) => requests.push(new URL(request.url()).pathname));
   page.on('worker', (worker) => workers.push(new URL(worker.url()).pathname));
   await page.goto(preview.href + '#research');
+  await selectLanguage(page, 'en');
   const dialog = page.locator('#detail');
   const action = (name) => dialog.locator(`[data-pdf-action="${name}"]`);
   const pageNumber = dialog.locator('[data-pdf-page]');
@@ -1399,6 +1643,7 @@ test('same-origin PDF viewer renders every approved copy with navigation, back a
 test('PDF viewer surfaces errors and cancels an abandoned load', async (t) => {
   const { page, errors, outsideRequests } = await openPage(t);
   await page.goto(preview.href + '#research');
+  await selectLanguage(page, 'en');
   const dialog = page.locator('#detail');
   await page.route('**/assets/research/aerospace-02.pdf', (route) =>
     route.fulfill({ contentType: 'application/pdf', body: 'invalid PDF' }));
@@ -1452,6 +1697,7 @@ test('Watch Video immediately loads the indicated Drive player and tears it down
     await route.fulfill({ contentType: 'text/html', body: '<!doctype html><title>Mock video player</title>' });
   });
   await page.goto(preview.href + '#projects');
+  await selectLanguage(page, 'en');
   const images = await page.locator('.project .thumb img').all();
   assert.equal(images.length, 12);
   for (const image of images) {
@@ -1466,7 +1712,7 @@ test('Watch Video immediately loads the indicated Drive player and tears it down
   assert.equal(mediaProjects.length, 6);
   assert.deepEqual(approvedVideo(portfolioProjects.find(({ id }) => id === 'zebra').media),
     { type: 'google-drive', fileId: '1_abGGxXzNIGCLDlmrVaq-lDz9RnFBKnk' });
-  await page.locator('[data-filter="gis"]').click();
+  await page.locator('[data-filter="space"]').click();
   await page.locator('[data-filter="all"]').click();
   await page.locator('#theme').click();
   await page.locator('[data-palette-choice="emerald"]').click();
@@ -1787,6 +2033,7 @@ test('compact navigation, reduced motion, galaxy density, resize and tab suspens
     };
   });
   await page.goto(preview.href);
+  await selectLanguage(page, 'en');
   assert.equal(await page.locator('#journey-toggle').isVisible(), true);
   assert.equal(await page.locator('#journey-remaining').isVisible(), false);
   assert.equal(await page.locator('#journey-panel').isVisible(), false);
@@ -1979,6 +2226,7 @@ test('deterministic visual evidence at six viewports against the verified standa
     await page.route(referenceUrl, (route) => route.fulfill({ contentType: 'text/html; charset=utf-8', body: referenceData }));
     for (const [name, url] of [['reference', referenceUrl], ['astro', preview.href]]) {
       assert.equal((await page.goto(url)).status(), 200);
+      await selectLanguage(page, 'en');
       await page.locator('#journey-list a').last().waitFor({ state: 'attached' });
       await page.locator('#home .portrait').evaluate((image) => image.decode());
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, `${name} overflow at ${width} × ${height}`);
@@ -2002,6 +2250,7 @@ test('deterministic visual evidence at six viewports against the verified standa
       }
 
       await page.goto(url);
+      await selectLanguage(page, 'en');
       if (width === 390) {
         await page.locator('#journey-toggle').click();
         await page.screenshot({ path: `${artifacts}/${prefix}-mobile-navigator.png`, animations: 'disabled', style: screenshotStyle });
@@ -2013,6 +2262,7 @@ test('deterministic visual evidence at six viewports against the verified standa
 
       if (width !== 1440) continue;
       await page.goto(url);
+      await selectLanguage(page, 'en');
       await page.locator('#theme').click();
       for (const palette of Object.keys(accents)) {
         for (const mode of ['dark', 'light']) {
