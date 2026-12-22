@@ -59,7 +59,7 @@ export const cats = [
       T('Neuronale Netze und CNNs', 'Neural networks and CNNs'), T('Modellauswahl und -bewertung', 'Model selection and evaluation')],
   },
   {
-    id: 'cloud', icon: '◈', title: T('Cloud-Technologie & DevSecOps', 'Cloud Technology & DevSecOps'),
+    id: 'cloud', icon: '◈', title: T('IAM & Cloud', 'IAM & Cloud'),
     desc: T('Cloud-Architektur, sichere Cloud-Workloads, Automatisierung und Bereitstellung', 'Cloud architecture, secure workloads, automation and deployment'),
     skills: ['Git', 'Python', 'SQL'],
     courseworkSkills: ['AWS', 'Microsoft Azure', 'AWS Well-Architected Framework', 'AWS IAM', 'Amazon EC2', 'AWS Lambda',
