@@ -12,8 +12,10 @@ export const profile = {grades:{...academicGrades,internshipProject:internshipPr
 export const cats = [
   {
     id: 'cyber', icon: '⌘', title: T('Cybersicherheit', 'Cybersecurity'),
-    desc: T('ICS-/OT-Sicherheit, kritische Infrastrukturen, Bedrohungsanalyse und Cyberabwehr', 'ICS/OT security, critical infrastructure, threat analysis and cyber defence'),
-    skills: ['ICS/OT', 'AI Red Teaming', T('ML-basierte Anomalieerkennung', 'ML-based anomaly detection'),
+    desc: T('ICS-/OT-Sicherheit, IAM-Validierung, kritische Infrastrukturen, Bedrohungsanalyse und Cyberabwehr', 'ICS/OT security, IAM validation, critical infrastructure, threat analysis and cyber defence'),
+    skills: ['ICS/OT', 'IAM / IGA', 'Keycloak', 'OIDC / PKCE', 'RBAC', 'DevSecOps',
+      T('Autorisierungsvalidierung', 'Authorization validation'),
+      'AI Red Teaming', T('ML-basierte Anomalieerkennung', 'ML-based anomaly detection'),
       T('Angriffsklassifikation', 'Attack classification'), 'Linux', 'Networking',
       T('Web-Penetrationstests', 'Web penetration testing'), 'ISO 27001 / GRC'],
     courseworkSkills: ['Python', 'SQL', 'SIEM', 'IDS', 'SOC', 'Splunk', 'Google SecOps (Chronicle)', 'Suricata',
@@ -130,6 +132,11 @@ export const projects = [
   {label:T('GitHub (Teil 1)','GitHub (Part 1)'),url:'https://github.com/KSR2001/BSI_BHS_Thesis_Aviation'},
   {label:T('GitHub (Teil 2)','GitHub (Part 2)'),url:'https://github.com/KSR2001/BHS_THESIS_UNITY'},
 ]},
+{id:'accessproof',title:T('AccessProof — IAM-Sicherheitsvalidierungs-Framework','AccessProof — IAM Security Validation Framework'),sub:T('IAM-Sicherheit & DevSecOps','IAM Security & DevSecOps'),desc:T('Lokal betriebenes IAM-Validierungs-Framework zum unabhängigen Vergleich von Soll-Policy, Keycloak-Rollenvererbung und realer API-Autorisierung.','Local-first IAM validation framework comparing independent expected policy, Keycloak role inheritance, and real API authorization enforcement.'),detail:T('Validiert 48 Autorisierungsfälle über 5 synthetische Identitäten, 6 Geschäftsrollen und 8 geschützte API-Operationen mit echten OIDC-PKCE-Tokens, herkunftsbasierter Drift-Erkennung, bereinigten JSON/CSV-Exporten und 487 automatisierten Tests.','Validates 48 authorization cases across 5 synthetic identities, 6 business roles, and 8 protected API operations using real OIDC + PKCE tokens, provenance-aware drift tracking, sanitized JSON/CSV exports, and 487 automated tests.'),cat:['cyber','cloud','dev'],tags:['Python','FastAPI','Keycloak','OIDC / PKCE','RBAC','Docker'],repo:'AccessProof',art:'network',media:{type:'google-drive',fileId:'1mt8liGtNE1plYFBnXTYNyYeDOv_nAdyO'},thumbnail:{
+  src:'/assets/projects/accessproof.webp',
+  alt:T('AccessProof-Dashboard zur Erkennung von Permission Drift mit Snapshot-Vergleich und Rollenherkunft','AccessProof dashboard showing permission drift detection with snapshot comparison and role provenance'),
+  kind:'screenshot',
+}},
 {id:'satellite',title:T('Satellitenbildvorhersage','Satellite Image Prediction'),sub:T('Fernerkundung & KI','Remote sensing & AI'),desc:T('Deep-Learning-Workflow zur semantischen Segmentierung von Satellitenbildern.','Deep-learning workflow for semantic segmentation of satellite imagery.'),cat:['space','ai'],tags:['Deep Learning','Remote Sensing'],repo:'Deep_Learning__satellite_image_prediction_change_detection',art:'map',thumbnail:{
   src:'/assets/projects/satellite-image-prediction.webp',
   alt:T('Satellitenbildvorhersage mit einer Maske und einer farbigen Vorhersagekarte','Satellite image prediction showing a mask and a coloured prediction map'),
