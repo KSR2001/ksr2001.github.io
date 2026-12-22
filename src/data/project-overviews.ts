@@ -45,6 +45,73 @@ export const projectOverviews: Record<string, ProjectOverview | undefined> = {
       'The project connects industrial process modelling with the evaluation and interpretation of model alerts. It demonstrates a reproducible framework for ICS/OT cybersecurity experiments. Its results are scoped to the controlled simulation environment.',
     ),
   },
+  accessproof: {
+    summary: T(
+      'AccessProof ist ein lokal betriebenes Sicherheitsvalidierungs-Framework für Identity and Access Management (IAM), das Berechtigungsabweichungen und Permission Drift automatisiert erkennt. Statt dass sich Identity Provider oder Anwendungs-API selbst prüfen, vergleicht AccessProof drei unabhängige Wahrheitsquellen: eine versionierte Soll-Zugriffs-Policy in YAML, normalisierte Keycloak-Identitäten und -Rollenzuweisungen sowie tatsächlich beobachtete HTTP-Ergebnisse einer separaten geschützten Resource-API. Auf Basis ausschließlich synthetischer Demo-Corp-Identitäten in einer isolierten Loopback-Laborumgebung verifiziert V1.0 alle 48 Baseline-Fälle, erkennt fünf kontrollierte lokale Fehlkonfigurationsszenarien mit automatischem Rollback und besteht 487 automatisierte Unit-, Live-Integrations-, Browser-OIDC- und Akzeptanztests.',
+      'AccessProof is a local-first Identity and Access Management (IAM) security validation framework designed to detect authorization discrepancies and permission drift automatically. Instead of trusting an identity provider or an application API to validate itself, AccessProof independently compares three sources of truth: a versioned expected-access policy in YAML, normalized Keycloak identity and role assignments, and observed HTTP outcomes from a separate protected resource API. Using exclusively synthetic Demo Corp identities inside an isolated loopback laboratory, V1.0 verifies all 48 secure baseline cases, detects five controlled local misconfiguration scenarios with automatic rollback, and passes 487 automated unit, live-integration, browser-OIDC, and acceptance tests.',
+    ),
+    architecture: T(
+      'Das Labor betreibt drei containerisierte Dienste, die über Docker Compose strikt an Loopback (127.0.0.1) gebunden sind: Keycloak 26.8.3 als Identity Provider, eine unabhängige FastAPI-demo_resource_api, die nach kryptografischer RS256-JWT-Prüfung (JWKS, Issuer, Audience, Ablaufzeit) Default-Deny-RBAC durchsetzt, sowie die Validierungs-Engine und das schreibgeschützte Dashboard in accessproof-app. Anbieterspezifische Abfragen sind hinter einer modularen IdentityProviderConnector-Schnittstelle mit einem minimal berechtigten Read-Only-Servicekonto gekapselt. Interaktive synthetische Logins erfolgen über Playwright Chromium per OIDC Authorization Code Flow mit PKCE (S256), wobei Tokens ausschließlich flüchtig im Arbeitsspeicher verbleiben. Prüfergebnisse, herkunftsgenaue Snapshots (direkte, gruppenbasierte und Composite-Rollen), Drift-Ereignisse und Findings werden transaktional in SQLite (WAL-Modus, 0600-Rechte, aktive Secret-Guards) gespeichert und über FastAPI, Jinja2, HTMX sowie lokal gebündeltes Chart.js ohne externe CDNs visualisiert.',
+      'The laboratory runs three containerized services strictly bound to loopback (127.0.0.1) via Docker Compose: Keycloak 26.8.3 as the identity provider, an independent FastAPI demo_resource_api that enforces default-deny RBAC after verifying RS256 JWT signatures, issuer, audience, and expiration via JWKS, and the accessproof-app validation engine and read-only dashboard. Provider-specific calls sit behind a modular IdentityProviderConnector abstraction queried through a least-privilege read-only service account. Interactive synthetic logins use Playwright Chromium with OIDC Authorization Code Flow and PKCE (S256), keeping access tokens strictly transient in memory. Results, provenance-aware snapshots (direct, group-derived, and composite roles), drift events, and findings persist transactionally in SQLite (WAL mode, 0600 permissions, active secret guards) and render via FastAPI, Jinja2, HTMX, and locally bundled Chart.js with zero external CDNs.',
+    ),
+    workflow: [
+      T(
+        'Normalisierten Snapshot von Identitäten, Gruppen und Rollenvererbung über ein minimal berechtigtes Read-Only-Servicekonto aus Keycloak erfassen und vollständige Snapshots auf Permission Drift vergleichen.',
+        'Capture a normalized Keycloak identity, group, and role-inheritance snapshot via a least-privilege read-only service account and compare complete snapshots for permission drift.',
+      ),
+      T(
+        'Unabhängige Soll-Zugriffs-Policy (policies/baseline.yaml) per Pydantic validieren und ihren SHA-256-Digest protokollieren.',
+        'Load and validate the independent expected-access policy (policies/baseline.yaml) with Pydantic and record its SHA-256 digest.',
+      ),
+      T(
+        'Alle fünf synthetischen Identitäten per echtem interaktivem OIDC-PKCE-Browser-Login (S256) authentifizieren und alle 48 HTTP-Autorisierungsfälle (inkl. anonymer Anfragen) gegen die unabhängige Resource-API ausführen.',
+        'Authenticate all five synthetic identities through real interactive OIDC + PKCE (S256) browser sessions and execute all 48 HTTP authorization test cases (including anonymous requests) against the independent resource API.',
+      ),
+      T(
+        'Jedes Ergebnis eindeutig klassifizieren (200 erlaubt, 403 Autorisierung abgelehnt, 401 Authentifizierung fehlgeschlagen, unerwartete Antwort, Infrastrukturfehler) ohne Fehler als Ablehnung zu werten, und reproduzierbare Findings in SQLite speichern.',
+        'Classify every outcome (200 allowed, 403 authorization denial, 401 authentication failure, unexpected response, infrastructure error) without masking errors as denials, and persist reproducible findings in SQLite.',
+      ),
+      T(
+        'Die 6×8-Zugriffsmatrix, Rollenherkunft, Drift-Historie und Findings im 5-Ansichten-Dashboard analysieren sowie bereinigte JSON- und OWASP-formelsichere CSV-Auditberichte exportieren.',
+        'Inspect the 6×8 access matrix, provenance breakdown, drift timeline, and security findings in the five-view dashboard, and export sanitized JSON and OWASP formula-safe CSV audit reports.',
+      ),
+    ],
+    features: [
+      T(
+        'Unabhängige Drei-Wege-Validierung zur klaren Trennung zwischen IAM-Konfigurationsdrift und RBAC-Fehlern in der API',
+        'Independent three-way validation separating IAM configuration drift from application-layer RBAC bugs',
+      ),
+      T(
+        'Echte interaktive OIDC-Authorization-Code-Authentifizierung mit PKCE (S256) und strikte RS256-JWKS-JWT-Validierung',
+        'Real interactive OIDC Authorization Code + PKCE (S256) authentication and strict RS256 JWKS JWT enforcement',
+      ),
+      T(
+        'Herkunftsverfolgung für direkte, gruppenbasierte und Composite-Rollen inklusive Ausschluss unvollständiger Snapshots bei der Drift-Erkennung',
+        'Direct, group-derived, and composite role provenance tracking with incomplete-snapshot protection in drift analysis',
+      ),
+      T(
+        'Fünf kontrollierte, reversible lokale Cybersicherheitsszenarien (excessive-iam, api-over-permissive, api-incorrect-deny, permission-drift, baseline) mit garantiertem Rollback',
+        'Five controlled, reversible local cybersecurity scenarios (excessive-iam, api-over-permissive, api-incorrect-deny, permission-drift, baseline) with guaranteed rollback',
+      ),
+      T(
+        'Bereinigte JSON- und RFC-4180-CSV-Berichtsexporte mit OWASP-Schutz vor CSV-Formel-Injection und ohne gespeicherte Tokens oder Secrets',
+        'Sanitized JSON and RFC 4180 CSV report exports with OWASP CSV formula neutralization and zero stored tokens or secrets',
+      ),
+      T(
+        'Gehärtete, schreibgeschützte Non-Root-Container (UID 10001, cap_drop: ALL, Loopback-only), Ruff-Bandit-Prüfungen, hash-gepinntes pip-audit (0 CVEs) und 487 bestandene automatisierte Tests',
+        'Hardened non-root read-only containers (UID 10001, cap_drop: ALL, loopback-only), Ruff Bandit checks, hash-pinned pip-audit (0 CVEs), and 487 passing automated tests',
+      ),
+    ],
+    technicalSkills: [
+      'Python 3.12', 'FastAPI', 'Keycloak', 'OIDC / OAuth 2.0', 'PKCE (S256)', 'RBAC',
+      'PyJWT (RS256 / JWKS)', 'Playwright', 'HTTPX', 'SQLite / SQLAlchemy', 'Pydantic',
+      'HTMX', 'Chart.js', 'Docker Compose', 'Pytest', 'DevSecOps',
+    ],
+    relevance: T(
+      'AccessProof demonstriert praxisnahes Engineering in den Bereichen Identity & Access Management (IAM), Identity Governance & Administration (IGA), Autorisierungstests und DevSecOps-Härtung — und überführt Least Privilege sowie kontinuierliche Zugriffsprüfung in reproduzierbare, evidenzbasierte Abläufe im Einklang mit ISO 27001 und BSI IT-Grundschutz (ORP.4). V1.0 ist bewusst als autorisierter, isolierter Local-First-Laborprototyp mit ausschließlich synthetischen Daten und nicht als Produktivsystem ausgelegt.',
+      'AccessProof demonstrates practical engineering across Identity & Access Management (IAM), Identity Governance & Administration (IGA), authorization security testing, and DevSecOps hardening — translating least privilege and continuous access verification into reproducible, evidence-backed workflows aligned with ISO 27001 and BSI IT-Grundschutz ORP.4 principles. V1.0 is explicitly scoped as an authorized, isolated, local-first laboratory prototype using synthetic data rather than a production deployment.',
+    ),
+  },
   satellite: {
     summary: T(
       'Das Fernerkundungsprojekt untersucht die pixelweise Klassifikation von Satellitenbildern anhand farbcodierter Referenzmasken. Ziel des verfügbaren Python-Skripts ist eine vorhergesagte Landbedeckungsmaske für einen beobachteten Bildausschnitt. Die Modellvorhersage ist damit eine Klassenkarte, während das Eingabebild die Beobachtung und die zugehörige Maske die Referenz darstellt.',
