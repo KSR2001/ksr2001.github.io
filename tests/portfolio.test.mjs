@@ -599,7 +599,7 @@ test('content inventory, desktop navigation, project filters and detail dialogs'
   assert.match(await page.locator('#contact .linkedin').getAttribute('href'), /^https:\/\/www\.linkedin\.com\/in\//);
   assert.equal(await page.locator('.project a[href^="https://github.com/"]').count(), 14);
   assert.deepEqual(await page.locator('#home orbit-scene svg text').allTextContents(),
-    ['AI / ML', 'IT/OT Cybersecurity', 'GEO/ GIS/ AEROSPACE', 'DIGITAL TWINS']);
+    ['AI / ML', 'IT/OT Cybersecurity', 'GEO/ GIS/ AEROSPACE', 'IAM & Cloud Technology']);
   assert.deepEqual(await page.locator('.project [data-project]').evaluateAll((buttons) => buttons.map((button) => button.dataset.project)), projectIds);
 
   for (const [id, count] of Object.entries({ cyber: 2, ai: 4, space: 7, cloud: 1, twin: 5, dev: 8, all: 13 })) {
