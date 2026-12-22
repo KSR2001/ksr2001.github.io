@@ -579,7 +579,7 @@ test('content inventory, desktop navigation, project filters and detail dialogs'
 
   assert.deepEqual(await page.locator('#expertise [data-cat] h3').allTextContents(), [
     'Cybersecurity', 'Agentic AI & Machine Learning', 'Aerospace & Geospatial Data Science',
-    'Cloud Technology & DevSecOps', 'Digital Twins & IoT', 'Software Engineering & Project Management',
+    'IAM & Cloud', 'Digital Twins & IoT', 'Software Engineering & Project Management',
   ]);
   assert.equal(await page.locator('#experience .time').count(), 6);
   assert.deepEqual(await page.locator('.job-duration').allTextContents(), ['(6 Months)', '(1 Year)', '(6 Months)', '(1 Year)', '(6 Months)', '(1 Year 8 Months)']);
