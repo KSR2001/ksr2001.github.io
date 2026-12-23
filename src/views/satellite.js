@@ -12,11 +12,11 @@ export function globe(tx) {
         <g fill="none" stroke="var(--line)">
           <circle cx="250" cy="225" r="189" stroke-dasharray="1 7" opacity=".52"/>
           <path d="M250 22v23m0 360v23M24 225h22m408 0h22" opacity=".68"/>
-          <path d="M81 46h37l28 28M317 60h-19l-15 18M163 398v-19l24-27M300 411h-14l-14-24"/>
+          <path d="M81 46h37l28 28M278 60h-12l-10 18M163 398v-19l24-27M300 411h-14l-14-24"/>
         </g>
         <g fill="var(--cyan)" font-family="var(--font-mono)" font-size="13">
           <text x="19" y="43">AI / ML</text>
-          <text x="480" y="55" text-anchor="end">IT/OT Cybersecurity</text>
+          <text x="480" y="55" text-anchor="end">IT/OT Cybersecurity &amp; GRC</text>
           <text x="18" y="408">GEO/ GIS/ AEROSPACE</text>
           <text x="480" y="416" text-anchor="end">IAM &amp; Cloud Technology</text>
         </g>
