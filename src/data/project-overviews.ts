@@ -112,6 +112,70 @@ export const projectOverviews: Record<string, ProjectOverview | undefined> = {
       'AccessProof demonstrates practical engineering across Identity & Access Management (IAM), Identity Governance & Administration (IGA), authorization security testing, and DevSecOps hardening — translating least privilege and continuous access verification into reproducible, evidence-backed workflows aligned with ISO 27001 and BSI IT-Grundschutz ORP.4 principles. V1.0 is explicitly scoped as an authorized, isolated, local-first laboratory prototype using synthetic data rather than a production deployment.',
     ),
   },
+  threat2risk: {
+    summary: T(
+      'Sobald ein neuer Bedrohungsbericht erscheint, stehen Sicherheits- und GRC-Teams vor vier zentralen Fragen, ohne die Prüfbarkeit zu verlieren: Welche Assets sind betroffen, welche bestehenden Risiken müssen neu bewertet werden, bei welchen Kontrollen fehlen aktuelle Nachweise und welche Maßnahmen sollte das Management priorisieren? Threat2Risk ist eine lokal ausführbare Cybersecurity-GRC-Workbench in Python 3.12, die Bedrohungsintelligenz in nachvollziehbare, unternehmensspezifische Risikoneubewertungen und prüfbare Änderungen am Risikoregister übersetzt — komplett offline und ohne externen LLM-API-Key anhand der synthetischen Industrie-Fallstudie WurstCase Robotics GmbH (8 Evaluationsszenarien) und abgesichert durch 74 automatisierte Tests.',
+      'When a new threat report arrives, security and GRC teams struggle to answer four practical questions without losing audit traceability: which assets are exposed, which existing risks need reassessment, which controls lack current evidence, and what management should prioritize. Threat2Risk is a locally runnable cybersecurity GRC workbench built in Python 3.12 that turns threat intelligence into auditable, organization-specific risk reassessments and reviewable register changes — running completely offline with no external LLM API key on a synthetic manufacturing case study (WurstCase Robotics GmbH, 8 evaluation scenarios) and backed by 74 automated tests.',
+    ),
+    architecture: T(
+      'Ein schlanker Python-3.12-Kern auf Basis der Standardbibliothek stellt gemeinsame Domain-Services für eine KI-fähige JSON-CLI sowie einen interaktiven Streamlit-Arbeitsbereich (mit Altair- und Pandas-Auswertungen) bereit. Durchsuchbare PDFs (seitengenau über Poppler) sowie strukturierte JSON- und NIST-CSF-2.0-OSCAL-Referenzen werden mit SHA-256-Fingerprinting in einer lokalen SQLite-Wissensbasis mit FTS5/BM25-Volltextsuche gespeichert und auf exakte Seiten-, Abschnitts- und Zitatangaben geprüft. Eine deterministische Engine verknüpft Bedrohungsbeobachtungen mit einem validierten Unternehmensinventar aus Assets, Kontrollen, datierten Nachweisen und unveränderlichen 5 × 5-Ordinal-Baselines. Verknüpfte Bewertungsrevisionen und versionsgebundene Annahme-/Ablehnungsentscheidungen mit optimistischem Konfliktschutz projizieren das geprüfte Risikoregister dynamisch, während OpenPyXL und Reporting-Exporter aus einem konsistenten Datenstand maschinenlesbares JSON, eine 14-Blatt-Excel-Arbeitsmappe (mit Schutz vor Formel-Injektion) und ein Management-Markdown-Briefing erzeugen.',
+      'A lightweight Python 3.12 standard-library core provides shared domain services powering both an AI-ready JSON CLI and an interactive Streamlit analyst workspace (with Altair and Pandas views). Searchable PDFs (page-preserving via Poppler) and structured JSON/NIST CSF 2.0 OSCAL references are ingested into a local SQLite knowledge base with FTS5/BM25 lexical search, SHA-256 content fingerprinting, and exact page/section quote verification. A deterministic reassessment engine maps structured threat observations against a validated company inventory of assets, controls, dated evidence, and immutable 5 × 5 ordinal baseline risks. Linked rating revisions and version-bound Accept/Reject decisions with optimistic concurrency guards dynamically project the reviewed risk register, while reporting exporters generate a single-snapshot bundle of machine-readable JSON, a 14-sheet formatted OpenPyXL Excel workbook (with formula-injection protection), and an executive Markdown briefing.',
+    ),
+    workflow: [
+      T(
+        'Durchsuchbare PDFs (über Poppler) sowie strukturierte JSON- und NIST-CSF-2.0-OSCAL-Referenzen mit SHA-256-Fingerprinting in SQLite (FTS5/BM25) einlesen und Seiten-, Abschnitts- und Zitatangaben exakt verifizieren.',
+        'Ingest searchable PDFs (via Poppler) and structured JSON/NIST CSF 2.0 OSCAL references into SQLite (FTS5/BM25) with SHA-256 content fingerprinting and exact page/section quote verification.',
+      ),
+      T(
+        'Strukturierte Bedrohungsbeobachtungen deterministisch mit dem validierten Unternehmensinventar (Assets, Kontrollen, datierte Nachweise und unveränderliche 5 × 5-Ordinal-Baselines) verknüpfen.',
+        'Map structured threat observations deterministically against the validated company inventory (assets, controls, dated evidence, and immutable 5 × 5 ordinal baseline risks).',
+      ),
+      T(
+        'Veraltete, fehlende oder widersprüchliche Kontrollnachweise, unklare Anwendbarkeit sowie sicherheitskritische Fachprüfungen automatisch kennzeichnen.',
+        'Automatically flag stale, missing, or conflicting control evidence, uncertain applicability, and safety-related specialist reviews.',
+      ),
+      T(
+        'Verknüpfte Bewertungsrevisionen anhängen und versionsgebundene Annahme-/Ablehnungsentscheidungen mit Konfliktschutz dokumentieren, während ursprüngliche Baselines unveränderlich bleiben und frühere freigegebene Bewertungen bei offenen oder abgelehnten Revisionen erhalten bleiben.',
+        'Append linked rating revisions and record version-bound Accept/Reject decisions with optimistic concurrency guards while keeping baselines immutable and retaining prior accepted scores when a newer revision is pending or rejected.',
+      ),
+      T(
+        'Ein konsistentes Management-Report-Paket aus vollständigem JSON, einer 14-Blatt-Excel-Arbeitsmappe (Risikoregister, Maßnahmenplan, Nachweise und Audit-Historie mit Schutz vor Formel-Injektion) sowie einem kompakten Markdown-Briefing exportieren.',
+        'Export a single-snapshot management bundle containing machine-readable JSON, a 14-sheet formatted Excel risk register and treatment plan (with formula-injection protection), and an executive Markdown briefing.',
+      ),
+    ],
+    features: [
+      T(
+        'Lokale Wissensbasis & Quellen-Provenienz mit Poppler-PDF-Verarbeitung, JSON-/NIST-CSF-2.0-OSCAL-Referenzen, SQLite-FTS5/BM25-Suche, SHA-256-Fingerprinting und exakter Zitatverifizierung',
+        'Local Knowledge Base & Citation Provenance with Poppler PDF ingestion, JSON/NIST CSF 2.0 OSCAL references, SQLite FTS5/BM25 search, SHA-256 fingerprinting, and exact page/section quote verification',
+      ),
+      T(
+        'Deterministische Engine zur Risikoneubewertung mit automatischer Kennzeichnung veralteter, fehlender oder widersprüchlicher Kontrollnachweise, unklarer Anwendbarkeit und sicherheitskritischer Fachprüfungen',
+        'Deterministic Risk Reassessment Engine automatically flagging stale, missing, or conflicting control evidence, uncertain applicability, and safety-related specialist reviews',
+      ),
+      T(
+        'Revisionssichere Versions- und Review-Historie mit unveränderlichen Baselines/Entwürfen, verknüpften Revisionen, versionsgebundenen Annahme-/Ablehnungsentscheidungen und optimistischem Konfliktschutz',
+        'Audit-Grade Version & Review History with immutable baselines/drafts, linked rating revisions, version-bound Accept/Reject decisions, optimistic concurrency guards, and dynamic register projection',
+      ),
+      T(
+        'Management-Reporting aus einem konsistenten Snapshot als vollständiges JSON, formatierte 14-Blatt-Excel-Arbeitsmappe (mit Schutz vor Formel-Injektion) und kompaktes Markdown-Briefing',
+        'Single-snapshot Management Reporting exporting full machine-readable JSON, a 14-sheet formatted Excel risk register and treatment plan (with formula-injection protection), and an executive Markdown briefing',
+      ),
+      T(
+        'Vollständige Offline-Fallstudie (WurstCase Robotics GmbH, 8 Evaluationsszenarien) ohne externen LLM-API-Key, abgesichert durch 74 automatisierte Unit-, CLI-, Reporting- und Streamlit-UI-Tests',
+        'Complete offline synthetic manufacturing case study (WurstCase Robotics GmbH, 8 evaluation scenarios) with no external LLM API key, backed by 74 automated unit, CLI subprocess, reporting, and Streamlit UI tests',
+      ),
+    ],
+    technicalSkills: [
+      'Python 3.12', 'SQLite + FTS5/BM25', 'Poppler', 'Streamlit', 'Altair', 'Pandas',
+      'OpenPyXL', 'NIST CSF 2.0', 'MITRE ATT&CK®', 'OSCAL',
+      T('Cybersecurity-GRC', 'Cybersecurity GRC'),
+      T('Nachweis- & Zitat-Provenienz', 'Evidence & Citation Provenance'),
+    ],
+    relevance: T(
+      'Threat2Risk ersetzt fehleranfällige manuelle Risikotabellen durch nachweisgebundene, deterministische und revisionssichere GRC-Workflows zwischen Threat Intelligence, Kontrollnachweisen und Management-Entscheidungen im Einklang mit NIST CSF 2.0 und MITRE ATT&CK®. Das Projekt wird anhand einer synthetischen Offline-Industrie-Fallstudie validiert.',
+      'Threat2Risk replaces fragile manual risk spreadsheets with evidence-linked, deterministic, audit-grade GRC workflows connecting threat intelligence, control evidence, and executive prioritization aligned with NIST CSF 2.0 and MITRE ATT&CK®. The workbench is validated offline using a synthetic industrial case study.',
+    ),
+  },
   satellite: {
     summary: T(
       'Das Fernerkundungsprojekt untersucht die pixelweise Klassifikation von Satellitenbildern anhand farbcodierter Referenzmasken. Ziel des verfügbaren Python-Skripts ist eine vorhergesagte Landbedeckungsmaske für einen beobachteten Bildausschnitt. Die Modellvorhersage ist damit eine Klassenkarte, während das Eingabebild die Beobachtung und die zugehörige Maske die Referenz darstellt.',

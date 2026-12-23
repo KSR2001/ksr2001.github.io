@@ -12,12 +12,15 @@ export const profile = {grades:{...academicGrades,internshipProject:internshipPr
 export const cats = [
   {
     id: 'cyber', icon: '⌘', title: T('Cybersicherheit', 'Cybersecurity'),
-    desc: T('ICS-/OT-Sicherheit, IAM-Validierung, kritische Infrastrukturen, Bedrohungsanalyse und Cyberabwehr', 'ICS/OT security, IAM validation, critical infrastructure, threat analysis and cyber defence'),
+    desc: T('ICS-/OT-Sicherheit, IAM-Validierung, Cybersecurity-GRC, kritische Infrastrukturen, Bedrohungsanalyse und Cyberabwehr', 'ICS/OT security, IAM validation, cybersecurity GRC, critical infrastructure, threat analysis and cyber defence'),
     skills: ['ICS/OT', 'IAM / IGA', 'Keycloak', 'OIDC / PKCE', 'RBAC', 'DevSecOps',
       T('Autorisierungsvalidierung', 'Authorization validation'),
+      'NIST CSF 2.0', 'MITRE ATT&CK', 'ISO 27001 / GRC',
+      T('Risikoneubewertung & Audit-Trail', 'Risk reassessment & audit trail'),
+      T('Bedrohungsintelligenz', 'Threat intelligence'),
       'AI Red Teaming', T('ML-basierte Anomalieerkennung', 'ML-based anomaly detection'),
       T('Angriffsklassifikation', 'Attack classification'), 'Linux', 'Networking',
-      T('Web-Penetrationstests', 'Web penetration testing'), 'ISO 27001 / GRC'],
+      T('Web-Penetrationstests', 'Web penetration testing')],
     courseworkSkills: ['Python', 'SQL', 'SIEM', 'IDS', 'SOC', 'Splunk', 'Google SecOps (Chronicle)', 'Suricata',
       'Nmap', 'Wireshark', 'tcpdump', 'Windows PowerShell', 'Microsoft Defender', 'Microsoft Sentinel', 'Microsoft Entra ID',
       'IAM', 'MFA', 'SSO', 'RBAC', 'NIST CSF / RMF', 'OWASP', 'MITRE ATT&CK', 'SOAR',
@@ -135,6 +138,11 @@ export const projects = [
 {id:'accessproof',title:T('AccessProof — IAM-Sicherheitsvalidierungs-Framework','AccessProof — IAM Security Validation Framework'),sub:T('IAM-Sicherheit & DevSecOps','IAM Security & DevSecOps'),desc:T('Lokal betriebenes IAM-Validierungs-Framework zum unabhängigen Vergleich von Soll-Policy, Keycloak-Rollenvererbung und realer API-Autorisierung.','Local-first IAM validation framework comparing independent expected policy, Keycloak role inheritance, and real API authorization enforcement.'),detail:T('Validiert 48 Autorisierungsfälle über 5 synthetische Identitäten, 6 Geschäftsrollen und 8 geschützte API-Operationen mit echten OIDC-PKCE-Tokens, herkunftsbasierter Drift-Erkennung, bereinigten JSON/CSV-Exporten und 487 automatisierten Tests.','Validates 48 authorization cases across 5 synthetic identities, 6 business roles, and 8 protected API operations using real OIDC + PKCE tokens, provenance-aware drift tracking, sanitized JSON/CSV exports, and 487 automated tests.'),cat:['cyber','cloud','dev'],tags:['Python','FastAPI','Keycloak','OIDC / PKCE','RBAC','Docker'],repo:'AccessProof',art:'network',media:{type:'google-drive',fileId:'1mt8liGtNE1plYFBnXTYNyYeDOv_nAdyO'},thumbnail:{
   src:'/assets/projects/accessproof.webp',
   alt:T('AccessProof-Dashboard zur Erkennung von Permission Drift mit Snapshot-Vergleich und Rollenherkunft','AccessProof dashboard showing permission drift detection with snapshot comparison and role provenance'),
+  kind:'screenshot',
+}},
+{id:'threat2risk',title:T('Threat2Risk — Lokale, nachweisbasierte Cybersecurity-GRC-Workbench','Threat2Risk — Local Evidence-Linked Cybersecurity GRC Workbench'),sub:T('Cybersecurity-GRC & Risikoneubewertung','Cybersecurity GRC & Risk Assessment'),desc:T('Bedrohungsintelligenz in nachvollziehbare, unternehmensspezifische Risikoneubewertungen und prüfbare Änderungen am Risikoregister übersetzen.','Turning threat intelligence into auditable, organization-specific risk reassessments and reviewable register changes.'),detail:T('Lokal ausführbare Python-3.12-GRC-Workbench mit SQLite-FTS5/BM25-Wissensbasis, deterministischer Risikoneubewertung, unveränderlicher Audit-Historie, 14-Blatt-Excel-/JSON-/Markdown-Reporting und 74 automatisierten Tests.','Locally runnable Python 3.12 GRC workbench with SQLite FTS5/BM25 provenance knowledge base, deterministic risk reassessment, immutable audit history, 14-sheet Excel/JSON/Markdown reporting, and 74 automated tests.'),cat:['cyber','dev'],tags:['Python','SQLite FTS5','Streamlit','NIST CSF 2.0','MITRE ATT&CK','GRC'],repo:'Threat2Risk',art:'chart',media:{type:'google-drive',fileId:'1DHWBpgCefbAG9emr-lSYT6RECHUDMFjp'},thumbnail:{
+  src:'/assets/projects/threat2risk.webp',
+  alt:T('Threat2Risk-Workbench mit Gegenüberstellung von Baseline- und Entwurfs-Risikoheatmaps für die synthetische Fallstudie WurstCase Robotics GmbH','Threat2Risk workbench comparing original baseline and scored active draft residual risk heatmaps for the synthetic WurstCase Robotics GmbH case study'),
   kind:'screenshot',
 }},
 {id:'satellite',title:T('Satellitenbildvorhersage','Satellite Image Prediction'),sub:T('Fernerkundung & KI','Remote sensing & AI'),desc:T('Deep-Learning-Workflow zur semantischen Segmentierung von Satellitenbildern.','Deep-learning workflow for semantic segmentation of satellite imagery.'),cat:['space','ai'],tags:['Deep Learning','Remote Sensing'],repo:'Deep_Learning__satellite_image_prediction_change_detection',art:'map',thumbnail:{
