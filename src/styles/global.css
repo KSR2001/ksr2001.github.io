@@ -413,7 +413,6 @@ section {
   border: 1px solid var(--line);
   border-radius: 10px;
   color: var(--cyan);
-  font: 23px ui-monospace,monospace;
   background: var(--accentbg);
 }
 
