@@ -7,7 +7,7 @@ import { appendFile, cp, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from
 import { resolve } from 'node:path';
 import { after, before, test } from 'node:test';
 import { sectionHref, sections, validateSections } from '../src/config/navigation.ts';
-import { projects as portfolioProjects } from '../src/data/portfolio.js';
+import { cats, projects as portfolioProjects } from '../src/data/portfolio.js';
 import { isCertificationPdfPath, isCourseraCourseUrl, isDocumentPdfPath, isGitHubPdfSource, isUdemyCourseUrl, researchPublicationUrls } from '../src/data/portfolio-documents.ts';
 import { pdfPublicationEntries } from '../src/data/pdf-publication.ts';
 import { isGitHubRepositoryUrl } from '../src/data/project-repositories.ts';
@@ -1184,7 +1184,10 @@ test('independent section filters and original evidence image viewers work in pr
     await dialog.locator('#detail-title').waitFor({ state: 'detached' });
   };
 
-  assert.deepEqual(await page.locator('#expertise .icon').allTextContents(), ['⌘', '✳', '◎', '◈', '◇', '⟨/⟩']);
+  assert.deepEqual(cats.map(category => category.icon), [
+    'shield-check', 'neural-network', 'satellite', 'cloud-identity', 'iot-sensor', 'git-branch',
+  ]);
+  assert.equal(await page.locator('#expertise .icon[aria-hidden="true"] > svg[stroke="currentColor"] path').count(), 6);
   assert.equal(await page.locator('#home .visualbottom').getByText('NASA Earth Observatory').count(), 0);
   await page.getByRole('button', { name: 'Image Credits' }).click();
   assert.match(await dialog.textContent(), /NASA Earth Observatory.*Reto Stöckli/s);

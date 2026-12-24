@@ -11,7 +11,7 @@ export const profile = {grades:{...academicGrades,internshipProject:internshipPr
 
 export const cats = [
   {
-    id: 'cyber', icon: '⌘', title: T('Cybersicherheit', 'Cybersecurity'),
+    id: 'cyber', icon: 'shield-check', title: T('Cybersicherheit', 'Cybersecurity'),
     desc: T('ICS-/OT-Sicherheit, IAM-Validierung, Cybersecurity-GRC, kritische Infrastrukturen, Bedrohungsanalyse und Cyberabwehr', 'ICS/OT security, IAM validation, cybersecurity GRC, critical infrastructure, threat analysis and cyber defence'),
     skills: ['ICS/OT', 'IAM / IGA', 'Keycloak', 'OIDC / PKCE', 'RBAC', 'DevSecOps',
       T('Autorisierungsvalidierung', 'Authorization validation'),
@@ -32,7 +32,7 @@ export const cats = [
       T('Sicherheitsrichtlinien und Compliance', 'Security policies and compliance')],
   },
   {
-    id: 'ai', icon: '✳', title: T('Agentische KI & maschinelles Lernen', 'Agentic AI & Machine Learning'),
+    id: 'ai', icon: 'neural-network', title: T('Agentische KI & maschinelles Lernen', 'Agentic AI & Machine Learning'),
     desc: T('KI-Agenten, Deep Learning, Computer Vision und Zeitreihenanalyse', 'AI agents, deep learning, computer vision and time-series analysis'),
     skills: ['Python', 'PyTorch', 'TensorFlow', 'scikit-learn', 'Computer Vision', 'R',
       T('Zeitreihenanalyse', 'Time-series analysis'), T('Anomalieerkennung', 'Anomaly detection'),
@@ -49,7 +49,7 @@ export const cats = [
       T('Modellregistrierung', 'Model registry'), T('Modellüberwachung', 'Model monitoring')],
   },
   {
-    id: 'space', icon: '◎', title: T('Luft- & Raumfahrt und Geodatenwissenschaft', 'Aerospace & Geospatial Data Science'),
+    id: 'space', icon: 'satellite', title: T('Luft- & Raumfahrt und Geodatenwissenschaft', 'Aerospace & Geospatial Data Science'),
     desc: T('Satellitensicherheit, Weltraumlage, GIS, Fernerkundung und räumliche Datenanalyse', 'Satellite security, space situational awareness, GIS, remote sensing and spatial data analysis'),
     skills: ['QGIS', 'ArcGIS', 'GeoPandas', 'PostGIS', 'PostgreSQL', 'NetworkX', 'OSMnx', 'Cesium',
       T('Fernerkundung', 'Remote sensing'), T('Veränderungserkennung', 'Change detection'),
@@ -62,7 +62,7 @@ export const cats = [
       T('Neuronale Netze und CNNs', 'Neural networks and CNNs'), T('Modellauswahl und -bewertung', 'Model selection and evaluation')],
   },
   {
-    id: 'cloud', icon: '◈', title: T('IAM & Cloud', 'IAM & Cloud'),
+    id: 'cloud', icon: 'cloud-identity', title: T('IAM & Cloud', 'IAM & Cloud'),
     desc: T('Cloud-Architektur, sichere Cloud-Workloads, Automatisierung und Bereitstellung', 'Cloud architecture, secure workloads, automation and deployment'),
     skills: ['Git', 'Python', 'SQL'],
     courseworkSkills: ['AWS', 'Microsoft Azure', 'AWS Well-Architected Framework', 'AWS IAM', 'Amazon EC2', 'AWS Lambda',
@@ -77,7 +77,7 @@ export const cats = [
       T('Überwachung und Bereitstellung', 'Monitoring and deployment')],
   },
   {
-    id: 'twin', icon: '◇', title: T('Digitale Zwillinge & IoT', 'Digital Twins & IoT'),
+    id: 'twin', icon: 'iot-sensor', title: T('Digitale Zwillinge & IoT', 'Digital Twins & IoT'),
     desc: T('3D-Simulation, Sensorintegration, räumliche Interpolation und virtuelle Umgebungen', '3D simulation, sensor integration, spatial interpolation and virtual environments'),
     skills: ['Unity', 'C#', 'ESP32', 'Arduino', 'senseBox', 'NavMesh', 'BIM', 'NVIDIA Omniverse',
       T('3D-Modellierung', '3D modelling'), T('Sensorintegration', 'Sensor integration'),
@@ -90,7 +90,7 @@ export const cats = [
       T('Digitale Transformation', 'Digital transformation')],
   },
   {
-    id: 'dev', icon: '⟨/⟩', title: T('Softwareentwicklung & Projektmanagement', 'Software Engineering & Project Management'),
+    id: 'dev', icon: 'git-branch', title: T('Softwareentwicklung & Projektmanagement', 'Software Engineering & Project Management'),
     desc: T('Forschungssoftware, Webentwicklung, APIs und agile Projektarbeit', 'Research software, web development, APIs and agile project delivery'),
     skills: ['Python', 'JavaScript', 'HTML', 'CSS', 'Flask', 'R Shiny', 'Git', 'Docker', 'SQL', 'Codex', 'Claude', 'Blockly',
       T('API-Entwicklung', 'API development'), T('Datenanalyse und Dashboards', 'Data analysis and dashboards')],
