@@ -62,9 +62,17 @@ export function createResearchView({ tr, tx, esc, link, tags }) {
       ${pdf.source ? link(pdf.source, 'GitHub') : ''}`;
   }
 
-  function researchCards(filter) {
-    const matches = records.filter((record) => filter === 'all' ||
+  function matchingResearch(filter) {
+    return records.filter((record) => filter === 'all' ||
       (filter === 'published' ? record.status === 'published' : record.categories.includes(filter)));
+  }
+
+  function researchCount(filter) {
+    return matchingResearch(filter).length;
+  }
+
+  function researchCards(filter) {
+    const matches = matchingResearch(filter);
     if (!matches.length) {
       return `<div class="empty">${filter === 'published'
         ? tx('Derzeit sind keine formal veröffentlichten wissenschaftlichen Fachartikel aufgeführt.', 'No formally published academic papers listed yet.')
@@ -157,7 +165,7 @@ export function createResearchView({ tr, tx, esc, link, tags }) {
     </div>`;
   }
 
-  return { researchCards, researchDetail, relatedResearch };
+  return { researchCards, researchCount, researchDetail, relatedResearch };
 }
 
 export function researchTitle(id) {

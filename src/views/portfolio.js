@@ -51,7 +51,7 @@ export function createPortfolioView(language) {
   const tx = (de, en) => language === 'de' ? de : en;
   const tr = (value) => typeof value === 'string' ? value : value[language];
   const { degreeCards, degreeDetail } = createEducationView({ tr, tx, esc, link, language });
-  const { researchCards, researchDetail, relatedResearch } = createResearchView({ tr, tx, esc, link, tags });
+  const { researchCards, researchCount, researchDetail, relatedResearch } = createResearchView({ tr, tx, esc, link, tags });
   const title = 'Kuldeep Singh — ' + tx('Forschung & Engineering', 'Research & Engineering');
   const description = tx(
     'Kuldeep Singh — Cybersicherheit, KI, Geodatenwissenschaft und digitale Zwillinge. Forschungs- und Engineering-Portfolio.',
@@ -63,10 +63,20 @@ export function createPortfolioView(language) {
 
   const additional = createAdditionalSections({ tr, tx, esc, link, tags, attendanceLabel, language });
 
+  function matchingProjects(filter) {
+    return projects.filter((project) => matchesCategory(project.cat, filter));
+  }
+
   function cards(group, active) {
     if (group === 'projects') return projectCards(active);
     if (group === 'research') return researchCards(active);
     return additional.cards(group, active);
+  }
+
+  function count(group, active) {
+    if (group === 'projects') return matchingProjects(active).length;
+    if (group === 'research') return researchCount(active);
+    return additional.count(group, active);
   }
 
   function projectGraphic(project, id, lazy = false) {
@@ -85,7 +95,7 @@ export function createPortfolioView(language) {
   }
 
   function projectCards(filter) {
-    const matches = projects.filter((project) => matchesCategory(project.cat, filter));
+    const matches = matchingProjects(filter);
     if (!matches.length) return `<div class="empty">${tx('In dieser Kategorie sind derzeit keine Projekte aufgeführt.', 'No projects listed in this category yet.')}</div>`;
     return matches.map((project) => `<article class="card project reveal">
       ${projectGraphic(project, project.id, true)}
@@ -307,7 +317,7 @@ export function createPortfolioView(language) {
 
   return {
     tx, title, description,
-    sections: (selected = {}) => renderSections({ tr, tx, esc, link, head, cards, degreeCards }, selected),
+    sections: (selected = {}) => renderSections({ tr, tx, esc, link, head, cards, count, degreeCards }, selected),
     footer: () => renderFooter({ link, tx }),
     cards, projectDetail, projectVideo, videoPrivacy, imageCredits, researchDetail, pdfDetail, imageDetail,
     eventDetail, experienceDetail, categoryDetail, degreeDetail,

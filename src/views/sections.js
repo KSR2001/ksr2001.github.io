@@ -6,10 +6,10 @@ import { globe } from './satellite.js';
 import { sectionHref, sectionNumber, sections } from '../config/navigation';
 
 // The section templates preserve the Version 10 markup and approved bilingual copy.
-export function renderSections({ tr, tx, esc, link, head, cards, degreeCards }, selected) {
+export function renderSections({ tr, tx, esc, link, head, cards, count, degreeCards }, selected) {
   function filtered(group, gridClass, label) {
     const active = selected[group] ?? 'all';
-    return `${renderFilters({ tr, esc }, group, active, label)}
+    return `${renderFilters({ tr, esc }, group, active, label, count)}
       <div id="${group === 'projects' ? 'projectgrid' : group + 'grid'}" class="${gridClass}" data-filter-grid="${group}">${cards(group, active)}</div>`;
   }
 

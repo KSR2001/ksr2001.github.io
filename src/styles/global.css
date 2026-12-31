@@ -442,6 +442,10 @@ section {
   color: var(--muted);
 }
 
+.filter-count {
+  font-variant-numeric: tabular-nums;
+}
+
 .filter[aria-pressed=true] {
   background: var(--cyan);
   color: var(--bg);

@@ -1196,6 +1196,17 @@ test('independent section filters and original evidence image viewers work in pr
   for (const [group, count] of [['training', 9], ['events', 7], ['achievements', 6], ['blog', 9]]) {
     assert.equal(await filters(group).count(), count);
   }
+  for (const [group, expectedAll] of [['training', 15], ['projects', 14], ['research', 14], ['events', 6], ['achievements', 3], ['blog', 0]]) {
+    assert.equal(await filters(group).first().textContent(), `All (${expectedAll})`);
+    for (const button of await filters(group).all()) {
+      const value = await button.getAttribute('data-filter-value');
+      await button.click();
+      const visibleCards = await page.locator(`[data-filter-grid="${group}"] article`).count();
+      assert.equal(await button.locator('.filter-count').textContent(), `(${visibleCards})`, `${group}:${value}`);
+      assert.match(await button.textContent(), new RegExp(`\\(${visibleCards}\\)$`), `${group}:${value}`);
+    }
+    await select(group, 'all');
+  }
   assert.equal(await page.locator('#achievements article').count(), 3);
   assert.equal(await page.locator('#blog article').count(), 0);
   assert.equal(await page.locator('img[src*="/assets/logos/"]').count(), 0);
@@ -1205,6 +1216,9 @@ test('independent section filters and original evidence image viewers work in pr
   await page.locator('#language').click();
   for (const [group, value] of Object.entries(active)) {
     assert.equal(await filters(group).and(page.locator('[aria-pressed="true"]')).getAttribute('data-filter-value'), value);
+  }
+  for (const [group, expectedAll] of [['training', 15], ['projects', 14], ['research', 14], ['events', 6], ['achievements', 3], ['blog', 0]]) {
+    assert.equal(await filters(group).first().textContent(), `Alle (${expectedAll})`);
   }
   assert.equal(await page.locator('#training article').count(), 1);
   assert.equal(await page.locator('#events article').count(), 1);
