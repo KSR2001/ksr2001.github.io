@@ -234,10 +234,16 @@ export function createAdditionalSections({ tr, tx, esc, link, tags, attendanceLa
     achievements: [achievements, achievementCard, tx('In dieser Kategorie sind derzeit keine Erfolge aufgeführt.', 'No achievements listed in this category yet.')],
     blog: [publishedArticles, articleCard, tx('In dieser Kategorie wurden bisher keine Artikel veröffentlicht.', 'No articles published in this category yet.')],
   };
+  function matchingRecords(group, active) {
+    return grids[group][0].filter(({ categories }) => matchesCategory(categories, active));
+  }
   function cards(group, active) {
-    const [records, render, emptyMessage] = grids[group];
-    const matches = records.filter(({ categories }) => matchesCategory(categories, active));
+    const [, render, emptyMessage] = grids[group];
+    const matches = matchingRecords(group, active);
     return matches.length ? matches.map(render).join('') : empty(emptyMessage);
   }
-  return { cards, courseDetail, relatedTraining, achievementDetail, articleDetail };
+  function count(group, active) {
+    return matchingRecords(group, active).length;
+  }
+  return { cards, count, courseDetail, relatedTraining, achievementDetail, articleDetail };
 }
