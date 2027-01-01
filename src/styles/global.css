@@ -904,6 +904,11 @@ footer {
   font-size: 16px;
 }
 
+.project-detail h4 {
+  margin: 14px 0 8px;
+  font-size: 15px;
+}
+
 .academic-semester ul,.project-detail ul,.project-detail ol {
   padding-inline-start: 1.25em;
   color: var(--muted);

@@ -168,7 +168,8 @@ export function createPortfolioView(language) {
         ${textList('ol', overview.workflow)}
         <h3>${esc(overview.evidenceNote ? tx('Beschriebener Funktionsumfang', 'Documented Project Scope')
           : tx('Wesentliche implementierte Funktionen', 'Key Implemented Features'))}</h3>
-        ${textList('ul', overview.features)}` : ''}
+        ${textList('ul', overview.features)}
+        ${overview.roadmap ? `<h4>${esc(tr(overview.roadmap.heading))}</h4>${textList('ul', overview.roadmap.items)}` : ''}` : ''}
       <h3>${tx('Technische Kompetenzen', 'Technical Skills Demonstrated')}</h3>
       ${tags(overview ? overview.technicalSkills.map(tr) : project.tags)}
       ${overview ? `<h3>${tx('Anwendungs- und Forschungsrelevanz', 'Application & Research Relevance')}</h3>
