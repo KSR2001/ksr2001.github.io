@@ -7,6 +7,7 @@ export type ProjectOverview = {
   architecture: Text;
   workflow: Text[];
   features: Text[];
+  roadmap?: { heading: Text; items: Text[] };
   technicalSkills: (Text | string)[];
   relevance: Text;
   evidenceNote?: Text;
@@ -43,6 +44,86 @@ export const projectOverviews: Record<string, ProjectOverview | undefined> = {
     relevance: T(
       'Das Projekt verbindet Modellierung industrieller Prozesse mit der Auswertung und nachvollziehbaren Darstellung von Modellalarmen. Es bietet einen Rahmen für reproduzierbare Experimente zur ICS/OT-Cybersicherheit; der Geltungsbereich ist die kontrollierte Simulation.',
       'The project connects industrial process modelling with the evaluation and interpretation of model alerts. It demonstrates a reproducible framework for ICS/OT cybersecurity experiments. Its results are scoped to the controlled simulation environment.',
+    ),
+  },
+  geofintrust: {
+    summary: T(
+      'GeoFinTrust ist ein lokal betreibbares, offline-fähiges Forschungs-Framework für die strukturierte Prüfung auffälliger Zahlungen unter Standortunsicherheit – etwa wenn auf einen Login in Münster eine Minute später eine Überweisung über 1.250 € über einen Netzwerk-Endpunkt in Singapur folgt – ohne VPNs oder verzögerte Prüfbelege automatisch als Betrug zu werten. In den abgeschlossenen Phasen 00–13 (PASS WITH LIMITATIONS, rein synthetische Forschung) verbindet das System lizenzierte öffentliche Geodaten mit einem synthetischen Bank- und Unsicherheitssimulator, einer schreibgeschützten Point-in-Time-Ermittlungsoberfläche und einem CPU-basierten 5-Modell-Benchmark-Register. Alle 210 automatisierten Tests laufen fehlerfrei ohne Überspringungen gegen PostgreSQL 17 / PostGIS 3.7 auf rein synthetischen Datensätzen (GF-017, DEMO-PAY@1 sowie skalierte Bestände bis 341.818 Ereignisse) ohne reale Bankanbindung.',
+      'GeoFinTrust is a self-hosted, offline-first research framework for investigating suspicious payments under location uncertainty—such as a login in Münster followed one minute later by a €1,250 transfer via a Singapore network endpoint—without treating VPNs or delayed verification feeds as automatic proof of fraud. Completed through Phases 00–13 (PASS WITH LIMITATIONS, synthetic research only), it combines licensed regional geography, a synthetic banking and uncertainty simulator, a read-only point-in-time investigation workstation, and a CPU-only 5-model benchmark register. All 210 automated tests pass with zero skips against live PostgreSQL 17 / PostGIS 3.7 using strictly synthetic fixtures (GF-017, DEMO-PAY@1, and sharded datasets up to 341,818 events), with no live bank connections.',
+    ),
+    architecture: T(
+      'Die Kernplattform basiert auf Python 3.12 mit hash-gepinnten Lockfiles, reproduzierbarer Build-Prüfung und CycloneDX-1.5-SBOM. Strenge Pydantic-v1-Ereignisverträge werden in PostgreSQL 17 / PostGIS 3.7 mit Row-Level Security, 100-facher Replay-Deduplizierung, signierten Ausführungskontexten und vier strikt getrennten Datenbankrollen (ingest, reader, config sowie isolierter eval-Wahrheitsrolle) gespeichert. Lizenzierte Geobasis-NRW-Verwaltungsgrenzen und ein OpenStreetMap-Straßengraph (Korridor Münster–Dortmund) speisen eine Offline-SVG-Karte ohne externe Kartenserver. Eine strikt schreibgeschützte FastAPI- und Standalone-HTML-Oberfläche (T05, strikte Offline-CSP) ermöglicht die Fallanalyse, während die Phasen 11–13 eine gemeinsame Point-in-Time-Feature-Bibliothek (T06) sowie CPU-basierte PyTorch-2.16-Sequenzmodelle (LSTM Autoencoder, Causal TCN) mit SHA-256-verifizierten, Pickle-freien JSON-Gewichtsdateien ergänzen.',
+      'Built in Python 3.12 with hash-pinned lockfiles, deterministic rebuild verification, and a CycloneDX 1.5 SBOM, the backend validates Pydantic v1 event contracts into PostgreSQL 17 / PostGIS 3.7 with Row-Level Security, 100× idempotent replay deduplication, signed execution contexts, and four least-privilege roles (ingest, reader, config, and isolated eval truth). Licensed Geobasis NRW boundaries and an OpenStreetMap Münster–Dortmund road graph power an offline SVG map with zero external tile calls. A strictly read-only FastAPI and standalone HTML workstation (T05, strict offline CSP) sits atop the simulator, while Phases 11–13 add a shared point-in-time feature library (T06) and CPU-only PyTorch 2.16 sequence models (LSTM Autoencoder and Causal TCN) stored in SHA-256-verified non-pickle JSON weight files.',
+    ),
+    workflow: [
+      T(
+        'Verträge, IAM-Grenzen & Persistenz (Phasen 00–04): Validierte Ereignisse werden dedupliziert, mandantengetrennt unter PostGIS-Rollen mit expliziten Ereignis- und Verfügbarkeitszeitstempeln abgelegt und über die deterministische Regelbasis DEMO-PAY@1 bewertet.',
+        'Contracts, IAM Scope & Storage (Phases 00–04): Schema-validated events are deduplicated, persisted under tenant-scoped PostGIS roles with explicit event/availability timestamps, and checked against deterministic policy DEMO-PAY@1.',
+      ),
+      T(
+        'Offline-Geografie & synthetisches Hauptbuch (Phasen 05–08): Reale NRW-Straßennetze verankern pseudonyme Bewegungsprofile, ein ausgeglichenes doppeltes EUR-Hauptbuch (T03) sowie fünf getrennte, verrauschte Beobachtungskanäle (VPNs, NAT, fehlendes GPS, Zeitversatz; T04).',
+        'Offline Geography & Synthetic Bank (Phases 05–08): Real NRW road geometry anchors pseudonymous commuters, a balanced double-entry EUR ledger (T03), and five separated noisy observation channels (VPNs, NAT, absent GPS, clock skew; T04).',
+      ),
+      T(
+        'Gepaarte Vorfälle & Wahrheitstrennung (Phase 09): Sechs kontrollierte Bedrohungsfamilien werden 1:1 mit plausiblen gutartigen Gegenbeispielen gepaart; Ground-Truth-Labels bleiben ausschließlich der Rolle gft_eval_role vorbehalten.',
+        'Paired Incidents & Truth Isolation (Phase 09): Six threat families are paired 1-to-1 with benign lookalikes while locking ground-truth labels inside gft_eval_role.',
+      ),
+      T(
+        'Point-in-Time-Fallprüfung über zwei Stichtage (Phase 10, T05): Analysten prüfen Fall GF-017 zu zwei Zeitpunkten (08:07 vs. 08:12 UTC), verfolgen den verspäteten Prüfbeleg EV-105 (C-VERIFY wechselt auf PASS, während C-REVIEW offen bleibt) und exportieren bereinigte Read-Only-JSON-Berichte.',
+        'Two-Cutoff Analyst Replay (Phase 10, T05): Analysts replay case GF-017 across two cutoffs (08:07 vs. 08:12 UTC), inspect late-arriving receipt EV-105 flipping C-VERIFY to PASS while C-REVIEW remains open, and export redacted read-only JSON bundles.',
+      ),
+      T(
+        'Leakage-geprüftes Benchmarking (Phasen 11–13, T06): Chronologisch getrennte Datensätze (63/63 Leakage-Proben abgewiesen) vergleichen deterministische Regeln, Robust MAD, logistische Regression, LSTM Autoencoder und Causal TCN auf identischen Point-in-Time-Features.',
+        'Leakage-Audited Benchmarking (Phases 11–13, T06): Chronological sharded splits (63/63 leakage probes blocked) evaluate deterministic rules, Robust MAD, Logistic Regression, LSTM Autoencoder, and Causal TCN on identical point-in-time features.',
+      ),
+    ],
+    features: [
+      T(
+        'IAM- & Least-Privilege-Architektur: Mandantengetrennte PostGIS Row-Level Security, signierte Reader-Kontexte, Bedrohungsmodellierung für Account-Recovery, statische Guardrails zur Wahrheitstrennung sowie strikte Trennung von Risiko-Scores und Zugriffsrechten.',
+        'IAM & Least-Privilege Boundaries: Tenant-isolated PostGIS Row-Level Security, signed reader execution contexts, account-recovery threat modeling, static truth-isolation guards, and strict separation between risk scores and access entitlements.',
+      ),
+      T(
+        'Unsicherheitsbewusste Offline-Karte (T02, T04): Klare Trennung zwischen Netzwerk-Endpunkten (VPN/Proxy-Symbole) und physischen Standortschätzungen; fehlende Ortsdaten bleiben explizit unbekannt, ohne künstliche Flugrouten zu konstruieren.',
+        'Uncertainty-Aware Offline Map (T02, T04): Separates network endpoints (VPN/proxy diamonds) from physical estimates and keeps missing locations explicitly unknown—never fabricating travel paths.',
+      ),
+      T(
+        'Point-in-Time-Analyseoberfläche (T05): Sortierbare Fallwarteschlange, lokale NRW-SVG-Karte, barrierefreie Tabellenansicht, Zwei-Stichtage-Zeitregler, VPN-Einordnung, sauberes Zurückspulen und schreibgeschützter Minimal-Export.',
+        'Point-in-Time Investigation Workstation (T05): Sortable case queue, offline NRW corridor SVG map, accessible table alternative, two-cutoff time slider, VPN guidance, rewind clearing, and read-only minimal JSON export.',
+      ),
+      T(
+        'Leakage-freie Datenpipeline & 5-Modell-Register (T06): Nachgewiesene Offline-/Online-Feature-Parität, Pickle-freie SHA-256-Gewichtsprüfung und reproduzierbarer CPU-Vergleich zwischen Regeln, Statistik und neuronalen Sequenzmodellen.',
+        'Leakage-Free Dataset & 5-Model CPU Register (T06): Verified offline/online feature parity, non-pickle SHA-256 weight checks, and transparent comparison of rules, statistical baselines, and PyTorch sequence models.',
+      ),
+    ],
+    roadmap: {
+      heading: T('Geplante nächste Phasen (Phasen 14–32 & 39)', 'Planned Roadmap (Phases 14–32 & 39)'),
+      items: [
+        T(
+          'Phasen 14–17 (Geospatial Deep Learning & Serving): Kausale und multimodale geospatiale Transformer, Wahrscheinlichkeitskalibrierung und verifizierte lokale CPU-Inferenzparität.',
+          'Phases 14–17 (Geospatial Deep Learning & Serving): Causal and multimodal geospatial Transformers, probability calibration, and verified local CPU inference parity.',
+        ),
+        T(
+          'Phasen 18–22 (Keycloak-IAM & integriertes Labor): Echte Keycloak-Anmeldung (OIDC + PKCE) mit getrennten Rollen, geschützte Referenz-Banking-API, deterministischer Policy-Enforcement-Point und Ereignis-Konnektoren.',
+          'Phases 18–22 (Keycloak IAM & Integrated Lab): Real Keycloak OIDC + PKCE human/service roles, protected reference banking API, deterministic policy enforcement point, and event connectors.',
+        ),
+        T(
+          'Phasen 23–28 (GRC & eingeschränkte lokale KI): Versioniertes Regelwerks- und Richtlinienregister, Kontrollbewertungen, agentenunabhängige CLI/API sowie ein strikt schreibgeschützter lokaler KI-Assistent mit delegierten Agentenidentitäten und optionalem MCP.',
+          'Phases 23–28 (GRC & Restricted Local AI): Versioned regulation/policy registry, control assessments, agent-independent CLI/API, and a read-only local assistant with delegated agent identities and optional MCP.',
+        ),
+        T(
+          'Phasen 29–32 & 39 (Release & Archiv): Sicherheits- und Datenschutzprüfung, Wiederherstellungsübungen, lokal startbarer Public Candidate (Phase 32) sowie abschließendes reproduzierbares Forschungsarchiv (Phase 39).',
+          'Phases 29–32 & 39 (Release & Archive): Security/privacy audit, recovery drills, one-command self-hosted public candidate (Phase 32), and final reproducible research archive (Phase 39).',
+        ),
+      ],
+    },
+    technicalSkills: [
+      'Python 3.12', 'IAM & RBAC / RLS', 'PostgreSQL 17 / PostGIS', 'FastAPI', 'Pydantic', 'PyTorch (CPU)',
+      'Spatial GIS (NRW / OSM)', 'Point-in-Time Features', 'Fraud & Identity Risk',
+      'OIDC / PKCE (Roadmap)', 'Supply-Chain & SBOM', 'GRC & Auditability',
+    ],
+    relevance: T(
+      'GeoFinTrust zeigt, wie explizite Standortunsicherheit, Least-Privilege-IAM-Grenzen und reproduzierbares Point-in-Time-Replay unnötige Fehlalarme bei legitimen VPN-Nutzern reduzieren und Entscheidungen revisionssicher halten. Im unabhängigen synthetischen R2c-Vergleich erzielte der Causal TCN auf Population A die höchste Average Precision (0,699 gegenüber 0,542 der Reiseregel), doch beim Transfer auf eine neue Population B übertraf die deterministische Reiseregel das neuronale Modell (0,550 vs. 0,529 AP) bei geringerer Alarmbelastung (42,1 vs. 78,7 Alarme pro 1.000 gutartige Ereignisse). Dieser nachgewiesene Transfer-Drift hält alle fünf Kandidaten bewusst im Forschungsstatus bis zu den nächsten Transformer-, Kalibrierungs- und IAM-Integrationsphasen.',
+      'GeoFinTrust shows how explicit location uncertainty, least-privilege IAM boundaries, and reproducible point-in-time replay reduce false challenges on legitimate VPN users while keeping investigations auditable. In the independent R2c synthetic benchmark, the Causal TCN led on Population A (0.699 vs. 0.542 AP for the Travel Rule), but under frozen transfer to Population B the deterministic Travel Rule outperformed the TCN (0.550 vs. 0.529 AP) with fewer false alerts (42.1 vs. 78.7 per 1,000 benign events)—demonstrating transfer drift and keeping all five candidates strictly experimental pending upcoming Transformer, calibration, and IAM integration phases.',
     ),
   },
   accessproof: {

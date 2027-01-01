@@ -26,7 +26,7 @@ const referenceFile = new URL('../../portfolio_reference/portfolio-v10.html', im
 const artifacts = resolve(process.env.PORTFOLIO_VISUAL_ARTIFACTS ?? 'test-results/phase-05');
 const viewports = [[1920, 1080], [1440, 900], [1280, 800], [1024, 768], [768, 1024], [390, 844]];
 const anchors = ['home', 'expertise', 'experience', 'education', 'training', 'projects', 'research', 'events', 'achievements', 'blog', 'contact'];
-const projectIds = ['bhs', 'accessproof', 'threat2risk', 'satellite', 'iot', 'sensebox-interpolation', 'tinysat', 'street', 'zebra', 'dashboard', 'school', 'breeze', 'spockly', 'racing'];
+const projectIds = ['bhs', 'geofintrust', 'accessproof', 'threat2risk', 'satellite', 'iot', 'sensebox-interpolation', 'tinysat', 'street', 'zebra', 'dashboard', 'school', 'breeze', 'spockly', 'racing'];
 const bsiRepositories = [
   'https://github.com/KSR2001/BSI_BHS_Thesis_Aviation',
   'https://github.com/KSR2001/BHS_THESIS_UNITY',
@@ -383,7 +383,7 @@ test('keyboard disclosures, viewport transitions, and pinned navigation through 
   assert.equal(await page.locator('html').getAttribute('data-theme'), 'light');
   assert.equal(await page.locator('#galaxy-sky').isVisible(), false);
   assert.equal(new URL(page.url()).hash, hash);
-  assert.equal(await page.locator('.project').count(), 7);
+  assert.equal(await page.locator('.project').count(), 8);
   await expectProgress(page);
   assert.deepEqual(await page.evaluate(() => window.navigationTestState.counts), initialListeners);
   assert.equal(await page.evaluate(() => window.navigationTestState.observed.size), anchors.length);
@@ -586,7 +586,7 @@ test('content inventory, desktop navigation, project filters and detail dialogs'
   assert.deepEqual(await page.locator('.job-employment').allTextContents(), ['Thesis | Full-Time', 'Part-Time', 'Internship | Full-Time', 'Part-Time', 'Internship | Full-Time', 'Internship & Freelancing | Part-Time']);
   assert.match(await page.locator('#experience .time').first().textContent(), /Master’s Thesis Researcher – ICS\/OT Cybersecurity & ML/);
   assert.equal(await page.locator('.stat').count(), 4);
-  assert.match(await page.locator('.statbar').textContent(), /120 ECTS.*1,8.*1,5.*14Technical projects.*03Research manuscripts/s);
+  assert.match(await page.locator('.statbar').textContent(), /120 ECTS.*1,8.*1,5.*15Technical projects.*03Research manuscripts/s);
   assert.equal(await page.locator('#education .edu h3').count(), 2);
   assert.match(await page.locator('#education').textContent(), /8\.97\/10.*1,6/s);
   assert.deepEqual(await page.locator('.langrow').allTextContents(), ['GermanB1', 'EnglishC1', 'HindiNative']);
@@ -597,12 +597,12 @@ test('content inventory, desktop navigation, project filters and detail dialogs'
   assert.match(await page.locator('#blog .empty').textContent(), /No articles published in this category yet/);
   assert.match(await page.locator('#contact').textContent(), /Münster, Germany/);
   assert.match(await page.locator('#contact .linkedin').getAttribute('href'), /^https:\/\/www\.linkedin\.com\/in\//);
-  assert.equal(await page.locator('.project a[href^="https://github.com/"]').count(), 15);
+  assert.equal(await page.locator('.project a[href^="https://github.com/"]').count(), 16);
   assert.deepEqual(await page.locator('#home orbit-scene svg text').allTextContents(),
     ['AI / ML', 'IT/OT Cybersecurity & GRC', 'GEO/ GIS/ AEROSPACE', 'IAM & Cloud Technology']);
   assert.deepEqual(await page.locator('.project [data-project]').evaluateAll((buttons) => buttons.map((button) => button.dataset.project)), projectIds);
 
-  for (const [id, count] of Object.entries({ cyber: 3, ai: 4, space: 7, cloud: 1, twin: 5, dev: 9, all: 14 })) {
+  for (const [id, count] of Object.entries({ cyber: 4, ai: 5, space: 8, cloud: 2, twin: 5, dev: 10, all: 15 })) {
     await page.locator(`[data-filter="${id}"]`).click();
     assert.equal(await page.locator('.project').count(), count);
     assert.equal(await page.locator(`[data-filter="${id}"]`).getAttribute('aria-pressed'), 'true');
@@ -649,7 +649,16 @@ test('content inventory, desktop navigation, project filters and detail dialogs'
   await detail.locator('#close').click();
   await detail.waitFor({ state: 'hidden' });
   await page.locator('[data-cat="cyber"]').click();
-  assert.deepEqual(await detail.locator('[data-project]').evaluateAll((buttons) => buttons.map((button) => button.dataset.project)), ['bhs', 'accessproof', 'threat2risk']);
+  assert.deepEqual(await detail.locator('[data-project]').evaluateAll((buttons) => buttons.map((button) => button.dataset.project)), ['bhs', 'geofintrust', 'accessproof', 'threat2risk']);
+  await detail.locator('[data-project="geofintrust"]').click();
+  assert.equal(await detail.locator('h2').textContent(), 'GeoFinTrust — Geospatial Identity & Fraud Investigation Framework');
+  assert.equal(await detail.locator('h4').textContent(), 'Planned Roadmap (Phases 14–32 & 39)');
+  assert.equal(await detail.getByRole('link', { name: /GitHub/ }).getAttribute('href'), 'https://github.com/KSR2001/GeoFinTrust');
+  assert.deepEqual(await detail.locator('[data-watch="geofintrust"]').allTextContents(), ['▶ Watch Video']);
+  await page.keyboard.press('Escape');
+  await detail.waitFor({ state: 'hidden' });
+  await page.waitForFunction(() => document.activeElement?.dataset.cat === 'cyber');
+  await page.locator('[data-cat="cyber"]').click();
   await detail.locator('[data-project="accessproof"]').click();
   assert.equal(await detail.locator('h2').textContent(), 'AccessProof — IAM Security Validation Framework');
   assert.equal(await detail.getByRole('link', { name: /GitHub/ }).getAttribute('href'), 'https://github.com/KSR2001/AccessProof');
@@ -674,7 +683,7 @@ test('content inventory, desktop navigation, project filters and detail dialogs'
   await page.locator('[data-cat="space"]').click();
   await detail.locator('[data-view-category="space"]').click();
   await detail.waitFor({ state: 'hidden' });
-  assert.equal(await page.locator('.project').count(), 7);
+  assert.equal(await page.locator('.project').count(), 8);
   assert.equal(new URL(page.url()).hash, '#projects');
   await expectSection(page, 'projects');
   assert.equal(await page.locator('#projects').evaluate((target) => document.activeElement === target), true);
@@ -771,7 +780,7 @@ test('all twelve project dialogs render structured bilingual content with origin
       await page.setViewportSize({ width: 390, height: 844 });
       await page.locator('#language').click();
     }
-    assert.equal(await page.locator('.project').count(), 14);
+    assert.equal(await page.locator('.project').count(), 15);
     for (const project of portfolioProjects) {
       await page.locator(`.project [data-project="${project.id}"]`).click();
       assert.equal(await dialog.locator('h2').textContent(), project.title[language]);
@@ -1196,7 +1205,7 @@ test('independent section filters and original evidence image viewers work in pr
   for (const [group, count] of [['training', 9], ['events', 7], ['achievements', 6], ['blog', 9]]) {
     assert.equal(await filters(group).count(), count);
   }
-  for (const [group, expectedAll] of [['training', 15], ['projects', 14], ['research', 14], ['events', 6], ['achievements', 3], ['blog', 0]]) {
+  for (const [group, expectedAll] of [['training', 15], ['projects', 15], ['research', 14], ['events', 6], ['achievements', 3], ['blog', 0]]) {
     assert.equal(await filters(group).first().textContent(), `All (${expectedAll})`);
     for (const button of await filters(group).all()) {
       const value = await button.getAttribute('data-filter-value');
@@ -1217,7 +1226,7 @@ test('independent section filters and original evidence image viewers work in pr
   for (const [group, value] of Object.entries(active)) {
     assert.equal(await filters(group).and(page.locator('[aria-pressed="true"]')).getAttribute('data-filter-value'), value);
   }
-  for (const [group, expectedAll] of [['training', 15], ['projects', 14], ['research', 14], ['events', 6], ['achievements', 3], ['blog', 0]]) {
+  for (const [group, expectedAll] of [['training', 15], ['projects', 15], ['research', 14], ['events', 6], ['achievements', 3], ['blog', 0]]) {
     assert.equal(await filters(group).first().textContent(), `Alle (${expectedAll})`);
   }
   assert.equal(await page.locator('#training article').count(), 1);
@@ -1737,7 +1746,7 @@ test('Watch Video immediately loads the indicated Drive player and tears it down
   await page.goto(preview.href + '#projects');
   await selectLanguage(page, 'en');
   const images = await page.locator('.project .thumb img').all();
-  assert.equal(images.length, 14);
+  assert.equal(images.length, 15);
   for (const image of images) {
     await image.scrollIntoViewIfNeeded();
     assert.equal(await image.evaluate(async (element) => {
@@ -1747,7 +1756,7 @@ test('Watch Video immediately loads the indicated Drive player and tears it down
   }
   assert.deepEqual(await page.locator('.project [data-watch]').evaluateAll((buttons) => buttons.map((button) => button.dataset.watch)),
     mediaProjects.map(({ id }) => id));
-  assert.equal(mediaProjects.length, 8);
+  assert.equal(mediaProjects.length, 9);
   assert.deepEqual(approvedVideo(portfolioProjects.find(({ id }) => id === 'zebra').media),
     { type: 'google-drive', fileId: '1_abGGxXzNIGCLDlmrVaq-lDz9RnFBKnk' });
   await page.locator('[data-filter="space"]').click();
